@@ -6,49 +6,92 @@
 // footer's own words. A component never writes a sentence inline.
 //
 // How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// (siteConfig.language) and passes `uiStringsFor(language)` to its
+// "use client" tool as a prop; the tool renders `t.someKey`.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  skipToContent: "Skip to content",
+  navConvert: "Convert",
+  navPricing: "Pricing",
+  menuOpen: "Open menu",
+  menuClose: "Close menu",
+
+  // Tool: input
+  toolChooseLabel: "Choose a page of music",
+  toolChooseHint: "Photo, scan or PDF — printed music. It never leaves your device.",
+  toolChooseButton: "Choose file",
+  toolFileName: "Selected",
+  toolSample: "Load the sample page",
+  toolRemove: "Remove file",
+
+  // Tool: primary action states
+  toolStartIdle: "Add a page to convert",
+  toolStartReady: "Convert page",
+  toolStartWorking: "Reading the notation…",
+  toolStartAriaIdle: "Add a page of sheet music to convert",
+
+  // Tool: progress stages
+  toolStageLoad: "Loading the page",
+  toolStageScan: "Finding the staff lines",
+  toolStageNotes: "Reading the notes",
+  toolStageRender: "Building the MIDI and MusicXML",
+
+  // Tool: result
+  toolResultHeading: "Recognized result",
+  toolNotes: "Notes",
+  toolKey: "Key",
+  toolTime: "Time",
+  toolPlay: "Play",
+  toolPause: "Pause",
+  toolSeek: "Playback position",
+  toolDownloadMidi: "Download MIDI",
+  toolDownloadXml: "Download MusicXML",
+  toolReset: "Convert another page",
+  toolQuotaLeft: "{n} of {m} free pages left this month",
+  toolPlaybackHint: "Compare this playback against your sheet before you download.",
+
+  // Tool: errors
+  toolErrorNoStaff: "No readable staff lines. A clean, evenly lit page of printed music works best — handwriting and heavy shadows are outside what the engine reads.",
+  toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
+  toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
+  toolErrorQuota: "You have used all {n} free pages this month.",
+  toolUpgradeCta: "Get Pro — $1 first month, then $6/mo",
+  toolUpgradeTerms: "First month $1, then $6/month. Cancel anytime.",
+  toolQuotaWorkaround: "Free pages reset at the start of each month.",
+  toolUpgradeNotNow: "Not now",
+
+  // Footer
+  footerTagline: "Free sheet music to MIDI and MusicXML conversion, right in your browser.",
+  footerExplore: "Explore",
+  footerSite: "Site",
+  footerLegal: "Legal",
+  footerHowItWorks: "How it works",
+  footerSampleOutput: "Sample output",
+  footerBackToTool: "Convert a score",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
+/** Each secondary language, keyed by its locale code. The site is English-only. */
+const translations: Record<string, Partial<UiStrings>> = {};
 
-/** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {
   const code = (language || "").trim().toLowerCase();
   const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
   return { ...primary, ...own } as UiStrings;
 }
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+/** Fill "{name}" slots. */
 export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
 }
 
-/** A number as this language writes it (1,234.5 or 1.234,5). */
 export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(language || "en", options).format(value);
 }
 
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
 export function formatPrice(amount: number, currency: string, language: string): string {
   return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

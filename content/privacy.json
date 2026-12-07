@@ -11,6 +11,11 @@
       "body": "Conversions run entirely in your browser. The score you upload — photo, scan or PDF — is processed on your device and is never sent to this site's servers. When you close or reload the page, nothing from your score remains."
     },
     {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (subjective read: page count and whether it succeeded) so the free monthly page allowance can be counted when you are signed in. If you save a conversion to your library while signed in, its MIDI and MusicXML files are stored so you can open them again; you can delete any saved item, and deleting your account deletes them."
+    },
+    {
       "id": "paid-tier",
       "title": "On paid plans",
       "body": "The email on your account is used for sign-in, receipts and notices about your plan. Score files saved to your library stay until you delete them, or until your subscription ends and the library is removed. Files are not shared, published or sold, and converted files are not distributed by this site's servers."

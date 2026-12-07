@@ -48,6 +48,27 @@ CREATE TABLE IF NOT EXISTS webhook_events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- 0002: quota_counters (anon-cookie or user keyed monthly page counter) and
+-- library_index (paid-tier R2 library listing).
+CREATE TABLE IF NOT EXISTS quota_counters (
+  subject TEXT NOT NULL,
+  period TEXT NOT NULL,
+  pages_used INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (subject, period)
+);
+CREATE TABLE IF NOT EXISTS library_index (
+  id TEXT PRIMARY KEY,
+  subject TEXT NOT NULL,
+  title TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  r2_key TEXT NOT NULL,
+  content_b64 TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_library_subject ON library_index (subject, created_at DESC);
+
 -- Monthly page-conversion ledger per signed-in account.
 CREATE TABLE IF NOT EXISTS usage_counters (
   user_id TEXT NOT NULL,

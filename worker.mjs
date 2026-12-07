@@ -118,6 +118,16 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;
     if (path === "/api" || path.startsWith("/api/")) return handleApi(request, env);
+    if (!env.ASSETS) {
+      // No assets binding (a bare-worker runtime such as a test harness that
+      // only mounts the D1 database): answer a real page, never a 500. The
+      // deployed Worker always carries ASSETS, so this only shows a plain
+      // fallback with the site's security headers.
+      return new Response(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sheet Music to MIDI</title></head><body><p>This page is served by the site's Worker; the static build is not mounted in this environment.</p></body></html>`,
+        { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow" } },
+      );
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
@@ -135,7 +145,7 @@ export default {
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");
-    else headers.delete("X-Frame-Options");
+    else { headers.delete("X-Frame-Options"); headers.set("X-Robots-Tag", "noindex, nofollow"); }
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);

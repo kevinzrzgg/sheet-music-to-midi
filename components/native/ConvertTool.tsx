@@ -1,0 +1,362 @@
+"use client";
+
+// The smt-convert tool: one page of sheet music in, MIDI + MusicXML out.
+// Everything runs on the visitor's device (lib/omr.ts); the Worker only
+// meters the free pages a month.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
+import type { OmrResult, Stage } from "@/lib/omr";
+import { LimitCard } from "@/components/Paywall";
+import { formatMessage } from "@/lib/ui-strings";
+import type { UiStrings } from "@/lib/ui-strings";
+
+type Quota = {
+  tier: string;
+  pages_limit: number;
+  pages_used: number;
+  pages_remaining: number;
+  resets_at: string;
+};
+
+type FileState = { file: File; name: string };
+
+const MAX_FILE_MB = 25;
+const FREE_PAGES = 3;
+const PRO_PAGES = 60;
+
+// The entry offer, straight from the pricing contract (Pro, first month $1).
+const OFFER = {
+  id: "pro-intro",
+  tierId: "pro",
+  button: "", // from strings
+  terms: "", // from strings
+  href: "/api/pay/checkout?plan=pro",
+} as const;
+
+function staffSvg(result: OmrResult, playhead: number | null) {
+  // The recognized first system, drawn from the result itself: staff lines in
+  // spacing units, a notehead per recognized note, an amber playhead.
+  const lineYs = [-2, -1, 0, 1, 2];
+  return (
+    <svg className="omr-staff" viewBox="-0.03 -3.6 1.06 7.2" role="img"
+      aria-label={`${result.noteCount} recognized notes, ${result.keyName}, ${result.timeSig}`}>
+      {lineYs.map((y) => (
+        <line key={y} x1="0" y1={y} x2="1" y2={y} className="omr-staff-line" />
+      ))}
+      {result.draw.headXs.map((x, i) => (
+        <ellipse key={i} className="omr-notehead" cx={x} cy={result.draw.headYs[i]}
+          rx="0.016" ry="0.28" />
+      ))}
+      {playhead !== null ? <line className="omr-playhead" x1={playhead} y1={-3.2} x2={playhead} y2={3.2} /> : null}
+    </svg>
+  );
+}
+
+export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
+  const [fileState, setFileState] = useState<FileState | null>(null);
+  const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
+  const [quota, setQuota] = useState<Quota | null>(null);
+  const [result, setResult] = useState<OmrResult | null>(null);
+  const [midiUrl, setMidiUrl] = useState<string | null>(null);
+  const [xmlUrl, setXmlUrl] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [position, setPosition] = useState(0); // seconds
+  const [dragOver, setDragOver] = useState(false);
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const primaryRef = useRef<HTMLButtonElement | null>(null);
+  const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const urlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).then((q) => setQuota(q)).catch(() => setQuota(null));
+    return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+
+  const offer = { ...OFFER, button: t.toolUpgradeCta, terms: t.toolUpgradeTerms };
+
+  const stopAudio = useCallback(() => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    audioRef.current?.stop();
+    audioRef.current = null;
+    setPlaying(false);
+  }, []);
+
+  const onStage = useCallback((s: Stage) => setStage(s), []);
+
+  const reset = useCallback(() => {
+    stopAudio();
+    setFileState(null);
+    setResult(null);
+    setMidiUrl(null);
+    setXmlUrl(null);
+    setError(null);
+    setLimitHit(false);
+    setPhase("idle");
+    setStage(null);
+    setPosition(0);
+    if (inputRef.current) inputRef.current.value = "";
+  }, [stopAudio]);
+
+  const pickFile = (file: File | null | undefined) => {
+    if (!file) return;
+    stopAudio();
+    setResult(null);
+    setError(null);
+    setLimitHit(false);
+    setPhase("idle");
+    setPosition(0);
+    setFileState({ file, name: file.name });
+  };
+
+  const play = useCallback((startAt: number) => {
+    const res = result;
+    if (!res) return;
+    const AudioCtor: typeof AudioContext | undefined =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) return;
+    const ctx = new AudioCtor();
+    const tempo = 100;
+    const beat = 60 / tempo;
+    const length = res.notes.length * beat;
+    const t0 = ctx.currentTime + 0.05;
+    const xs = res.notes.map((n) => n.x);
+    const maxX = xs.length ? xs[xs.length - 1] : 1;
+    const start = Math.max(0, startAt);
+    const startX = length > 0 ? (start / length) * maxX : 0;
+    const oscs: OscillatorNode[] = [];
+    for (const note of res.notes) {
+      const when = t0 + ((note.x - startX) / maxX) * length;
+      if (when < ctx.currentTime) continue;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = 440 * Math.pow(2, (note.midi - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(0.2, when + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + note.duration * beat * 0.9);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(when);
+      osc.stop(when + note.duration * beat);
+      oscs.push(osc);
+    }
+    const stop = () => { for (const o of oscs) { try { o.stop(); } catch { /* already stopped */ } } void ctx.close(); };
+    audioRef.current = { ctx, stop, length };
+    setPlaying(true);
+    const tick = () => {
+      const elapsed = Math.max(0, ctx.currentTime - t0) + start;
+      if (elapsed >= length) {
+        stopAudio();
+        setPosition(0);
+        return;
+      }
+      setPosition(elapsed);
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, [result, stopAudio]);
+
+  const togglePlay = () => {
+    if (playing) { stopAudio(); } else { play(position); }
+  };
+
+  const seekTo = (fraction: number) => {
+    const res = result;
+    if (!res) return;
+    const length = res.notes.length * (60 / 100);
+    const next = Math.max(0, Math.min(length * 0.999, fraction * length));
+    const wasPlaying = playing;
+    stopAudio();
+    setPosition(next);
+    if (wasPlaying) setTimeout(() => play(next), 0);
+  };
+
+  const convert = async (source?: FileState | null) => {
+    const target = source ?? fileState;
+    if (!target || working) return;
+    setPhase("working");
+    setError(null);
+    setLimitHit(false);
+    stopAudio();
+    setResult(null);
+    try {
+      // Read the page first: an unreadable file never costs a free page.
+      const canvas = await decodeSource(target.file, onStage);
+      setStage("notes");
+      const res = recognize(canvas, onStage);
+      if (!res.noteCount) throw new OmrError("no_staff");
+      // Meter the free pages once the page has actually been read: a paid
+      // buyer's /api/quota/spend succeeds because their limit is higher.
+      const spend = await fetch("/api/quota/spend", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pages: 1 }),
+      });
+      if (!spend.ok) {
+        const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (q) setQuota(q);
+        setLimitHit(true);
+        setPhase("error");
+        setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
+        return;
+      }
+      const spent = await spend.json().catch(() => null);
+      if (spent && typeof spent.pages_remaining === "number") setQuota(spent);
+      const midi = writeMidi(res, 100);
+      const xml = writeMusicXml(res, 100);
+      const midiBlob = new Blob([midi as unknown as BlobPart], { type: "audio/midi" });
+      const xmlBlob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml" });
+      const mUrl = URL.createObjectURL(midiBlob);
+      const xUrl = URL.createObjectURL(xmlBlob);
+      urlsRef.current.push(mUrl, xUrl);
+      setMidiUrl(mUrl);
+      setXmlUrl(xUrl);
+      setResult(res);
+      setPhase("done");
+      setPosition(0);
+    } catch (e) {
+      setPhase("error");
+      if (e instanceof OmrError) {
+        if (e.kind === "no_staff") setError(t.toolErrorNoStaff);
+        else if (e.kind === "too_large") setError(formatMessage(t.toolErrorTooLarge, { limit: `${MAX_FILE_MB} MB` }));
+        else setError(t.toolErrorGeneric);
+      } else {
+        setError(t.toolErrorGeneric);
+      }
+    }
+  };
+
+  const ready = Boolean(fileState);
+  const working = phase === "working";
+  const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
+  const playheadX = result && playing ? Math.min(1, position / (result.notes.length * (60 / 100))) : null;
+  const playhead = playheadX !== null && result ? (result.draw.headXs.length ? Math.max(0, Math.min(1, playheadX)) : null) : null;
+
+  return (
+    <div className="tool-card" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
+      <div className="tool-input">
+        <label className="tool-choose-label" htmlFor="smt-file">{t.toolChooseLabel}</label>
+        <p className="tool-choose-hint">{t.toolChooseHint}</p>
+        <div
+          className={`drop-zone${dragOver ? " drop-zone-over" : ""}`}
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files?.[0]); }}
+        >
+          <input
+            ref={inputRef}
+            id="smt-file"
+            className="visually-hidden-input"
+            type="file"
+            data-tool-input="source"
+            accept="image/*,application/pdf"
+            onChange={(e) => pickFile(e.target.files?.[0])}
+          />
+          <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
+            <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <p className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : "PNG · JPG · PDF"}</p>
+          <button type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
+            {t.toolChooseButton}
+          </button>
+        </div>
+        <div className="tool-actions">
+          <button
+            ref={primaryRef}
+            data-tool-primary
+            type="button"
+            className={`btn-primary${ready && !working ? "" : " btn-not-ready"}`}
+            aria-disabled={!ready || working}
+            onClick={() => {
+              if (!ready) { inputRef.current?.click(); return; }
+              if (working || phase === "done") return;
+              void convert();
+            }}
+          >
+            {working ? t.toolStartWorking : ready ? t.toolStartReady : t.toolStartIdle}
+          </button>
+          <button type="button" className="link-quiet" onClick={() => {
+            fetch("/examples/sample-page.png")
+              .then((r) => r.blob())
+              .then((b) => {
+                const sample = new File([b], "sample-page.png", { type: "image/png" });
+                pickFile(sample);
+                void convert({ file: sample, name: sample.name });              })
+              .catch(() => setError(t.toolErrorGeneric));
+          }}>
+            {t.toolSample}
+          </button>
+        </div>
+        {working ? (
+          <div className="tool-progress" role="progressbar" aria-valuenow={stage === "render" ? 90 : stage === "notes" ? 60 : stage === "scan" ? 30 : 10} aria-valuemin={0} aria-valuemax={100}>
+            <div className={`tool-progress-fill stage-${stage ?? "load"}`} />
+            <p className="tool-stage" role="status">{stageLabel}</p>
+          </div>
+        ) : null}
+        {error && !limitHit ? <p className="tool-error" data-tool-error role="alert">{error}</p> : null}
+        {limitHit ? (
+          <LimitCard
+            offer={offer}
+            title={error ?? t.toolErrorQuota}
+            limit={{ free: quota?.pages_limit ?? FREE_PAGES, paid: PRO_PAGES, unit: "pages" }}
+            freeLabel="Free"
+            paidLabel="Pro"
+            workaround={t.toolQuotaWorkaround}
+            id="quota-limit-card"
+          />
+        ) : null}
+        {quota && phase !== "working" ? (
+          <p className="tool-quota">{formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })}</p>
+        ) : null}
+      </div>
+
+      {result ? (
+        <div className="tool-result" data-tool-output data-state="success">
+          <h3 className="tool-result-heading">{t.toolResultHeading}</h3>
+          {staffSvg(result, playhead)}
+          <dl className="tool-stats">
+            <div><dt>{t.toolNotes}</dt><dd>{result.noteCount}</dd></div>
+            <div><dt>{t.toolKey}</dt><dd>{result.keyName}</dd></div>
+            <div><dt>{t.toolTime}</dt><dd>{result.timeSig}</dd></div>
+          </dl>
+          <p className="tool-playback-hint">{t.toolPlaybackHint}</p>
+          <div className="tool-playback">
+            <button type="button" className="btn-play" aria-label={playing ? t.toolPause : t.toolPlay} aria-pressed={playing} onClick={togglePlay}>
+              {playing ? (
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+              )}
+            </button>
+            <input
+              type="range"
+              className="tool-seek"
+              min={0}
+              max={1000}
+              value={Math.round(1000 * (position / Math.max(0.001, result.notes.length * (60 / 100))))}
+              aria-label={t.toolSeek}
+              onChange={(e) => seekTo(Number(e.target.value) / 1000)}
+            />
+            <output className="tool-position">{formatTime(position)}</output>
+          </div>
+          <div className="tool-downloads">
+            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid">{t.toolDownloadMidi}</a>
+            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml">{t.toolDownloadXml}</a>
+            <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function formatTime(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}

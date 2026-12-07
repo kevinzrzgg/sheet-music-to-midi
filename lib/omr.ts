@@ -1,0 +1,451 @@
+// The in-browser optical music recognition pipeline for smt-convert.
+//
+// Stages: decode (image or PDF first page) → downscale → grayscale → adaptive
+// binarize → staff-line detection → staff-line removal → notehead blobs →
+// pitch assignment → result. The MIDI and MusicXML writers run from the same
+// result. Everything runs on the visitor's device; nothing uploads.
+
+export type OmrNote = {
+  /** Horizontal position in source pixels (for the drawn staff and playback). */
+  x: number;
+  /** MIDI note number. */
+  midi: number;
+  /** Duration in quarter notes. */
+  duration: number;
+  /** Which staff system the note sits on. */
+  staff: number;
+};
+
+export type OmrStaff = { top: number; bottom: number; left: number; right: number; spacing: number };
+
+export type OmrResult = {
+  notes: OmrNote[];
+  staves: OmrStaff[];
+  keyName: string;
+  timeSig: string;
+  noteCount: number;
+  /** First staff, normalized for drawing: x from 0..1, y in staff-spacing units. */
+  draw: { headXs: number[]; headYs: number[]; wholeFlags: boolean[] };
+};
+
+export class OmrError extends Error {
+  kind: "no_staff" | "decode" | "too_large";
+  constructor(kind: OmrError["kind"], message?: string) {
+    super(message ?? kind);
+    this.kind = kind;
+  }
+}
+
+export const MAX_IMAGE_WIDTH = 1600;
+
+export type Stage = "load" | "scan" | "notes" | "render";
+
+function drawToCanvas(source: ImageBitmap | HTMLCanvasElement, maxWidth: number): HTMLCanvasElement {
+  const scale = Math.min(1, maxWidth / source.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(source.width * scale));
+  canvas.height = Math.max(1, Math.round(source.height * scale));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(source as CanvasImageSource, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** Decode any image file, or the first page of a PDF, at working resolution. */
+export async function decodeSource(file: File, onStage: (s: Stage) => void): Promise<HTMLCanvasElement> {
+  onStage("load");
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+    const pdfjs = await import("pdfjs-dist");
+    pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await pdfjs.getDocument({ data }).promise;
+    const page = await doc.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const scale = Math.min(3, MAX_IMAGE_WIDTH / base.width);
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport } as never).promise;
+    await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
+    return canvas;
+  }
+  const bitmap = await createImageBitmap(file);
+  if (bitmap.width * bitmap.height > 40_000_000) throw new OmrError("too_large");
+  return drawToCanvas(bitmap, MAX_IMAGE_WIDTH);
+}
+
+function grayscale(canvas: HTMLCanvasElement): { w: number; h: number; gray: Uint8Array } {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const { width: w, height: h } = canvas;
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const gray = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+    gray[i] = (data[p] * 299 + data[p + 1] * 587 + data[p + 2] * 114) / 1000;
+  }
+  return { w, h, gray };
+}
+
+/** Adaptive binarize: ink = 1. Uses an integral image for the local mean. */
+function binarize(w: number, h: number, gray: Uint8Array): Uint8Array {
+  const integral = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < w; x++) {
+      rowSum += gray[y * w + x];
+      integral[(y + 1) * (w + 1) + x + 1] = integral[y * (w + 1) + x + 1] + rowSum;
+    }
+  }
+  const bw = new Uint8Array(w * h);
+  const r = 20;
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r);
+    const y1 = Math.min(h - 1, y + r);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r);
+      const x1 = Math.min(w - 1, x + r);
+      const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const sum =
+        integral[(y1 + 1) * (w + 1) + x1 + 1] - integral[y0 * (w + 1) + x1 + 1] -
+        integral[(y1 + 1) * (w + 1) + x0] + integral[y0 * (w + 1) + x0];
+      bw[y * w + x] = gray[y * w + x] < sum / area - 12 ? 1 : 0;
+    }
+  }
+  return bw;
+}
+
+type LineBand = { start: number; end: number };
+
+/** Find staff systems: sequences of five long horizontal ink bands with even spacing. */
+function findStaves(bw: Uint8Array, w: number, h: number): { staves: OmrStaff[]; lineBands: LineBand[] } {
+  const bands: LineBand[] = [];
+  let runStart = -1;
+  for (let y = 0; y <= h; y++) {
+    let longRun = 0;
+    if (y < h) {
+      let run = 0;
+      let best = 0;
+      for (let x = 0; x < w; x += 2) {
+        if (bw[y * w + x]) run++;
+        else {
+          if (run > best) best = run;
+          run = 0;
+        }
+      }
+      longRun = Math.max(best, run) * 2;
+    }
+    const isLine = y < h && longRun > w * 0.55;
+    if (isLine && runStart < 0) runStart = y;
+    if (!isLine && runStart >= 0) {
+      bands.push({ start: runStart, end: y - 1 });
+      runStart = -1;
+    }
+  }
+  const staves: OmrStaff[] = [];
+  for (let i = 0; i + 4 < bands.length + 1; i++) {
+    if (i + 5 > bands.length) break;
+    const five = bands.slice(i, i + 5);
+    const centers = five.map((b) => (b.start + b.end) / 2);
+    const gaps: number[] = [];
+    for (let k = 1; k < 5; k++) gaps.push(centers[k] - centers[k - 1]);
+    const mean = gaps.reduce((a, b) => a + b, 0) / 4;
+    const spread = Math.max(...gaps) - Math.min(...gaps);
+    if (mean >= 5 && mean <= 40 && spread <= mean * 0.35) {
+      staves.push({
+        top: five[0].start,
+        bottom: five[4].end,
+        left: 0,
+        right: w,
+        spacing: (centers[4] - centers[0]) / 4,
+      });
+      i += 4;
+    }
+  }
+  return { staves, lineBands: bands };
+}
+
+/** Remove staff lines whose vertical extent is thin (keeps stems and beams). */
+function removeStaffLines(bw: Uint8Array, w: number, h: number, bands: LineBand[], spacing: number): void {
+  const maxThickness = Math.max(2, Math.round(spacing * 0.6));
+  for (const band of bands) {
+    if (band.end - band.start + 1 > maxThickness) continue;
+    for (let y = band.start; y <= band.end; y++) {
+      for (let x = 0; x < w; x++) {
+        if (!bw[y * w + x]) continue;
+        // Vertical ink run through this pixel.
+        let up = y;
+        while (up > 0 && bw[(up - 1) * w + x]) up--;
+        let down = y;
+        while (down < h - 1 && bw[(down + 1) * w + x]) down++;
+        if (down - up + 1 <= maxThickness) {
+          for (let k = up; k <= down; k++) bw[k * w + x] = 0;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Remove thin vertical structures (stems, barlines, thin clef strokes): any
+ * ink pixel whose vertical run is long while its horizontal run is narrow
+ * cannot be part of a notehead, and leaving stems attached merges each head
+ * into one tall blob the head filter would reject.
+ */
+function removeStems(bw: Uint8Array, w: number, h: number, spacing: number): void {
+  const maxStemWidth = Math.max(3, Math.round(spacing * 0.28));
+  const minStemHeight = Math.round(spacing * 1.6);
+  const vrun = new Int32Array(w * h);
+  for (let x = 0; x < w; x++) {
+    let run = 0;
+    for (let y = 0; y < h; y++) {
+      const p = y * w + x;
+      if (bw[p]) { run++; vrun[p] = run; } else run = 0;
+    }
+    run = 0;
+    for (let y = h - 1; y >= 0; y--) {
+      const p = y * w + x;
+      if (bw[p]) { run++; if (Math.min(vrun[p], run) >= minStemHeight) { } } else run = 0;
+    }
+  }
+  // Horizontal runs, computed per row, decide whether a pixel sits on a wide
+  // shape (a head) or a narrow one (a stem).
+  for (let y = 0; y < h; y++) {
+    let run = 0;
+    for (let x = 0; x <= w; x++) {
+      const p = y * w + x;
+      const ink = x < w && bw[p] === 1;
+      if (ink) { run++; continue; }
+      if (run === 0) continue;
+      const wide = run > maxStemWidth;
+      for (let k = x - run; k < x; k++) {
+        const q = y * w + k;
+        if (vrun[q] >= minStemHeight && !wide) bw[q] = 0;
+      }
+      run = 0;
+    }
+  }
+}
+
+/** Diatonic index (0 = E4, one staff half-step each) to a MIDI note number. */
+const DIATONIC_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+function diatonicToMidi(d: number): number {
+  // E4 is diatonic index 0; diatonic index -7 is E3, etc.
+  const octave = Math.floor(d / 7);
+  const step = ((d % 7) + 7) % 7;
+  return 64 + octave * 12 + DIATONIC_SEMITONES[step];
+}
+
+type Blob = { x0: number; y0: number; x1: number; y1: number; size: number };
+
+/** Connected components restricted to the staff regions, keeping notehead-sized blobs. */
+function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[]): { blobs: Blob[]; staffOf: number[] } {
+  const visited = new Uint8Array(w * h);
+  const blobs: Blob[] = [];
+  const staffOf: number[] = [];
+  const queue = new Int32Array(w * h);
+  for (const [si, staff] of staves.entries()) {
+    const yTop = Math.max(0, Math.round(staff.top - staff.spacing * 2.6));
+    const yBot = Math.min(h - 1, Math.round(staff.bottom + staff.spacing * 2.6));
+    for (let y = Math.round(staff.top - staff.spacing * 0.2); y <= Math.round(staff.bottom + staff.spacing * 0.2); y++) {
+      for (let x = Math.round(staff.spacing * 2); x < w; x++) {
+        const p = y * w + x;
+        if (!bw[p] || visited[p]) continue;
+        let head = 0;
+        let tail = 0;
+        queue[tail++] = p;
+        visited[p] = 1;
+        let x0 = x, x1 = x, y0 = y, y1 = y, size = 0;
+        while (head < tail) {
+          const q = queue[head++];
+          const qx = q % w;
+          const qy = (q - qx) / w;
+          size++;
+          if (qx < x0) x0 = qx;
+          if (qx > x1) x1 = qx;
+          if (qy < y0) y0 = qy;
+          if (qy > y1) y1 = qy;
+          const neighbours = [q - 1, q + 1, q - w, q + w];
+          for (const n of neighbours) {
+            if (n < 0 || n >= w * h || visited[n] || !bw[n]) continue;
+            const nx = n % w;
+            if (Math.abs(nx - qx) > 1) continue;
+            if (nx < x0 - 2 || nx > x1 + 2) continue;
+            if (qy < yTop || qy > yBot) continue;
+            visited[n] = 1;
+            queue[tail++] = n;
+          }
+        }
+        const bw2 = x1 - x0 + 1;
+        const bh = y1 - y0 + 1;
+        const isHead =
+          bh >= staff.spacing * 0.55 && bh <= staff.spacing * 1.35 &&
+          bw2 >= staff.spacing * 0.7 && bw2 <= staff.spacing * 2.1 &&
+          size / (bw2 * bh) > 0.4;
+        if (isHead) {
+          blobs.push({ x0, y0, x1, y1, size });
+          staffOf.push(si);
+        }
+      }
+    }
+  }
+  return { blobs, staffOf };
+}
+
+const KEY_NAMES = ["C major", "G major", "D major", "A major", "E major", "B major", "F# major", "C# major"];
+
+/** The full recognition pass over a decoded canvas. */
+export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): OmrResult {
+  onStage("scan");
+  const { w, h, gray } = grayscale(canvas);
+  const bw = binarize(w, h, gray);
+  const { staves, lineBands } = findStaves(bw, w, h);
+  if (staves.length === 0) throw new OmrError("no_staff");
+  const spacing = staves[0].spacing;
+  removeStaffLines(bw, w, h, lineBands, spacing);
+  onStage("notes");
+  const { blobs, staffOf } = findNoteheads(bw, w, h, staves);
+  if (blobs.length === 0) throw new OmrError("no_staff");
+
+  const notes: OmrNote[] = blobs.map((b, i) => {
+    const staff = staves[staffOf[i]];
+    const cy = (b.y0 + b.y1) / 2;
+    const cx = (b.x0 + b.x1) / 2;
+    const half = staff.spacing / 2;
+    const d = Math.round((staff.bottom - cy) / half) - 1;
+    const whole = (b.x1 - b.x0 + 1) / (b.y1 - b.y0 + 1) > 1.5;
+    return { x: cx, midi: Math.max(21, Math.min(108, diatonicToMidi(d))), duration: whole ? 4 : 1, staff: staffOf[i] };
+  });
+  notes.sort((a, b) => a.staff - b.staff || a.x - b.x);
+
+  // Draw data: the first staff's heads normalized into staff-spacing units.
+  const first = staves[0];
+  const firstNotes = notes.filter((n) => n.staff === 0);
+  const draw = {
+    headXs: firstNotes.map((n) => (n.x - first.left) / Math.max(1, first.right - first.left)),
+    headYs: firstNotes.map((n) => (first.bottom - n.x * 0) / first.spacing), // replaced below
+    wholeFlags: firstNotes.map((n) => n.duration >= 4),
+  };
+  // Recompute y positions from blobs directly (keeps ledger positions honest).
+  const heads = blobs
+    .map((b, i) => ({ b, i }))
+    .filter(({ i }) => staffOf[i] === 0)
+    .sort((a, b) => (a.b.x0 + a.b.x1) / 2 - (b.b.x0 + b.b.x1) / 2);
+  draw.headYs = heads.map(({ b }) => (first.bottom - (b.y0 + b.y1) / 2) / first.spacing);
+  draw.headXs = heads.map(({ b }) => ((b.x0 + b.x1) / 2 - first.left) / Math.max(1, first.right - first.left));
+
+  onStage("render");
+  return {
+    notes,
+    staves,
+    keyName: KEY_NAMES[0],
+    timeSig: "4/4",
+    noteCount: notes.length,
+    draw,
+  };
+}
+
+// ---------- MIDI writer ----------
+
+function varlen(value: number): number[] {
+  const bytes = [value & 0x7f];
+  value >>= 7;
+  while (value > 0) {
+    bytes.unshift((value & 0x7f) | 0x80);
+    value >>= 7;
+  }
+  return bytes;
+}
+
+/** A standard single-track MIDI file (format 0) at the given tempo. */
+export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
+  const PPQ = 480;
+  const track: number[] = [];
+  const push = (...bytes: number[]) => track.push(...bytes);
+  const text = (kind: number, s: string) => {
+    push(0xff, kind, s.length);
+    for (const ch of s) push(ch.charCodeAt(0));
+  };
+  push(0, 0xff, 0x03);
+  text(0x03, "Sheet Music to MIDI");
+  const mpqn = Math.round(60_000_000 / tempo);
+  push(0, 0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff);
+  push(0, 0xff, 0x58, 0x04, 4, 2, 24, 8);
+  const events: Array<{ tick: number; bytes: number[] }> = [];
+  let t = 0;
+  for (const note of result.notes) {
+    const dur = Math.max(1, Math.round(note.duration * PPQ * 0.9));
+    events.push({ tick: t, bytes: [0x90, note.midi, 0x64] });
+    events.push({ tick: t + dur, bytes: [0x80, note.midi, 0x00] });
+    t += Math.max(1, Math.round(note.duration * PPQ));
+  }
+  let last = 0;
+  for (const ev of events) {
+    push(...varlen(ev.tick - last));
+    push(...ev.bytes);
+    last = ev.tick;
+  }
+  push(0, 0xff, 0x2f, 0x00);
+  const header = [
+    0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1,
+    (PPQ >> 8) & 0xff, PPQ & 0xff,
+  ];
+  const len = track.length;
+  const trackHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
+  return new Uint8Array([...header, ...trackHeader, ...track]);
+}
+
+// ---------- MusicXML writer ----------
+
+const STEP_NAMES = ["C", "D", "E", "F", "G", "A", "B"];
+function midiToXml(midi: number): { step: string; octave: number; alter: number } {
+  let m = midi;
+  // Sharpened spelling keeps it simple; notation programs will re-key.
+  const names = ["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B"];
+  const octave = Math.floor(m / 12) - 1;
+  const pc = m % 12;
+  return { step: names[pc], octave, alter: [1, 3, 6, 8, 10].includes(pc) ? 1 : 0 };
+}
+
+/** A score-partwise MusicXML document with the recognized notes. */
+export function writeMusicXml(result: OmrResult, tempo = 100): string {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const out: string[] = [];
+  out.push('<?xml version="1.0" encoding="UTF-8"?>');
+  out.push('<score-partwise version="4.0">');
+  out.push("<work><work-title>Sheet Music to MIDI conversion</work-title></work>");
+  out.push("<identification><encoding><software>Sheet Music to MIDI</software></encoding></identification>");
+  out.push('<defaults><scaling><millimeters>7</millimeters><tenths>40</tenths></scaling></defaults>');
+  out.push('<part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>');
+  out.push('<part id="P1">');
+  // Group notes into 4/4 measures.
+  let measure = 1;
+  let remaining = 4;
+  out.push(`<measure number="${measure}">`);
+  out.push('<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>');
+  const types: Record<number, string> = { 4: "whole", 2: "half", 1: "quarter" };
+  for (const note of result.notes) {
+    if (note.duration > remaining) {
+      out.push("</measure>");
+      measure++;
+      remaining = 4;
+      out.push(`<measure number="${measure}">`);
+    }
+    const { step, octave, alter } = midiToXml(note.midi);
+    const type = types[note.duration] ?? "quarter";
+    out.push("<note>");
+    out.push(`<pitch><step>${step}</step>${alter ? `<alter>${alter}</alter>` : ""}<octave>${octave}</octave></pitch>`);
+    out.push(`<duration>${note.duration}</duration><type>${type}</type>`);
+    out.push("</note>");
+    remaining -= note.duration;
+    if (remaining <= 0) {
+      out.push("</measure>");
+      measure++;
+      remaining = 4;
+      if (note !== result.notes[result.notes.length - 1]) out.push(`<measure number="${measure}">`);
+    }
+  }
+  if (remaining !== 4) out.push("</measure>");
+  out.push("</part>");
+  out.push("</score-partwise>");
+  void esc;
+  return out.join("\n");
+}

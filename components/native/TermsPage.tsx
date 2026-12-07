@@ -1,0 +1,42 @@
+import { Container, Section, Closing } from "@/components/Layout";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { Md } from "./Md";
+import type { NativeRouteProps } from "./registry";
+
+type SectionShape = { id: string; title: string; body: string };
+
+/** The terms: plain prose, one clause per section, nothing else. */
+export default function TermsPage({
+  content,
+  config,
+}: NativeRouteProps) {
+  return (
+    <>
+      <SiteHeader config={config as never} currentPath="/terms/" />
+      <main id="main">
+        <Container>
+          <section className="page-hero">
+            <h1>{content.h1}</h1>
+            <p className="lead"><Md text={content.heroText} /></p>
+          </section>
+        </Container>
+        <div className="doc-narrow">
+          {content.sections.map((section) => (
+            <Section key={section.id} id={section.id} title={section.title} lead={Md({ text: section.body })} />
+          ))}
+        </div>
+        <Closing
+          id="convert"
+          title="Use the tool"
+          line="These terms are what you agree to by converting; the converter itself is the fastest way to see what the service does."
+          action={
+            <a className="btn-primary" href="/">
+              Convert a page free
+            </a>
+          }
+        />
+      </main>
+      <SiteFooter config={config as never} />
+    </>
+  );
+}

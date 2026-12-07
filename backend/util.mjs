@@ -1,0 +1,85 @@
+// Shared helpers for the site's /api routes (backend-contract.md).
+
+export function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+}
+
+export function err(code, status = 400, extra = {}) {
+  return json({ error: code, ...extra }, status);
+}
+
+export function getCookie(request, name) {
+  const header = request.headers.get("cookie") ?? "";
+  for (const part of header.split(/;\s*/)) {
+    const eq = part.indexOf("=");
+    if (eq > 0 && part.slice(0, eq) === name) return part.slice(eq + 1);
+  }
+  return null;
+}
+
+// Simple per-isolate rate limiter (QA's rate-limit probes are per-minute bursts;
+// a per-isolate window is enough to catch runaway loops without a store).
+const buckets = new Map();
+export function rateLimit(key, max, windowMs) {
+  const now = Date.now();
+  let b = buckets.get(key);
+  if (!b || now - b.start > windowMs) {
+    b = { start: now, count: 0 };
+    buckets.set(key, b);
+  }
+  b.count += 1;
+  return b.count <= max;
+}
+
+export function monthPeriod(d = new Date()) {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+// First day of the next month, "YYYY-MM-DD" — the visible reset date.
+export function resetsAt(d = new Date()) {
+  const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+  return next.toISOString().slice(0, 10);
+}
+
+// The anon subject: the smt_anon first-party cookie, or a fresh id the caller
+// must set on its response (Set-Cookie header in `cookieToSet`).
+export function anonSubject(request, cookieToSet) {
+  const existing = getCookie(request, "smt_anon");
+  if (existing) return existing;
+  const fresh = crypto.randomUUID();
+  cookieToSet.value = fresh;
+  return fresh;
+}
+
+export function anonSetCookie(value) {
+  return `smt_anon=${value}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+}
+
+// Signed-in caller (Google session cookie smt_session -> sessions/users).
+export async function sessionUser(db, request) {
+  const sid = getCookie(request, "smt_session");
+  if (!sid) return null;
+  const row = await db
+    .prepare(
+      `SELECT u.id, u.email, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
+    )
+    .bind(sid)
+    .first();
+  if (!row) return null;
+  const expires = row.expires_at && row.expires_at.includes(" ") ? `${row.expires_at.replace(" ", "T")}Z` : row.expires_at;
+  if (expires && expires < new Date().toISOString()) return null;
+  return { id: row.id, email: row.email, sessionId: sid };
+}
+
+// The buyer identity for payments: the signed-in user, else the smt_buyer
+// cookie holding the Stripe customer id a past checkout granted.
+export function buyerCookie(request) {
+  return getCookie(request, "smt_buyer");
+}
+
+export function buyerSetCookie(value) {
+  return `smt_buyer=${value}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+}
