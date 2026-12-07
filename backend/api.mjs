@@ -5,8 +5,8 @@
 
 const TIERS = {
   free:   { monthly_pages: 3,   batch_size: 1,  library_enabled: false },
-  pro:    { monthly_pages: 60,  batch_size: 5,  library_enabled: true },
-  studio: { monthly_pages: 200, batch_size: 20, library_enabled: true },
+  pro:    { monthly_pages: 60,  batch_size: 10,  library_enabled: true },
+  studio: { monthly_pages: 200, batch_size: 40, library_enabled: true },
 };
 
 const SESSION_COOKIE = "smtm_session";
