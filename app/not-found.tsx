@@ -1,6 +1,7 @@
 import { siteConfig } from "@/lib/site-config";
 import { recipeStyles } from "@/components/native/recipe-styles";
 import { staticAssetHref } from "@/lib/static-assets";
+import TrackingBeacon from "@/components/TrackingBeacon";
 
 // Why this file exists at all.
 //
@@ -100,6 +101,7 @@ export default function NotFound() {
             </nav>
           ) : null}
         </main>
+        <TrackingBeacon />
       </body>
     </html>
   );

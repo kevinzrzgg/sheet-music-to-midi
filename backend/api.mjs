@@ -237,6 +237,38 @@ export async function handleApi(request, env) {
   }
 
   // ---- contact ----
+  // ---- Platform event tracking beacon (page_view etc.) ----
+  // The template's event endpoint: the client beacon posts one JSON event per
+  // page load. Events are stored in D1 for the site's own funnel measurement;
+  // purchase-shaped names are reserved for the payment webhook, not the page.
+  if (path === "/api/_site/events" && method === "POST") {
+    if (limitKey(request, "site_events", 120, 60_000)) return err("rate_limited", 429);
+    let body;
+    try { body = await request.json(); } catch { return err("invalid_json", 400); }
+    const name = typeof body.name === "string" ? body.name : "";
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return err("invalid_event_name", 400);
+    if (name === "purchase" || name === "refund" || name === "checkout_started" || name === "checkout_completed") {
+      return err("event_name_reserved", 400);
+    }
+    const incoming = body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
+    // The environment is decided server-side: a preview Worker never reports,
+    // or can be made to report, an event as production traffic.
+    const props = { ...incoming, environment: env.SHIPSITE_ENVIRONMENT === "preview" ? "preview" : "production" };
+    const id = "evt_" + [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const DB = env.DB;
+    try {
+      await DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, name, String(body.path ?? url.pathname).slice(0, 512), JSON.stringify(props).slice(0, 4096), new Date().toISOString(), String(body.sid ?? "").match(/^[0-9a-f]{16}$/) ? String(body.sid) : "")
+        .run();
+    } catch (error) {
+      console.error("site_event_store_failed", error);
+      return err("event_store_failed", 500);
+    }
+    // Aggregate privacy mode (the site's runtimePrivacy) keeps nothing in the
+    // browser, so the beacon only fires-and-forgets: an empty 204.
+    return new Response(null, { status: 204 });
+  }
+
   if (path === "/api/_site/contact" && method === "POST") {
     if (limitKey(request, "contact", 5, 3_600_000)) return err("rate_limited", 429);
     let body;
