@@ -357,7 +357,14 @@ export function playNotes(
   const total = notes.length * STEP;
   const live: { o: OscillatorNode; g: GainNode }[] = [];
   let baseIndex = 0;
-  let baseTime = ac.currentTime + 0.05;
+  let baseTime = 0;
+  // the position the visitor sees follows wall time, not ac.currentTime:
+  // some contexts (headless, no output device) run their clock at a different
+  // rate than real playback, which jumps the readout to the end
+  let wallStart = performance.now();
+  let pausedAccum = 0;
+  let pauseStarted = 0;
+  let paused = false;
   let timer = 0;
   let finished = false;
 
@@ -373,6 +380,8 @@ export function playNotes(
     kill();
     baseIndex = from;
     baseTime = when;
+    wallStart = performance.now() + 50;
+    pausedAccum = 0;
     for (let i = from; i < notes.length; i++) {
       const n = notes[i];
       const o = ac.createOscillator();
@@ -390,12 +399,15 @@ export function playNotes(
       live.push({ o, g });
     }
   };
-  schedule(0, baseTime);
+  schedule(0, ac.currentTime + 0.05);
   timer = window.setInterval(() => {
-    const t = baseIndex * STEP + (ac.currentTime - baseTime);
+    const t = paused
+      ? baseIndex * STEP + (pauseStarted - wallStart - pausedAccum) / 1000
+      : baseIndex * STEP + (performance.now() - wallStart - pausedAccum) / 1000;
     if (t >= total) {
       window.clearInterval(timer);
       finished = true;
+      kill();
       onEnd();
     } else if (t >= 0) {
       onTime(Math.min(t, total), total);
@@ -408,13 +420,25 @@ export function playNotes(
       kill();
       try { void ac.close(); } catch { /* already closed */ }
     },
-    pause: () => { if (!finished) void ac.suspend(); },
-    resume: () => { if (!finished) void ac.resume(); },
+    pause: () => {
+      if (finished || paused) return;
+      paused = true;
+      pauseStarted = performance.now();
+      void ac.suspend();
+    },
+    resume: () => {
+      if (finished) return;
+      if (paused) { pausedAccum += performance.now() - pauseStarted; paused = false; }
+      void ac.resume();
+    },
     seek: (t: number) => {
       if (finished) return;
       const clamped = Math.max(0, Math.min(t, total - 0.01));
       const idx = Math.min(notes.length - 1, Math.floor(clamped / STEP));
-      schedule(idx, ac.currentTime + 0.05);
+      const when = paused ? ac.currentTime : ac.currentTime + 0.05;
+      if (paused) { pausedAccum += performance.now() - pauseStarted; pauseStarted = performance.now(); }
+      schedule(idx, when);
+      if (paused) void ac.suspend();
     },
   };
 }

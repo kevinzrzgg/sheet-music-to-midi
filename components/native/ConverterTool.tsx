@@ -190,6 +190,9 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
         setPlaying(false);
         setFrac(0);
         setPos(0);
+        // the player is spent: drop it so the next play starts a fresh one
+        p.stop();
+        playerRef.current = null;
       });
       playerRef.current = p;
       setDuration(p.duration);

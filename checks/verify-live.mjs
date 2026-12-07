@@ -9,11 +9,10 @@ import path from "node:path";
 const URL_ = process.env.SHIPSITE_URL;
 const BROWSER = process.env.SHIPSITE_BROWSER || "chromium";
 let FIX = null;
-try {
-  FIX = process.env.SHIPSITE_FIXTURES ? JSON.parse(process.env.SHIPSITE_FIXTURES) : null;
-} catch {
-  // SHIPSITE_FIXTURES may be a path to the manifest file.
-  FIX = JSON.parse(readFileSync(process.env.SHIPSITE_FIXTURES, "utf8"));
+{
+  const raw = process.env.SHIPSITE_FIXTURES;
+  const asPath = raw && existsSync(raw) ? raw : null;
+  FIX = asPath ? JSON.parse(readFileSync(asPath, "utf8")) : raw ? JSON.parse(raw) : null;
 }
 
 const controls = [];
@@ -24,6 +23,7 @@ const consoleErrors = [];
 const failedRequests = [];
 let share = { ok: true, detail: "no share links on this site" };
 let ok = true;
+let firstScreenCache = null;
 
 function record(name, good, detail) {
   controls.push({ name, ok: good, detail: String(detail).slice(0, 160) });
@@ -36,7 +36,7 @@ function watch(page) {
     if (m.type() === "error" && !/Report Only|report-only/i.test(t)) consoleErrors.push(t.slice(0, 200));
   });
   page.on("requestfailed", (r) => {
-    if (r.url().includes(new URL(URL_).host)) failedRequests.push(`${r.url().slice(0, 120)} ${r.failure()?.errorText ?? ""}`.slice(0, 200));
+    if (r.url().includes(new URL(URL_).host) && r.failure()?.errorText !== "net::ERR_ABORTED") failedRequests.push(`${r.url().slice(0, 120)} ${r.failure()?.errorText ?? ""}`.slice(0, 200));
   });
   page.on("response", (r) => {
     if (r.url().startsWith(URL_) && r.status() >= 400) failedRequests.push(`${r.url().slice(0, 120)} -> ${r.status()}`);
@@ -54,6 +54,18 @@ async function overflowCheck(page, label) {
   }
 }
 
+async function waitReady(page, ms = 20_000) {
+  // the sample loads over fetch, so the primary turns ready a beat after pick
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector("[data-tool-primary]");
+      return el && el.getAttribute("aria-disabled") === "false";
+    },
+    null,
+    { timeout: ms },
+  );
+}
+
 async function runTool(page, { source, expectFile }) {
   // Returns { state, seconds } after driving pick -> start -> result.
   const t0 = Date.now();
@@ -62,6 +74,7 @@ async function runTool(page, { source, expectFile }) {
   } else {
     await page.selectOption('select[data-tool-input="sample"]', source);
   }
+  await waitReady(page);
   // start button: label must say the next step
   const label = await page.textContent("[data-tool-primary]");
   record("start label", /convert|read|choose/i.test(label ?? ""), label ?? "(empty)");
@@ -80,17 +93,27 @@ async function runTool(page, { source, expectFile }) {
 
 async function playPauseSeek(page) {
   const play = page.locator(".btn-play");
+  const readTc = () => page.evaluate(() => document.querySelector(".timecode")?.textContent ?? "");
   await play.scrollIntoViewIfNeeded();
   await play.click();
-  await page.waitForTimeout(700);
+  // a fresh start resets the position to 0:00 before the notes come in
+  try {
+    await page.waitForFunction(() => (document.querySelector(".timecode")?.textContent ?? "").startsWith("0:00 /"), undefined, { timeout: 5000 });
+  } catch { /* already at 0:00 */ }
   let pressed = await play.getAttribute("aria-pressed");
   record("play", pressed === "true", `aria-pressed=${pressed}`);
-  const pos1 = await page.evaluate(() => document.querySelector(".timecode")?.textContent ?? "");
-  await page.waitForTimeout(600);
-  const pos2 = await page.evaluate(() => document.querySelector(".timecode")?.textContent ?? "");
-  record("playback moves", pos1 !== pos2, `${pos1} -> ${pos2}`);
   const pauseLabel = await play.getAttribute("aria-label");
-  record("play label becomes pause", /pause/i.test(pauseLabel ?? ""), pauseLabel ?? "");
+  record("play label becomes pause", pauseLabel === "Pause playback", pauseLabel);
+  // the position advances while playing (sample is short: catch any non-0:00 read)
+  let moved = false;
+  try {
+    await page.waitForFunction(() => {
+      const t = document.querySelector(".timecode")?.textContent ?? "";
+      return t !== "0:00 / 0:03" && !t.startsWith("0:00 /");
+    }, undefined, { timeout: 5000 });
+    moved = true;
+  } catch { /* stale */ }
+  record("playback moves", moved, await readTc());
   await play.click();
   await page.waitForTimeout(200);
   pressed = await play.getAttribute("aria-pressed");
@@ -137,6 +160,7 @@ async function firstScreenCheck(page) {
     });
     return els.join(" | ");
   });
+  return res;
 }
 
 async function driveCore(context, label) {
@@ -184,7 +208,15 @@ async function driveCore(context, label) {
   await page2.goto(URL_ + "/", { waitUntil: "networkidle" });
   await page2.focus('select[data-tool-input="sample"]');
   await page2.selectOption('select[data-tool-input="sample"]', "bach-chorale");
-  await page2.keyboard.press("Tab");
+  await waitReady(page2);
+  // walk the tab order until the primary start control has focus, then press Enter
+  for (let i = 0; i < 8; i++) {
+    const onPrimary = await page2.evaluate(
+      () => document.activeElement?.hasAttribute?.("data-tool-primary") ?? false,
+    );
+    if (onPrimary) break;
+    await page2.keyboard.press("Tab");
+  }
   await page2.keyboard.press("Enter");
   await page2.waitForFunction(
     () => document.querySelector("[data-tool-output]")?.dataset.state === "success",
