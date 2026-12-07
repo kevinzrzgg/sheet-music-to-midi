@@ -232,6 +232,35 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     }
   };
 
+  // The sample page is prefetched on mount so clicking it starts the
+  // conversion at once, with no network fetch in the click path.
+  const sampleRef = useRef<File | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/examples/sample-page.png")
+      .then((r) => r.blob())
+      .then((b) => { if (alive) sampleRef.current = new File([b], "sample-page.png", { type: "image/png" }); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const loadSample = () => {
+    const sample = sampleRef.current;
+    if (sample) {
+      pickFile(sample);
+      void convert({ file: sample, name: sample.name });
+      return;
+    }
+    fetch("/examples/sample-page.png")
+      .then((r) => r.blob())
+      .then((b) => {
+        const file = new File([b], "sample-page.png", { type: "image/png" });
+        pickFile(file);
+        void convert({ file, name: file.name });
+      })
+      .catch(() => setError(t.toolErrorGeneric));
+  };
+
   const ready = Boolean(fileState);
   const working = phase === "working";
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
@@ -281,15 +310,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           >
             {working ? t.toolStartWorking : ready ? t.toolStartReady : t.toolStartIdle}
           </button>
-          <button type="button" className="link-quiet" onClick={() => {
-            fetch("/examples/sample-page.png")
-              .then((r) => r.blob())
-              .then((b) => {
-                const sample = new File([b], "sample-page.png", { type: "image/png" });
-                pickFile(sample);
-                void convert({ file: sample, name: sample.name });              })
-              .catch(() => setError(t.toolErrorGeneric));
-          }}>
+          <button type="button" className="link-quiet" onClick={loadSample}>
             {t.toolSample}
           </button>
         </div>
