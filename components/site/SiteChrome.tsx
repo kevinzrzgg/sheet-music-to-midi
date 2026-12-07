@@ -1,8 +1,10 @@
+"use client";
+
 // The site's shared header and footer. Every page renders both; the look and
 // the words come from the site's design and lib/site-config.json.
 
 import Link from "next/link";
-import { AccountArea } from "@/components/AccountArea";
+import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -28,11 +30,13 @@ export function StaffMark({ size = 28 }: { size?: number }) {
   );
 }
 
-function BrandLockup({ compact }: { compact?: boolean }) {
+function BrandLockup({ compact, brandLogo }: { compact?: boolean; brandLogo?: string | null }) {
   return (
     <span className={`brand${compact ? " brand-compact" : ""}`}>
       <span className="brand-mark">
-        <StaffMark />
+        {brandLogo
+          ? <img className="brand-logo" src={brandLogo} alt="" width={28} height={24} />
+          : <StaffMark />}
       </span>
       <span className="brand-words">
         <span className="brand-name">Sheet Music</span>
@@ -43,8 +47,11 @@ function BrandLockup({ compact }: { compact?: boolean }) {
 }
 
 /** The site header: brand left, the nav grouped close together, account right. */
-export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
+export function SiteHeader({ config }: { config: SiteConfig; currentPath?: string }) {
   const t = uiStringsFor(config.language);
+  // aria-current comes from the router, not from a prop each page has to pass.
+  const pathname = usePathname();
+  const here = pathname?.endsWith("/") ? pathname : pathname ? `${pathname}/` : "/";
   const labels: Record<string, string> = { "/": t.navConvert, "/pricing/": t.navPricing };
   const links = config.nav.map((item) => ({
     label: labels[item.href] ?? item.label,
@@ -55,7 +62,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
       <a className="skip-link" href="#main">{t.skipToContent}</a>
       <div className="ss-container header-row">
         <Link href="/" className="brand-link" aria-label="Sheet Music to MIDI — home">
-          <BrandLockup />
+          <BrandLockup brandLogo={config.brandLogo} />
         </Link>
         <nav className="site-nav" aria-label="Site">
           {links.map((link) => (
@@ -63,15 +70,12 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               key={link.href}
               href={link.href}
               className="nav-link"
-              aria-current={currentPath === link.href ? "page" : undefined}
+              aria-current={here === link.href ? "page" : undefined}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="header-account">
-          <AccountArea />
-        </div>
       </div>
     </header>
   );

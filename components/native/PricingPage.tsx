@@ -25,23 +25,26 @@ function PlanCard({ item, featured }: { item: PlanItem; featured?: boolean }) {
   );
 }
 
-function planCta(plan: string, label: string, quiet?: boolean) {
+function planCta(plan: string, _label: string, quiet?: boolean) {
   if (quiet) {
     return (
       <a className="btn-ghost" href="/">
-        {label}
+        {_label}
       </a>
     );
   }
+  // Free-first launch: nothing to buy today, so the paid card carries no
+  // checkout control — the plan stays visible as "Coming soon".
   return (
-    <a
+    <button
+      type="button"
       className="btn-primary"
-      href={`/api/pay/checkout?plan=${plan}`}
-      data-shipsite-checkout
+      disabled
+      aria-disabled="true"
       data-product={plan}
     >
-      {label}
-    </a>
+      Coming soon
+    </button>
   );
 }
 
@@ -159,7 +162,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             id="start"
             title="Start converting"
             line={Md({ text: trust.body })}
-            action={planCta("pro", "Start Pro — $1 first month")}
+            action={planCta("", "Convert free", true)}
           />
         ) : null}
     </>
