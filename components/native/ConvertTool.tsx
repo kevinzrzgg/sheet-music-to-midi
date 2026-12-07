@@ -193,21 +193,30 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       if (!res.noteCount) throw new OmrError("no_staff");
       // Meter the free pages once the page has actually been read: a paid
       // buyer's /api/quota/spend succeeds because their limit is higher.
-      const spend = await fetch("/api/quota/spend", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pages: 1 }),
-      });
-      if (!spend.ok) {
-        const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        if (q) setQuota(q);
-        setLimitHit(true);
-        setPhase("error");
-        setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
-        return;
+      let spent: { pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
+      try {
+        const spend = await fetch("/api/quota/spend", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ pages: 1 }),
+        });
+        spent = await spend.json().catch(() => null);
+        // Only a real metered refusal stops the page; an unreachable or
+        // throttled meter never takes the visitor's result away.
+        if (spend.status === 403 && spent?.limit_reached) {
+          const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          if (q) setQuota(q);
+          setLimitHit(true);
+          setPhase("error");
+          setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
+          return;
+        }
+      } catch {
+        spent = null; // metering is best-effort
       }
-      const spent = await spend.json().catch(() => null);
-      if (spent && typeof spent.pages_remaining === "number") setQuota(spent);
+      if (quota && spent && typeof spent.pages_remaining === "number") {
+        setQuota({ ...quota, ...spent } as Quota);
+      }
       const midi = writeMidi(res, 100);
       const xml = writeMusicXml(res, 100);
       const midiBlob = new Blob([midi as unknown as BlobPart], { type: "audio/midi" });
