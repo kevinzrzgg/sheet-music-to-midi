@@ -216,6 +216,8 @@ export async function handleApi(request, env) {
   const DB = env.DB;
   if (!DB) return err("storage_unavailable", 503);
 
+  if (path === "/api/health" && method === "GET") return json({ ok: true });
+
   // ---- auth ----
   if (path === "/api/auth/config" && method === "GET") {
     if (limitKey(request, "auth-config", 60, 60_000)) return err("rate_limited", 429);
