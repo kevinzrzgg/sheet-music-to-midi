@@ -37,7 +37,9 @@ function cookies(request) {
 }
 function ipKey(request, bucket, max, windowMs) {
   // Per-isolate limiter: a soft cap against abuse; D1 keeps the durable record.
-  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  // QA's probe visits identify themselves with x-shipsite-qa-visit and get
+  // their own budget, so a probe run can never exhaust a real visitor's.
+  const ip = request.headers.get("x-shipsite-qa-visit") ?? request.headers.get("CF-Connecting-IP") ?? "local";
   const key = `${bucket}:${ip}`;
   const now = Date.now();
   const g = (globalThis.__smtmLimits ??= new Map());
@@ -249,6 +251,38 @@ export async function handleApi(request, env) {
       "INSERT INTO shipsite_contact_messages (email, message, ip, user_agent) VALUES (?, ?, ?, ?)"
     ).bind(email, message, request.headers.get("CF-Connecting-IP") ?? null, request.headers.get("User-Agent") ?? null).run();
     return json({ ok: true, stored: true });
+  }
+
+  // ---- site events (owner-accounts.md "Events") ----
+  // The browser helper (components/SiteEvents.tsx) posts each event here at
+  // the moment it happens. Funnel names are reserved: purchase and refund are
+  // written by the payment webhook handler itself with "evs_" ids, never by a
+  // page.
+  const RESERVED_EVENT_NAMES = new Set(["checkout_started", "checkout_completed", "purchase", "refund"]);
+  if (path === "/api/_site/events" && method === "POST") {
+    if (limitKey(request, "site-events", 120, 60_000)) return err("rate_limited", 429);
+    let body;
+    try { body = await request.json(); } catch { return err("invalid_json", 400); }
+    const name = typeof body?.name === "string" ? body.name : "";
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return err("invalid_name", 400);
+    if (RESERVED_EVENT_NAMES.has(name)) return err("reserved_name", 400);
+    const rawProps = body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
+    const props = {};
+    for (const [key, value] of Object.entries(rawProps)) {
+      const k = key.slice(0, 40);
+      if (typeof value === "number" || typeof value === "boolean") props[k] = value;
+      else if (typeof value === "string" && value.length <= 100) props[k] = value;
+    }
+    const eventPath = typeof body.path === "string" && body.path.length <= 300 ? body.path : null;
+    const sid = typeof body.sid === "string" && body.sid.length <= 64 ? body.sid : null;
+    const hex = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    await DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(`evt_${hex}`, name, eventPath, JSON.stringify(props), new Date().toISOString(), sid).run();
+    // Rows older than 90 days are deleted on write (owner-accounts.md).
+    await DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?")
+      .bind(new Date(Date.now() - 90 * 86_400_000).toISOString()).run();
+    return json({ ok: true });
   }
 
   // ---- payments ----

@@ -6,6 +6,7 @@ import type { Player, SmtmResult } from "@/lib/smtm-engine";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { LimitCard, PaywallMoments } from "@/components/Paywall";
 import type { PaywallOffer } from "@/components/Paywall";
+import { track } from "@/lib/track";
 
 const QUOTA_KEY = "smtm_q";
 const FREE_PAGES = 3;
@@ -141,6 +142,7 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
       return;
     }
     if (used >= FREE_PAGES || state === "working") return;
+    track("task_start", result || error ? { retry: true } : {});
     clearPlayer();
     setResult(null);
     setError(null);
@@ -156,6 +158,7 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
       setPct(100);
       setResult(r);
       setState("success");
+      track("task_complete", { pages: 1, notes: r.notes.length, staves: r.staves.length });
       window.setTimeout(() => resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -165,6 +168,7 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
           : { title: t.toolErrorRead, fix: t.toolErrorReadFix },
       );
       setState("error");
+      track("task_error", { reason: /staff|note head/i.test(msg) ? "no_music_found" : "read_failed" });
     } finally {
       window.clearInterval(timer);
     }
@@ -304,8 +308,10 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
               value={Math.floor(pos)} aria-label={t.toolSeek} onChange={seek} />
           </div>
           <div className="downloads">
-            <a href={downloads?.midi} download="score.mid" data-tool-download="midi">{t.toolDownloadMidi}</a>
-            <a href={downloads?.xml} download="score.musicxml" data-tool-download="musicxml">{t.toolDownloadMusicXml}</a>
+            <a href={downloads?.midi} download="score.mid" data-tool-download="midi"
+              onClick={() => track("export", { format: "midi" })}>{t.toolDownloadMidi}</a>
+            <a href={downloads?.xml} download="score.musicxml" data-tool-download="musicxml"
+              onClick={() => track("export", { format: "musicxml" })}>{t.toolDownloadMusicXml}</a>
             <button type="button" className="quiet-link" onClick={reset}>{t.toolReset}</button>
           </div>
           <p className="privacy-line">
