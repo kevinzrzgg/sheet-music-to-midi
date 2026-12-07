@@ -174,6 +174,15 @@ export type SiteConfig = {
    * in-browser computation, and QA replays the acceptance samples against
    * the rendered tool. Absent on capability-era configs. */
   toolSpecs?: ToolSpec[];
+  /** The owner's analytics tags, kept current by Shipsite. Rendered on the
+   *  production build only, by components/AnalyticsTags.tsx. */
+  analyticsTags?: {
+    ga4?: string;
+    clarity?: string;
+    gtm?: string;
+    cloudflare?: string;
+    plausible?: { src?: string; domain?: string };
+  };
   /** Pricing release authority, separate from required product capabilities. */
   publicSalesAllowed?: boolean;
   runtimeRequirements?: {
