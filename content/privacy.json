@@ -1,0 +1,53 @@
+{
+  "title": "Privacy Policy — Sheet Music to MIDI",
+  "description": "What Sheet Music to MIDI stores, what it never uploads, and how to reach us about your data.",
+  "h1": "Privacy policy",
+  "heroText": "The short version: on the free tier your sheet music never leaves your device. Paid plans store only what is needed to keep your library and account working, and this site holds no payment card data.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "free-tier",
+      "title": "On the free tier",
+      "body": "Conversions run entirely in your browser. The score you upload — photo, scan or PDF — is processed on your device and is never sent to this site's servers. When you close or reload the page, nothing from your score remains."
+    },
+    {
+      "id": "paid-tier",
+      "title": "On paid plans",
+      "body": "The email on your account is used for sign-in, receipts and notices about your plan. Score files saved to your library stay until you delete them, or until your subscription ends and the library is removed. Files are not shared, published or sold, and converted files are not distributed by this site's servers."
+    },
+    {
+      "id": "payments",
+      "title": "Payments",
+      "body": "Subscriptions are billed through Stripe. Stripe handles your card details; this site receives only the billing status of your subscription, not card numbers."
+    },
+    {
+      "id": "analytics",
+      "title": "Cookies and analytics",
+      "body": "The site uses no tracking or advertising cookies. Usage is measured in aggregate, without cookies or personal identifiers, to learn which features are used."
+    },
+    {
+      "id": "rights",
+      "title": "Your rights",
+      "body": "If you are a California resident, the CCPA and CPRA give you the right to know what personal information is collected, to request its deletion, and to opt out of sale or sharing — this site does not sell or share personal information for advertising. To exercise any of these rights, write through the [contact form](/contact/)."
+    },
+    {
+      "id": "changes",
+      "title": "Changes",
+      "body": "If this policy changes materially, the change is announced on this page with its date."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Privacy policy",
+        "url": "https://site.example/privacy/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Sheet Music to MIDI"
+        }
+      }
+    ]
+  }
+}

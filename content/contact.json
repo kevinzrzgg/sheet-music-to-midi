@@ -1,0 +1,70 @@
+{
+  "title": "Contact — Sheet Music to MIDI",
+  "description": "Write to Sheet Music to MIDI about a conversion that looks wrong, a billing question, a missing feature or a privacy request.",
+  "h1": "Contact",
+  "heroText": "Use the message form on this page to reach the person who runs this site. Tell us what you were converting and what went wrong or what you need, and we will reply.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What you can write about",
+      "body": "A few things the site can act on directly:",
+      "items": [
+        {
+          "title": "A conversion that looks wrong",
+          "body": "Attach the score page you uploaded and say what you expected to hear. With the input and the expected result, the problem can be reproduced and fixed."
+        },
+        {
+          "title": "A billing or subscription question",
+          "body": "Include the order or receipt number from your Stripe receipt so the right subscription is found."
+        },
+        {
+          "title": "A missing feature or a failing score",
+          "body": "Say what kind of score failed or what you wished the tool did."
+        },
+        {
+          "title": "A privacy request",
+          "body": "Ask what is held about your paid account, or for deletion of it."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this site cannot help with",
+      "body": "Three things outside what the site does:",
+      "items": [
+        {
+          "title": "Transcribing recordings",
+          "body": "The site converts printed sheet music, not audio recordings of performances."
+        },
+        {
+          "title": "Converting scores for you by hand",
+          "body": "Conversions happen through the tool on the page, not as a service."
+        },
+        {
+          "title": "Legal advice about a score's rights",
+          "body": "Whether you may use a converted piece is a rights question we cannot answer for you."
+        }
+      ]
+    },
+    {
+      "id": "include",
+      "title": "Before you send",
+      "body": "One message, one topic. For a wrong result, the uploaded page and your expected result. For billing, the receipt number. That is everything needed to act."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Contact",
+        "url": "https://site.example/contact/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Sheet Music to MIDI"
+        }
+      }
+    ]
+  }
+}

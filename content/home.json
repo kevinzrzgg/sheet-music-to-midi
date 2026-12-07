@@ -1,0 +1,129 @@
+{
+  "title": "Sheet Music to MIDI — Convert Free Online",
+  "description": "Convert sheet music to MIDI free in your browser. Upload a photo, scan or PDF of a printed score and download MIDI and MusicXML — no sign-up.",
+  "h1": "Convert sheet music to MIDI",
+  "heroText": "Drop in a photo, scan or PDF of printed sheet music and get a playable MIDI file plus a MusicXML file for MuseScore or your DAW. Free, no sign-up, and the whole conversion runs in your browser — your score never leaves your device ([privacy](/privacy/)).",
+  "ctas": [
+    {
+      "label": "Convert my score",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See plans and pricing",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "From paper to playable",
+      "body": "Upload a photo from your phone, a scan or a PDF of printed music. The page reads the notation, plays the result back so you can check it against your sheet, and hands you two downloads: a MIDI file and a MusicXML file. Desktop scanners like [ScanScore](https://www.scan-score.com/en/) sell from $49 (as of 8 Dec 2026); this page converts a page of music free, with nothing to install."
+    },
+    {
+      "id": "how-it-works",
+      "title": "How sheet music to MIDI conversion works",
+      "body": "Three steps, all on this page.",
+      "steps": [
+        {
+          "title": "Bring your score",
+          "body": "A phone photo, a scan or a PDF of printed music. Clean, evenly lit pages give the clearest result."
+        },
+        {
+          "title": "The page reads the notation",
+          "body": "Optical music recognition — the same approach as the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine (AGPL-3.0) — locates staff lines, notes and rhythms and turns them into playable data. It is tuned for printed scores and still being tested on real photos, so check the playback."
+        },
+        {
+          "title": "Play it, then download",
+          "body": "Hear the result on the page to confirm it matches your sheet, then download the MIDI and MusicXML files."
+        }
+      ]
+    },
+    {
+      "id": "sample-output",
+      "title": "What you get",
+      "body": "Every conversion ends with the same two files, checked by ear before you download.",
+      "items": [
+        {
+          "title": "A MIDI file",
+          "body": "Standard MIDI plays wherever music software lives: import it into your DAW, put practice parts on a metronome app, or assign a different instrument to each track."
+        },
+        {
+          "title": "A MusicXML file",
+          "body": "MusicXML is the interchange format notation programs read. Open it in MuseScore to see the score laid out, fix a note, transpose it or print it."
+        },
+        {
+          "title": "A playback check",
+          "body": "The page plays the recognized notes before you download, so a missed note is caught against your sheet instead of in rehearsal."
+        },
+        {
+          "title": "A good first test",
+          "body": "Try a public-domain score you already own in print: the print quality is what the engine expects, and the result is yours to use without restriction."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Convert your first page",
+      "body": "Scroll back up, drop in a page of music, and hear it play."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How much does it cost?",
+      "answer": "The free tier gives full conversions with no sign-up, up to 3 pages a month, with both downloads included. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."
+    },
+    {
+      "question": "What apps can I open the result in?",
+      "answer": "The MusicXML file opens in MuseScore, Sibelius, Dorico, Finale and other notation software, where you can edit notes, transpose or print. The MIDI file drops straight into DAWs such as Ableton Live, Logic Pro or Reaper, with each part on its own track."
+    },
+    {
+      "question": "How accurate is the recognition?",
+      "answer": "Clean, well-printed scores convert well, but the engine is still being tested against a large set of real photos, so treat a result as a first draft rather than a guaranteed copy. Play it back against your sheet, and [write to us](/contact/) if a conversion comes out wrong."
+    },
+    {
+      "question": "What scores convert best?",
+      "answer": "Printed sheet music — a book page, a clean photocopy or a PDF — gives the best results. Even lighting, straight pages and clear staff lines all help. Handwritten music is outside what the engine reads reliably."
+    },
+    {
+      "question": "Can I use a converted file commercially?",
+      "answer": "That depends on the score, not on this tool. A public-domain piece is yours to use freely; converting a piece still under copyright is your responsibility, as our terms set out. We never distribute your converted files from our servers."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Sheet Music to MIDI",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Sheet Music to MIDI",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "url": "https://site.example/",
+        "description": "Browser tool that converts printed sheet music (photo, scan or PDF) into downloadable MIDI and MusicXML files. Free tier, no sign-up.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Sheet Music to MIDI"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free tier: full conversions, up to 3 pages a month, no sign-up."
+        }
+      }
+    ]
+  },
+  "hero": {
+    "src": "/images/score-at-the-piano.png",
+    "alt": "Open sheet music on a stand beside a piano",
+    "caption": "Printed scores like this one convert in a few seconds on the page.",
+    "credit": "Галина Ласаева via Pexels",
+    "sourceUrl": "https://images.pexels.com/photos/18940652/pexels-photo-18940652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+  }
+}

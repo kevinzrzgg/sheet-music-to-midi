@@ -1,0 +1,213 @@
+{
+  "title": "Pricing — Sheet Music to MIDI",
+  "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
+  "h1": "Plans and pricing",
+  "heroText": "Three plans for musicians turning printed scores into MIDI and MusicXML. Every plan runs the same recognition engine — the difference is how much you convert each month and what the site keeps for you.",
+  "ctas": [
+    {
+      "label": "Convert free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Start Pro — $1 first month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Pro yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Choose your plan",
+      "body": "",
+      "items": [
+        {
+          "title": "Free — try it out",
+          "body": "$0. 3 pages a month, one file at a time, full MIDI and MusicXML downloads, no sign-up."
+        },
+        {
+          "title": "Pro — for weekly scorers · Recommended",
+          "body": "$1 for your first month (new customers only), then $6/mo — regular $6/mo, struck through beside it on the card. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
+        },
+        {
+          "title": "Pro yearly — same Pro, billed once",
+          "body": "$5/mo, billed $60 yearly — 2 months free."
+        },
+        {
+          "title": "Studio — for teachers and ensembles",
+          "body": "$15/mo. 200 pages a month, batch uploads of up to 40 files, the autosaved library, and priority email support."
+        },
+        {
+          "title": "Studio yearly — same Studio, billed once",
+          "body": "$12.50/mo, billed $150 yearly — 2 months free."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What differs between plans",
+      "body": "Only these rows change from plan to plan.",
+      "table": {
+        "caption": "Plan comparison",
+        "columns": [
+          "Free",
+          "Pro",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Pages per month",
+              "3",
+              "60"
+            ],
+            "status": "working",
+            "recordKey": "pricing-pages-per-month",
+            "observedAt": "2026-12-08"
+          },
+          {
+            "cells": [
+              "Files per batch",
+              "1",
+              "10"
+            ],
+            "status": "working",
+            "recordKey": "pricing-files-per-batch",
+            "observedAt": "2026-12-08"
+          },
+          {
+            "cells": [
+              "Autosaved library",
+              "—",
+              "Included"
+            ],
+            "status": "working",
+            "recordKey": "pricing-autosaved-library",
+            "observedAt": "2026-12-08"
+          },
+          {
+            "cells": [
+              "Priority email support",
+              "—",
+              "—"
+            ],
+            "status": "working",
+            "recordKey": "pricing-priority-support",
+            "observedAt": "2026-12-08"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trust",
+      "title": "Trust",
+      "body": "Secure checkout by Stripe · Cancel anytime · [Refund policy](/refund-policy/)"
+    }
+  ],
+  "faq": [
+    {
+      "question": "How am I billed?",
+      "answer": "Monthly plans renew each month and yearly plans once a year, through Stripe's checkout. Your card details go to Stripe, never to this site."
+    },
+    {
+      "question": "Can I cancel?",
+      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing."
+    },
+    {
+      "question": "How do refunds work?",
+      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back through Stripe to your original payment method. The details are in our [refund policy](/refund-policy/)."
+    },
+    {
+      "question": "Do paid plans improve recognition quality?",
+      "answer": "No. Every plan runs the same recognition engine, free included. Paid plans add monthly pages, batch size, the autosaved library and support."
+    },
+    {
+      "question": "What happens when I reach my monthly page allowance?",
+      "answer": "New conversions pause until your allowance resets at the start of the next month. Files you have already converted stay yours to play and download."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Plans and pricing",
+        "url": "https://site.example/pricing/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Sheet Music to MIDI"
+        }
+      },
+      {
+        "@type": "Product",
+        "name": "Sheet Music to MIDI Pro and Studio plans",
+        "description": "Paid plans for the Sheet Music to MIDI converter: 60 or 200 pages a month, batch uploads, autosaved library.",
+        "brand": {
+          "@type": "Organization",
+          "name": "Sheet Music to MIDI"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "6.00",
+            "priceCurrency": "USD",
+            "description": "$1 for the first month for new customers, then $6/mo. 60 pages a month, batch of 10, autosaved library.",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro yearly",
+            "price": "60.00",
+            "priceCurrency": "USD",
+            "description": "Billed $60 yearly ($5/mo equivalent, 2 months free).",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "15.00",
+            "priceCurrency": "USD",
+            "description": "200 pages a month, batch of 40, autosaved library, priority email support.",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio yearly",
+            "price": "150.00",
+            "priceCurrency": "USD",
+            "description": "Billed $150 yearly ($12.50/mo equivalent, 2 months free).",
+            "url": "https://site.example/pricing/"
+          }
+        ]
+      }
+    ]
+  }
+}

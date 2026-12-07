@@ -1,0 +1,47 @@
+{
+  "contract": "shipsite.backend-manifest.v1",
+  "backendMode": "WORKER_REQUIRED",
+  "authEnabled": false,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "implementation": "handler",
+      "responseKeys": ["ok"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "implementation": "handler",
+      "responseKeys": ["plan", "signed_in", "monthly_pages", "pages_remaining", "pages_used", "batch_size", "library_enabled", "plans"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/pay/plan",
+      "implementation": "handler",
+      "responseKeys": ["plan", "signed_in", "monthly_pages", "pages_remaining", "pages_used", "batch_size", "library_enabled", "plans"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/_site/events",
+      "implementation": "handler",
+      "samples": [
+        { "request": { "body": { "name": "page_view", "path": "/", "props": { "entrance": true, "environment": "preview" } } } }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/_site/contact",
+      "implementation": "handler",
+      "responseKeys": ["ok", "stored"],
+      "samples": [
+        { "request": { "body": { "email": "visitor@example.com", "message": "Hello, I tried the sheet music to MIDI converter and had a question about my scan." } } }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversions/start",
+      "implementation": "handler"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Refund Policy — Sheet Music to MIDI",
+  "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Stripe.",
+  "h1": "Refund policy",
+  "heroText": "This page explains when a refund is given and how to ask for one. Payments and refunds run through Stripe; this site never sees your card number.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling",
+      "body": "You can cancel a subscription at any time. Your plan stays active until the end of the period you already paid for, then stops renewing. Cancelling alone does not refund periods already underway."
+    },
+    {
+      "id": "asking",
+      "title": "Asking for a refund",
+      "body": "Refund requests are handled case by case through the [contact form](/contact/). Charges made in error, duplicate charges and charges after a cancellation are refunded. Other cases — for example a plan bought and heavily used — are decided on their own facts; the recognition engine is the same on every plan, and a paid plan does not promise a better conversion quality, which is worth knowing before you subscribe."
+    },
+    {
+      "id": "payment",
+      "title": "How a refund is paid",
+      "body": "Approved refunds are issued through Stripe to the original payment method. Depending on your bank, the amount appears within a few business days."
+    },
+    {
+      "id": "law",
+      "title": "Your statutory rights",
+      "body": "Nothing here limits rights you have under the law that applies to your purchase."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Refund policy",
+        "url": "https://site.example/refund-policy/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Sheet Music to MIDI"
+        }
+      }
+    ]
+  }
+}

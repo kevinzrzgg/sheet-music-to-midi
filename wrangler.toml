@@ -1,0 +1,75 @@
+name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to"
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+# An address the site does not have gets the built 404.html with status 404,
+# not an empty body (Mashup Maker's blank 404, 2026-11-24).
+not_found_handling = "404-page"
+
+[observability]
+enabled = true
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
+
+[env.preview]
+name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to-preview"
+workers_dev = true
+
+[env.preview.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "smtm-db-preview"
+database_id = "143fd46f-1049-431b-9db7-a17d2206a8df"
+
+[env.preview.observability]
+enabled = true
+
+[env.preview.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.preview.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "preview"
+
+[env.production]
+name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to"
+workers_dev = true
+
+[env.production.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "smtm-db-production"
+database_id = "72a61d03-f91e-4b5c-ae24-43f649cfec59"
+
+[env.production.observability]
+enabled = true
+
+[env.production.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.production.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
