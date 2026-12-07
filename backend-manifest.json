@@ -14,7 +14,7 @@
     },
     { "method": "GET", "path": "/api/library", "implementation": "handler", "responseKeys": ["items"] },
     { "method": "POST", "path": "/api/library/save", "implementation": "handler", "responseKeys": ["id", "created_at"] },
-    { "method": "GET", "path": "/api/auth/config", "implementation": "handler", "responseKeys": ["connected", "clientId"] },
+    { "method": "GET", "path": "/api/auth/config", "implementation": "handler", "responseKeys": ["sign_in_ready"] },
     { "method": "GET", "path": "/api/auth/google/start", "implementation": "handler" },
     { "method": "GET", "path": "/api/auth/google/callback", "implementation": "handler" },
     { "method": "GET", "path": "/api/auth/me", "implementation": "handler", "responseKeys": ["user"] },

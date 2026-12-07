@@ -123,12 +123,22 @@ function findStaves(bw: Uint8Array, w: number, h: number): { staves: OmrStaff[];
     let longRun = 0;
     if (y < h) {
       let run = 0;
+      let gap = 0;
       let best = 0;
       for (let x = 0; x < w; x += 2) {
-        if (bw[y * w + x]) run++;
-        else {
-          if (run > best) best = run;
-          run = 0;
+        if (bw[y * w + x]) {
+          // Noteheads and symbols break a staff line into segments; bridge
+          // small gaps so the whole line still measures as one long run.
+          if (gap > 0 && gap <= 12) run += gap;
+          gap = 0;
+          run++;
+        } else {
+          gap++;
+          if (gap > 12) {
+            if (run > best) best = run;
+            run = 0;
+            gap = 0;
+          }
         }
       }
       longRun = Math.max(best, run) * 2;
@@ -301,6 +311,7 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
   if (staves.length === 0) throw new OmrError("no_staff");
   const spacing = staves[0].spacing;
   removeStaffLines(bw, w, h, lineBands, spacing);
+  removeStems(bw, w, h, spacing);
   onStage("notes");
   const { blobs, staffOf } = findNoteheads(bw, w, h, staves);
   if (blobs.length === 0) throw new OmrError("no_staff");

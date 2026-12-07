@@ -95,8 +95,8 @@ export async function handleApi(request, env) {
 
     // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
-      const connected = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-      return json({ connected, clientId: connected ? String(env.GOOGLE_CLIENT_ID) : null });
+      const sign_in_ready = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+      return json({ sign_in_ready });
     }
     if (path === "/api/auth/me") {
       return json({ user: user ? { id: user.id, email: user.email } : null }, 200, cookieHeader({}));
