@@ -10,15 +10,53 @@
 // `uiStringsFor(language)` to its "use client" tool as a prop; the tool
 // renders `t.someKey`. This module imports nothing, so a client component
 // that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  // Header / footer
+  skipToContent: "Skip to content",
+  navConvert: "Convert",
+  navPricing: "Pricing",
+  navContact: "Contact",
+  menuOpen: "Open menu",
+  menuClose: "Close menu",
+
+  // Converter tool
+  toolChooseFile: "Choose a page of music",
+  toolDropNote: "A photo, scan or PDF of one printed page — read on your device, never uploaded.",
+  toolDropHere: "Drop the page here",
+  toolSampleLink: "Or load a sample page",
+  toolSampleLoaded: "Sample page loaded: Bach chorale",
+  toolStartIdle: "Add a page to convert",
+  toolStartReady: "Convert page",
+  toolStageFinding: "Finding the staves…",
+  toolStageReading: "Reading the notes…",
+  toolStageBuilding: "Building the MIDI and MusicXML…",
+  toolResultKey: "Key",
+  toolResultTime: "time",
+  toolResultNotes: "notes",
+  toolSeek: "Seek",
+  toolPlay: "Play the converted score",
+  toolPause: "Pause playback",
+  toolDownloadMidi: "Download MIDI",
+  toolDownloadMusicXml: "Download MusicXML",
+  toolPrivacyLine: "3 free pages a month · no sign-up · your score never leaves your device",
+  toolQuotaLeft: "{left} of 3 free pages left this month",
+  toolQuotaUsed: "All 3 free pages used this month",
+  toolErrorNoMusic: "No printed music found on this page.",
+  toolErrorNoMusicFix: "Use a clear photo, scan or PDF of printed music. Handwritten pages and blank paper cannot be read.",
+  toolErrorRead: "This page could not be read.",
+  toolErrorReadFix: "Try a sharper photo in even light, with the whole staff on the page.",
+  toolReset: "Convert another page",
+
+  // Paywall / quota cards
+  payLimitTitle: "You have used your 3 free pages",
+  payLimitLine: "Pro gives you 60 pages a month and keeps every conversion in your library.",
+  payLimitUnit: "pages a month",
+  payProPlan: "Pro plan",
+  payLimitWorkaround: "Free pages reset at the start of next month.",
+  payOfferButton: "Try Pro — $1 for your first month",
+  payOfferTerms: "Then $6/month. Cancel anytime.",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;

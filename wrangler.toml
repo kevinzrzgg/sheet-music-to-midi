@@ -32,6 +32,12 @@ binding = "ASSETS"
 run_worker_first = true
 not_found_handling = "404-page"
 
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "smtm-db-preview"
+database_id = "143fd46f-1049-431b-9db7-a17d2206a8df"
+
 [env.preview.observability]
 enabled = true
 
@@ -51,6 +57,12 @@ directory = "dist"
 binding = "ASSETS"
 run_worker_first = true
 not_found_handling = "404-page"
+
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "smtm-db-production"
+database_id = "72a61d03-f91e-4b5c-ae24-43f649cfec59"
 
 [env.production.observability]
 enabled = true
