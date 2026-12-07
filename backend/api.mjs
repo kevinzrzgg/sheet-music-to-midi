@@ -103,6 +103,11 @@ export async function handleApi(request, env) {
     }
     if (path === "/api/auth/google/start") {
       if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+        const accepts_html = (request.headers.get("accept") || "").includes("text/html")
+          || request.headers.get("sec-fetch-dest") === "document";
+        if (accepts_html) {
+          return new Response(null, { status: 302, headers: { location: `${url.origin}/not-ready/` } });
+        }
         return err("google_auth_not_configured", 409);
       }
       const state = crypto.randomUUID();

@@ -118,6 +118,24 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;
     if (path === "/api" || path.startsWith("/api/")) return handleApi(request, env);
+    if (path === "/not-ready" || path === "/not-ready/") {
+      // Sign-in is not set up yet (the free-first launch): the page a browser
+      // lands on when it follows /api/auth/google/start. No sign-in control.
+      const preview = env.SHIPSITE_ENVIRONMENT === "preview";
+      return new Response(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Sign-in is not set up yet — Sheet Music to MIDI</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f2eb;color:#1c1a16;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}main{max-width:34rem;background:#fff;border:1px solid #d8d2c4;border-radius:12px;padding:32px}h1{font-size:26px;margin:0 0 12px}p{line-height:1.5;margin:0 0 12px}a{color:#0e5a48}</style></head><body><main><h1>Sign-in is not set up yet</h1><p>Google sign-in has not been connected on this site yet, so there is no account to sign in to right now.</p><p>You do not need an account to convert sheet music: the converter is free to use and runs in your browser.</p><p><a href="/">Back to the converter — choose a page of music</a></p></main></body></html>`,
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+            ...(preview ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
+          },
+        },
+      );
+    }
     if (!env.ASSETS) {
       // No assets binding (a bare-worker runtime such as a test harness that
       // only mounts the D1 database): answer a real page, never a 500. The
