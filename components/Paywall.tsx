@@ -219,17 +219,18 @@ export type OfferCardProps = Marks & {
   headingLevel?: HeadingLevel;
 };
 
-/** One paywall_shown per rendered card per page load; lib/events dedupes within the page. */
-function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer): void {
+/** One paywall_shown per rendered card per page load; lib/events dedupes within the page.
+ *  visible carries the card's own render guards: a card that renders nothing reports nothing. */
+function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer, visible: boolean): void {
   useEffect(() => {
-    reportPaywallShown(moment, offer.id);
-  }, [moment, offer.id]);
+    if (visible) reportPaywallShown(moment, offer.id);
+  }, [moment, offer.id, visible]);
 }
 
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown(moment, offer);
+  usePaywallShown(moment, offer, !!mine && offerIsShowable(offer) && !!title.trim());
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
@@ -280,7 +281,7 @@ export type WaitCompareProps = Marks & {
 export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel, paidLabel, lang, formatSeconds, headingLevel = 3, ...marks }: WaitCompareProps) {
   const mine = useMomentSlot("wait", marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown("wait", offer);
+  usePaywallShown("wait", offer, !!mine && offerIsShowable(offer) && !!title.trim() && waitIsComparable(freeSeconds, paidSeconds));
   if (!mine || !offerIsShowable(offer) || !title.trim() || !waitIsComparable(freeSeconds, paidSeconds)) return null;
   const free = freeSeconds as number;
   const paid = paidSeconds as number;
@@ -346,7 +347,7 @@ export type LimitCardProps = Marks & {
 export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
   const mine = useMomentSlot("limit", marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown("limit", offer);
+  usePaywallShown("limit", offer, !!mine && offerIsShowable(offer) && !!title.trim() && allowanceIsComparable(limit) && !(limit.paid === null && !unlimitedLabel?.trim()));
   if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
   if (limit.paid === null && !unlimitedLabel?.trim()) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
