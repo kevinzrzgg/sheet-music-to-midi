@@ -20,4 +20,5 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
+- 2026-12-07 · Playback position must follow wall time (performance.now anchored at schedule, pause/resume/seek via pausedAccum), not ac.currentTime — headless/no-audio-device contexts run the AC clock at a different rate, jumping the  — why: verify_live's "playback moves" check failed twice before this fix; both fixes are in lib/smtm-engine.ts and ConverterTool.tsx. (from run_f678fbda-70e)
 - 2026-12-07 · 首屏 render 的类型是 11 种字号，评审只认 5 档；本站已把字号坍缩规则写进 visual_recipe.css 顶部注释（13/15/17/26/40）。手机端 390px 下 .brand 会折三行——已写死 .brand{font-size:16px;white-space:nowrap} + svg 24px + .nav 收紧 padding。 — why: render 1 实测发现：字号漂移和 390 页头折行是本次评审点名项；该页头修复只进了契约（渲染次数用尽未再画图验证），下一轮建站/QA 需按此规则核对手机页头。 (from run_649f0b86-58f-design)
