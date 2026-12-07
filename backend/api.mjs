@@ -216,6 +216,7 @@ export async function handleApi(request, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/api";
   const method = request.method.toUpperCase();
   const DB = env.DB;
+  if (path === "/api/health" && (method === "GET" || method === "HEAD")) return json({ ok: true });
   if (!DB) return err("storage_unavailable", 503);
 
   // ---- auth ----

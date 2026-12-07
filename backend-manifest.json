@@ -1,0 +1,70 @@
+{
+  "contract": "shipsite.backend-manifest.v1",
+  "backendMode": "WORKER_REQUIRED",
+  "authEnabled": false,
+  "notes": "The site launches free-first: sign-in and checkout controls are not shown, so auth routes answer 503 google_not_connected and pay/checkout answers 503 payments_not_ready until the owner connects Google and the payment platform (shared/free-first-launch.ts). Routes below are the ones whose behavior is fixed regardless of those keys.",
+  "routes": [
+    {
+      "path": "/api/pay/status",
+      "method": "GET",
+      "implementation": "handler",
+      "auth": false,
+      "samples": null,
+      "responseKeys": ["keysBound", "mode"]
+    },
+    {
+      "path": "/api/pay/plan",
+      "method": "GET",
+      "implementation": "handler",
+      "auth": false,
+      "samples": null,
+      "responseKeys": ["plan", "signed_in", "monthly_pages", "pages_remaining", "pages_used", "batch_size", "library_enabled", "plans"]
+    },
+    {
+      "path": "/api/pay/webhook",
+      "method": "POST",
+      "implementation": "handler",
+      "auth": false,
+      "samples": null,
+      "responseKeys": null
+    },
+    {
+      "path": "/api/_site/events",
+      "method": "POST",
+      "implementation": "handler",
+      "auth": false,
+      "samples": [
+        { "request": { "body": { "name": "page_view", "path": "/" } } },
+        { "request": { "body": { "name": "checkout_completed", "path": "/" } } },
+        { "request": { "body": { "name": "Bad!", "path": "/" } } }
+      ],
+      "responseKeys": ["ok"]
+    },
+    {
+      "path": "/api/_site/contact",
+      "method": "POST",
+      "implementation": "handler",
+      "auth": false,
+      "samples": [
+        { "request": { "body": { "name": "Smoke", "email": "smoke@example.com", "message": "backend smoke probe" } } }
+      ],
+      "responseKeys": ["ok", "stored"]
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "implementation": "handler",
+      "auth": false,
+      "samples": null,
+      "responseKeys": null
+    },
+    {
+      "path": "/api/auth/logout",
+      "method": "POST",
+      "implementation": "handler",
+      "auth": false,
+      "samples": null,
+      "responseKeys": ["ok"]
+    }
+  ]
+}

@@ -228,7 +228,7 @@ export default function ConverterTool({ t }: { t: UiStrings }) {
 
   return (
     <PaywallMoments>
-      <div className="toolcard" data-capability="smtm-converter" data-operation="tool-spec" data-tool-output data-state={state}>
+      <div className="toolcard" data-capability="smtm-converter" data-operation="tool-spec" data-tool-output data-tool-state={state} data-state={state}>
       <label className="dropzone">
         <input
           type="file"
