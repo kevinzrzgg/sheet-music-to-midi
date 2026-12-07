@@ -103,7 +103,7 @@ export async function handleApi(request, env) {
     }
     if (path === "/api/auth/google/start") {
       if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-        return Response.redirect(`${url.origin}/?signin=unavailable`, 302);
+        return err("google_auth_not_configured", 409);
       }
       const state = crypto.randomUUID();
       const redirect = new URL("https://accounts.google.com/o/oauth2/v2/auth");
