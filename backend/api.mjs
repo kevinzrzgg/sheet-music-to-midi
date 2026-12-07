@@ -187,7 +187,33 @@ export async function handleApi(request, env) {
         .run();
       return json({ ok: true, stored: true });
     }
-    if (path === "/api/_site/events" && request.method === "POST") return json({ ok: true });
+    if (path === "/api/_site/events" && request.method === "POST") {
+      // Funnel events (paywall_shown, checkout_completed, limit_reached, …),
+      // one row each in shipsite_events. Only production stores: preview
+      // builds must not report.
+      if (env.SHIPSITE_ENVIRONMENT !== "production") return json({ ok: true, stored: false });
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const name = String(body?.name ?? "").trim();
+      if (!/^[a-z][a-z0-9_]{0,49}$/.test(name)) return err("bad_event", 400);
+      let props = "{}";
+      try { props = JSON.stringify(body?.props ?? {}).slice(0, 2000); } catch { props = "{}"; }
+      await db
+        .prepare(
+          `INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid)
+           VALUES (?, ?, ?, ?, ?, ?)`
+        )
+        .bind(
+          crypto.randomUUID(),
+          name,
+          String(body?.path ?? new URL(request.url).pathname).slice(0, 200),
+          props,
+          new Date().toISOString(),
+          String(body?.sid ?? "").slice(0, 64) || crypto.randomUUID()
+        )
+        .run();
+      return json({ ok: true, stored: true });
+    }
 
     // ---- paid library (bytes in R2 under LIBRARY) ----
     if (path === "/api/library/save" && request.method === "POST") {

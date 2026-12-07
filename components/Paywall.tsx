@@ -32,6 +32,7 @@
 // data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { reportPaywallShown, markCheckoutStarted } from "@/lib/events";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
@@ -197,7 +198,7 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
   return (
     <>
-      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <a href={offer.href} {...ctaMarks(moment, offer, marks)} onClick={() => markCheckoutStarted(moment, offer.id)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
@@ -218,9 +219,17 @@ export type OfferCardProps = Marks & {
   headingLevel?: HeadingLevel;
 };
 
+/** One paywall_shown per rendered card per page load; lib/events dedupes within the page. */
+function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer): void {
+  useEffect(() => {
+    reportPaywallShown(moment, offer.id);
+  }, [moment, offer.id]);
+}
+
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
+  usePaywallShown(moment, offer);
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
@@ -271,6 +280,7 @@ export type WaitCompareProps = Marks & {
 export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel, paidLabel, lang, formatSeconds, headingLevel = 3, ...marks }: WaitCompareProps) {
   const mine = useMomentSlot("wait", marks.experiment);
   const titleId = useTitleId();
+  usePaywallShown("wait", offer);
   if (!mine || !offerIsShowable(offer) || !title.trim() || !waitIsComparable(freeSeconds, paidSeconds)) return null;
   const free = freeSeconds as number;
   const paid = paidSeconds as number;
@@ -336,6 +346,7 @@ export type LimitCardProps = Marks & {
 export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
   const mine = useMomentSlot("limit", marks.experiment);
   const titleId = useTitleId();
+  usePaywallShown("limit", offer);
   if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
   if (limit.paid === null && !unlimitedLabel?.trim()) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));

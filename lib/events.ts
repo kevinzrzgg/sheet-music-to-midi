@@ -1,0 +1,74 @@
+"use client";
+
+// The site's funnel-event reporter: one POST to the Worker's event route
+// (backend/api.mjs, POST /api/_site/events → shipsite_events). Production
+// only — a preview build must never report, so the gate is the compile-time
+// NEXT_PUBLIC_BUILD_ENV and every preview bundle keeps this inert.
+//
+// Dedupe: one event per name + props per page load, so a card that re-renders
+// reports its moment once.
+
+const sent = new Set<string>();
+
+export function isProductionBuild(): boolean {
+  return process.env.NEXT_PUBLIC_BUILD_ENV === "production";
+}
+
+export function reportEvent(name: string, props: Record<string, unknown>): void {
+  if (!isProductionBuild() || typeof window === "undefined") return;
+  const key = `${name}:${JSON.stringify(props)}`;
+  if (sent.has(key)) return;
+  sent.add(key);
+  const body = JSON.stringify({ name, props, path: window.location.pathname });
+  try {
+    if (typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
+      return;
+    }
+  } catch { /* fall through to fetch */ }
+  void fetch("/api/_site/events", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => { /* a lost event is not a broken page */ });
+}
+
+/** One paywall_shown per rendered card per page load: {moment, offer}. */
+export function reportPaywallShown(moment: string, offerId: string): void {
+  reportEvent("paywall_shown", { moment, offer: offerId });
+}
+
+/** One limit_reached per kind per page load: {kind: "pages" | "batch" | "library"}. */
+export type LimitKind = "pages" | "batch" | "library";
+
+export function reportLimitReached(kind: LimitKind): void {
+  reportEvent("limit_reached", { kind });
+}
+
+const PENDING_KEY = "smt_checkout_pending";
+
+/** Remember which paywall moment sent the visitor to checkout. */
+export function markCheckoutStarted(moment: string, offerId: string): void {
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ moment, offer: offerId }));
+  } catch { /* no storage: no completion attribution */ }
+}
+
+/**
+ * The checkout's return trip lands on /?upgraded=<tier> (backend/pay.mjs
+ * /api/pay/return). When it carries a moment we started, report it once as
+ * checkout_completed and clear the marker.
+ */
+export function reportCheckoutCompleted(): void {
+  if (!isProductionBuild() || typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("upgraded")) return;
+  let pending: { moment?: string; offer?: string } | null = null;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
+    sessionStorage.removeItem(PENDING_KEY);
+  } catch { pending = null; }
+  if (!pending?.moment) return;
+  reportEvent("checkout_completed", { moment: pending.moment, offer: pending.offer ?? "" });
+}

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
 import { LimitCard } from "@/components/Paywall";
+import { reportLimitReached, reportCheckoutCompleted } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -75,6 +76,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
 
   useEffect(() => {
     fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).then((q) => setQuota(q)).catch(() => setQuota(null));
+    // A paywall checkout the visitor just finished lands back here (/?upgraded=<tier>).
+    reportCheckoutCompleted();
     return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
@@ -207,6 +210,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (q) setQuota(q);
           setLimitHit(true);
+          reportLimitReached("pages");
           setPhase("error");
           setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
           return;
