@@ -1,0 +1,51 @@
+{
+  "title": "Refund & Cancellation Policy",
+  "description": "How to cancel a Sheet Music to MIDI plan, what happens to your allowance when you do, and when a charge is refunded.",
+  "h1": "Refund & Cancellation Policy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling a plan",
+      "body": "Cancel any time from your account page or by writing to us through the contact form. Cancelling stops the next renewal: your plan and its monthly page allowance stay active until the end of the period you have already paid for, then the plan simply ends.",
+      "items": [
+        {
+          "title": "Monthly and yearly plans",
+          "body": "Pro is $6 a month or $60 a year; Studio is $15 a month or $150 a year. Whichever period you cancel, no part of it is cut short — you keep the allowance to the last day you paid for."
+        }
+      ]
+    },
+    {
+      "id": "refunds",
+      "title": "When you get a refund",
+      "body": "Ask within 14 days of a charge and we refund it in full, whether the charge is a first-month offer, a renewal or a plan upgrade. After 14 days a charge is not refunded, but cancelling still stops every future one.",
+      "items": [
+        {
+          "title": "How to ask",
+          "body": "Write through the [contact form](/contact/) with the email address on the account and the charge date. Refunds go back to the card you paid with through Stripe, usually within a few business days."
+        }
+      ]
+    },
+    {
+      "id": "first-month-offer",
+      "title": "The first-month offer",
+      "body": "New customers' first month costs $1, then the regular monthly price renews. If the tool does not fit your scores, cancel in the first month and ask for the $1 back under the same 14-day window — we would rather you not pay twice for something that does not work for you.",
+      "items": [
+        {
+          "title": "Read before you subscribe",
+          "body": "The [pricing page](/pricing/) shows every plan's price and allowance, and the [terms of use](/terms/) cover renewals and fair use."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Refund & Cancellation Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    }
+  }
+}

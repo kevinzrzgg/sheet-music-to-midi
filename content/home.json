@@ -1,0 +1,131 @@
+{
+  "title": "Free Sheet Music to MIDI Converter Online - MIDI & MusicXML",
+  "description": "Turn sheet music photos, scans and PDFs into MIDI and MusicXML right in your browser. Free, no sign-up, full downloads - your score never leaves your device.",
+  "h1": "Free Sheet Music to MIDI Converter",
+  "heroText": "Upload a photo, scan or PDF of printed sheet music and get a playable score with downloadable MIDI and MusicXML files. Recognition runs entirely in your browser, so your score is never uploaded anywhere. Every conversion is free to try with no account, and the first 3 pages each month cost nothing.",
+  "ctas": [
+    {
+      "label": "Convert my sheet music",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See plans for bigger jobs",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert a page now",
+      "body": "The converter sits right here. Choose a photo, scan or PDF of printed music, let it read the page, then play the result back and download it. Free use gives you 3 complete pages a month with full MIDI and MusicXML downloads, no sign-up and no watermark.",
+      "items": [
+        {
+          "title": "Your score stays yours",
+          "body": "The page is read on your own device. Nothing you upload leaves your phone or computer, so there is no server copy of your music."
+        },
+        {
+          "title": "Free results are full results",
+          "body": "A free page converts and downloads exactly like a paid one. Paid plans only add volume: more pages, several files at once, and an online library."
+        },
+        {
+          "title": "When you need more pages",
+          "body": "Arranging a whole songbook? Paid plans go up to 200 pages a month with batch upload."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Four steps from paper to playable file. Clear printed music works best; treat the result as a draft and check it by ear before you rely on it.",
+      "steps": [
+        {
+          "title": "Add your page",
+          "body": "Take a photo of the score, use an existing scan, or drop in a PDF. One clear page at a time on the free plan."
+        },
+        {
+          "title": "The page is read on your device",
+          "body": "The tool works like a sheet music scanner that runs inside your browser: it finds the staves, notes, rests and time signatures and rebuilds them as digital music. Nothing is sent to a server."
+        },
+        {
+          "title": "Play it back",
+          "body": "Listen to the converted score straight away. Playback is the fastest way to check that the reading matches what is on the paper."
+        },
+        {
+          "title": "Download MIDI and MusicXML",
+          "body": "The MusicXML export opens in MuseScore, Sibelius, Dorico, Finale and other music notation software; the MIDI file drops straight into your DAW. A MuseScore import is a two-click job: open the file and the score appears, editable."
+        }
+      ]
+    },
+    {
+      "id": "honest-limits",
+      "title": "What to expect from the reading",
+      "body": "Optical music recognition is good but not magic. The maintainers of the leading open-source recognition engine say outright that 100% recognition is out of reach, so expect to fix a few notes by ear on a busy page (open-source music recognition project, read 2026-12-08: https://github.com/Audiveris/audiveris). Clean, sharp scans of well-printed music give the cleanest results; faint photocopies and handwritten scores are the weak spot."
+    },
+    {
+      "id": "sample-output",
+      "title": "What you get",
+      "body": "Every finished conversion hands you three things: a score you can play back on the page, a MIDI file, and a MusicXML file. That is enough to practise along with, transpose, or arrange on top of.",
+      "items": [
+        {
+          "title": "A playable score",
+          "body": "Check the reading before you download. Notes, staves and bar lines appear as a real score, not just a wall of data."
+        },
+        {
+          "title": "A MIDI file",
+          "body": "Take it into your DAW, change the instruments, slow it down, loop a bar. MIDI keeps the notes and timing flexible."
+        },
+        {
+          "title": "A MusicXML file",
+          "body": "The format music notation software shares. Open it in MuseScore for an import you can edit note by note, print, or transpose."
+        },
+        {
+          "title": "Try a public domain score first",
+          "body": "For a safe test page, scan something old: a Bach chorale or a folk tune out of copyright. A public domain score is also the easiest way to compare the reading against the original, note for note."
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Ready when your music is",
+      "body": "Got a page of music within reach? Scan it and hear it play."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does it work with handwritten music?",
+      "answer": "No. The converter is built for printed music: engraved scores, method books, clean photocopies and printed PDFs. Handwriting breaks the reading, so keep handwritten pages out."
+    },
+    {
+      "question": "Do I need an account or an internet connection?",
+      "answer": "No account for free use. You need internet to load the page once; after that the recognition work happens on your own device and your score is never uploaded."
+    },
+    {
+      "question": "How does this compare to paid scanning software?",
+      "answer": "Desktop scanners such as ScanScore sell licenses from $19 (as of 8 Dec 2026, scan-score.com). This tool gives 3 free pages a month in the browser with nothing to install. Paid desktop tools edit deeper; this is the fast path from paper to MIDI."
+    },
+    {
+      "question": "Can I convert music I do not own the rights to?",
+      "answer": "You are responsible for having the right to convert the music you upload, the same rule you already know from photocopying. The site never stores or redistributes what you convert. Read the Terms for the full wording."
+    },
+    {
+      "question": "Something in my result looks wrong. What now?",
+      "answer": "Fixable reading mistakes are normal: check the page against playback and correct the odd note in your notation software. If a whole result looks badly wrong, write through the contact page and include your input file and what you expected."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Sheet Music to MIDI",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any browser",
+    "url": "https://site.example/",
+    "description": "Convert photos, scans and PDFs of printed sheet music into downloadable MIDI and MusicXML files in the browser.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}

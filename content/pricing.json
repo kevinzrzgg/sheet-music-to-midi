@@ -1,0 +1,194 @@
+{
+  "title": "Pricing - Sheet Music to MIDI Plans",
+  "description": "Free conversion for 3 pages a month, Pro from $1 for your first month, Studio for big arranging jobs. Plans for musicians who convert sheet music to MIDI every week.",
+  "h1": "Pricing for Sheet Music to MIDI",
+  "heroText": "The free plan converts complete pages with nothing held back. Paid plans are for volume: more pages a month, several files in one go, and a library that saves your conversions automatically.",
+  "ctas": [
+    {
+      "label": "Use it free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Start Pro - $1 first month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Pro yearly",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio yearly",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Every plan runs the same conversion on your own device, at the same quality. What you buy is room: pages per month, files per batch, and whether your work is kept for you. Paid plans are billed by Stripe; cancel anytime.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. For trying it out and the occasional page. 3 pages a month, one file at a time, full MIDI and MusicXML downloads, no sign-up."
+        },
+        {
+          "title": "Pro - recommended for weekly players",
+          "body": "Intro: $1 for your first month (new customers only), then $6/month. 60 pages a month, up to 10 files in one batch, and an online library that auto-saves every conversion."
+        },
+        {
+          "title": "Pro yearly",
+          "body": "$5/month, billed $60 yearly - 2 months free, save 17 percent. Same 60 pages, batch size and library as monthly Pro."
+        },
+        {
+          "title": "Studio",
+          "body": "$15/month. For big arranging projects and whole method books: 200 pages a month, up to 40 files in one batch, auto-saving library."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "$12.50/month, billed $150 yearly - 2 months free, save 17 percent. Same 200 pages, batch size and library as monthly Studio."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "Everything else is identical on every plan: the conversion itself, its quality, and your downloads. Refunds and cancellation follow the refund policy.",
+      "items": [
+        {
+          "title": "Secure checkout",
+          "body": "Card, Apple Pay, Google Pay or Link, all through Stripe. Cancel anytime."
+        }
+      ],
+      "table": {
+        "caption": "Plan limits side by side",
+        "columns": [
+          "Plan",
+          "Free",
+          "Pro",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Pages per month",
+              "3",
+              "60",
+              "200"
+            ],
+            "status": "working",
+            "recordKey": "plan-pages"
+          },
+          {
+            "cells": [
+              "Files per batch",
+              "1",
+              "10",
+              "40"
+            ],
+            "status": "working",
+            "recordKey": "plan-batch"
+          },
+          {
+            "cells": [
+              "Auto-saved online library",
+              "No",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "plan-library"
+          },
+          {
+            "cells": [
+              "Price",
+              "$0",
+              "$1 first month, then $6/month",
+              "$15/month, or $12.50/month billed yearly"
+            ],
+            "status": "working",
+            "recordKey": "plan-price"
+          }
+        ],
+        "lastCheckedAt": "2026-12-08"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The short answers live just below; the Terms of use cover the rest."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How does the $1 first month work?",
+      "answer": "New customers pay $1 for their first month of Pro, then $6/month from month two. Once per customer; cancel before the month ends and you pay nothing more."
+    },
+    {
+      "question": "Can I cancel?",
+      "answer": "Anytime, from your account page. Your plan stays active until the end of the period you paid for, then it does not renew."
+    },
+    {
+      "question": "Do I get a refund?",
+      "answer": "If a charge does not match what this page showed you, message us through the contact page and we will work it out with you. The refund and cancellation policy page states the terms that apply."
+    },
+    {
+      "question": "What happens to my library if I cancel?",
+      "answer": "Saved conversions stay available until the paid period ends. Download your files before then; library access stops after it expires."
+    },
+    {
+      "question": "Who do I ask about a billing problem?",
+      "answer": "Message us through the contact page with the email you paid with and the date of the charge, and we will look at it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does the $1 first month work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "New customers pay $1 for their first month of Pro, then $6/month from month two."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I cancel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Anytime, from your account page. Your plan stays active until the end of the period you paid for, then it does not renew."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I get a refund?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "If a charge does not match what the pricing page showed you, message us through the contact page and we will work it out with you. The refund and cancellation policy page states the terms that apply."
+        }
+      }
+    ]
+  }
+}

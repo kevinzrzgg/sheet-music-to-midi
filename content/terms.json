@@ -1,0 +1,51 @@
+{
+  "title": "Terms of Use",
+  "description": "The rules for using Sheet Music to MIDI: convert only scores you have the right to use, the service is provided as is, and subscriptions renew until cancelled.",
+  "h1": "Terms of Use",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "using-the-tool",
+      "title": "Using the tool",
+      "body": "Sheet Music to MIDI converts printed sheet music — a photo, a scan or a pdf sheet music page — into a playable score with midi file and MusicXML output, in your browser. You may use the results for any lawful purpose. Recognition accuracy depends on the print quality of the source; the tool is not a guarantee of a perfect transcription.",
+      "items": [
+        {
+          "title": "Your content and your rights",
+          "body": "Upload only scores you have the right to use. You keep the rights to your input files and your output. If a score is under copyright, it is your responsibility to respect the rights holder's terms. This site is independent and is not affiliated with any notation software or publisher named on it."
+        }
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "title": "Subscriptions and billing",
+      "body": "Paid plans renew per their billing period until cancelled. Prices, allowances and the first-month offer are as shown on the pricing page. Cancelling stops future charges; refunds follow the refund policy.",
+      "items": [
+        {
+          "title": "Fair use of allowances",
+          "body": "Monthly page and batch allowances are for one person's use. Automated or shared use of an account may be limited."
+        }
+      ]
+    },
+    {
+      "id": "service-as-is",
+      "title": "The service is provided as is",
+      "body": "The tool is offered without warranty of any kind. We are not liable for losses arising from a conversion you rely on, and we may change or discontinue the free service at any time. Questions go through the [contact form](/contact/); account settings live in [your account](/account/).",
+      "items": [
+        {
+          "title": "Governing these terms",
+          "body": "These terms apply to your use of the site. If a term is unenforceable where you live, the rest stay in force."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Terms of Use",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    }
+  }
+}

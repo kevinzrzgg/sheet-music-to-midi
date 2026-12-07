@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07T04:26:06.418Z",
+  "assets": {
+    "/images/score-at-the-piano.png": {
+      "path": "/images/score-at-the-piano.png",
+      "width": 868,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#b9b7b7",
+        "#0c0c0e",
+        "#aaa8a7",
+        "#9b9894",
+        "#7a675b"
+      ],
+      "contentDescription": "A hand turns pages of printed sheet music on an upright piano, with strings, hammers, and tuning pins visible in the background.",
+      "subjectTags": [
+        "sheet music",
+        "piano",
+        "hand",
+        "notation",
+        "upright piano"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-07T04:26:06.418Z",
+      "sourceEtag": "ba4be29ba2cdb858e979eaeef86e4add"
+    },
+    "/images/scoring-a-page.png": {
+      "path": "/images/scoring-a-page.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#494745",
+        "#aaa49d",
+        "#868782",
+        "#9a9896",
+        "#ada9a3"
+      ],
+      "contentDescription": "A woman sits at a digital keyboard with printed sheet music on the stand; a phone is mounted on a tripod nearby, headphones rest on the keyboard.",
+      "subjectTags": [
+        "sheet music",
+        "keyboard",
+        "phone",
+        "music practice",
+        "indoors"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-07T04:26:06.418Z",
+      "sourceEtag": "f8e27d595cd88411d6b490aafceebc44"
+    },
+    "/images/worn-photocopy.png": {
+      "path": "/images/worn-photocopy.png",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Close-up of an aged printed music book page with staff notation and the headings 'MUSIC' and 'Monteverde's New Discords, in Five Parts' on yellowed paper.",
+      "subjectTags": [
+        "sheet music",
+        "old book",
+        "notation",
+        "paper texture",
+        "history"
+      ],
+      "composition": "texture",
+      "textDensity": "some",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "atmospheric-background",
+        "decorative-texture",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-07T04:26:06.418Z",
+      "sourceEtag": "0e140c9d8b7a9001692a89c53fbc0c0b"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-07T04:26:06.418Z"
+  }
+}

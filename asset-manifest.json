@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/score-at-the-piano.png",
+    "/images/scoring-a-page.png",
+    "/images/vision-manifest.json",
+    "/images/worn-photocopy.png",
+    "/images/entities/plan-pages.svg",
+    "/images/entities/plan-batch.svg",
+    "/images/entities/plan-library.svg",
+    "/images/entities/plan-price.svg"
+  ],
+  "missing": []
+}

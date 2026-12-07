@@ -1,0 +1,16 @@
+{
+  "name": "Sheet Music to MIDI",
+  "short_name": "Sheet Music to MIDI",
+  "description": "Turn sheet music photos and PDFs into MIDI and MusicXML, free, right in your browser. No sign-up, full downloads, and your score never leaves your device.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4f2eb",
+  "theme_color": "#f4f2eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Privacy Policy",
+  "description": "How Sheet Music to MIDI handles your data: sheet music pages are processed in your own browser and never uploaded, and paid accounts keep only an email address.",
+  "h1": "Privacy Policy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "sheet-music-stays-on-your-device",
+      "title": "Your sheet music never leaves your device",
+      "body": "The conversion runs entirely in your browser. When you upload a photo, scan or pdf sheet music page, the optical music recognition step and the midi file and MusicXML export all happen on your own device. Nothing is sent to a server, and we cannot see what you convert.",
+      "items": [
+        {
+          "title": "No uploads, no storage",
+          "body": "Because no file is uploaded, there is no server copy to leak, sell or hand over. Close the tab and the file is gone unless you saved the result yourself."
+        }
+      ]
+    },
+    {
+      "id": "account-data",
+      "title": "What a paid account keeps",
+      "body": "If you subscribe to a plan, we keep the email address you sign in with, your plan and its payment status, and the usage count your allowance needs. Payments are processed by Stripe; your card details go to Stripe and never to this site.",
+      "items": [
+        {
+          "title": "Emails we send",
+          "body": "Account and billing emails only. You can ask for your account and its records to be deleted at any time through the contact form, and cancelling a plan stops future charges per the refund policy."
+        }
+      ]
+    },
+    {
+      "id": "no-tracking-sale",
+      "title": "What we do not do",
+      "body": "We do not sell personal data, and we do not build advertising profiles from your conversions.",
+      "items": [
+        {
+          "title": "Questions",
+          "body": "Write through the [contact form](/contact/) for any privacy request. See also the [terms of use](/terms/)."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    }
+  }
+}

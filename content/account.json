@@ -1,0 +1,47 @@
+{
+  "title": "Your Account",
+  "description": "Sign in to see your plan, your monthly page allowance and invoices, and to cancel or change your Sheet Music to MIDI subscription.",
+  "h1": "Your Account",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Sign in to your account",
+      "href": "/account/",
+      "primary": true,
+      "action": "google_login"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see-here",
+      "title": "What you see here",
+      "body": "Sign in with the email address on your subscription to see your current plan, the pages you have converted this month against your 60 or 200 page allowance, and your invoices from Stripe.",
+      "items": [
+        {
+          "title": "Change or cancel",
+          "body": "From here you can move between the monthly and yearly plans, update the payment method Stripe keeps, or cancel so no further charge is made. Cancelling keeps your plan until the end of the period you paid for."
+        }
+      ]
+    },
+    {
+      "id": "usage-and-accuracy",
+      "title": "Usage and result quality",
+      "body": "The usage counter tracks the pages your plan counts. If a whole batch of pages converts poorly, tell us through the contact form and we will look at the print quality question with you.",
+      "items": [
+        {
+          "title": "No conversion history",
+          "body": "Your converted files are not kept here: results live on your device, so this page shows usage and billing only."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "headline": "Your Account",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Contact Sheet Music to MIDI",
+  "description": "Write to the Sheet Music to MIDI team through the message form: a conversion result that looks wrong, a feature request, a billing question or a privacy request.",
+  "h1": "Contact",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "The message form below is the way to reach this site. Pick the subject that fits and include what it asks for, so your message can be answered without a second round of questions.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include a photo or scan description of the page you converted (printed pdf sheet music or paper), the input you gave, the midi file or notation you got back, and the result you expected. Describe the passage that came out wrong, such as a measure where the rhythm or pitches do not match the print."
+        },
+        {
+          "title": "A conversion question",
+          "body": "Ask anything about formats and next steps: how the midi file behaves in your notation software or daw export workflow, why a page was skipped, or what recognition accuracy you can expect on clean prints versus worn copies."
+        },
+        {
+          "title": "A paid plan or billing question",
+          "body": "Include the email address on the account and the date of the charge. Questions about the first-month offer, a renewal, upgrading between plans or cancelling belong here."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say what you want deleted and the email address on the account. Note that pages you convert are processed in your own browser and are not stored on a server, so most requests concern account records only."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help-with",
+      "title": "What this site cannot help with",
+      "body": "The tool converts printed sheet music you have the right to use. We cannot identify a piece from a photo alone, transcribe handwritten manuscripts, settle who owns a copyright, or recover a file after you have closed the browser tab: the result exists only where you saved it.",
+      "items": [
+        {
+          "title": "No email or phone",
+          "body": "We answer through this form only. There is no support inbox or phone line, and we do not call you back. Watch the reply on the form for our answer."
+        }
+      ]
+    },
+    {
+      "id": "faster-answers",
+      "title": "Faster answers first",
+      "body": "Many questions are answered on the pages that own the subject: how the conversion works and its limits, what each plan includes, or what happens when you cancel.",
+      "items": [
+        {
+          "title": "Before you write",
+          "body": "The [homepage](/) explains how the tool works in your browser and where it struggles. The [pricing page](/pricing/) states every plan's price and allowance. The [refund policy](/refund-policy/) covers cancelling and refunds."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    }
+  }
+}
