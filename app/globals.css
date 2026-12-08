@@ -294,11 +294,11 @@ a { color: var(--accent); }
   .header-row { gap: var(--space-2); }
   .site-nav { gap: var(--space-2); }
   .nav-link { padding-inline: 0; }
-  .header-account { margin-left: auto; min-width: 0; }
+  .header-row { flex-wrap: wrap; row-gap: 0; padding-bottom: 8px; }
+  .header-account { flex: 0 0 100%; justify-content: flex-end; margin-left: 0; min-width: 0; }
   .header-account a,
-  .header-account button { white-space: normal !important; max-width: 36vw; text-align: center; line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
+  .header-account button { white-space: nowrap; }
 }
-
 /* Progress */
 .tool-progress { display: grid; gap: 6px; }
 .tool-progress-track {
@@ -493,3 +493,10 @@ a { color: var(--accent); }
 .manage-sub p { margin: 0 0 10px; }
 .manage-sub .manage-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .manage-sub .manage-notice { color: var(--text-muted); }
+
+/* Batch results: each converted file gets its own row under the main result */
+.tool-extras { display: grid; gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }
+.tool-extras article { border: 1px solid var(--line, #d8d4c8); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px; }
+.tool-extras h4 { margin: 0; font-size: var(--type-small); }
+.tool-extras .tool-extras-note { margin: 0; font-size: var(--type-small); color: var(--muted); }
+.tool-batch-note { margin: var(--space-3, 12px) 0 0; font-size: var(--type-small); color: var(--muted); }

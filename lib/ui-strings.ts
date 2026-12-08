@@ -63,6 +63,16 @@ const primary = {
   toolProBulletLibrary: "Autosaved score library — never lose a conversion again",
   toolUpgradeCompare: "Studio $15/mo · save $30/yr — see all plans",
   toolQuotaWorkaround: "Free pages reset at the start of each month.",
+  toolLimitPagesTitle: "You have used all {n} free pages this month",
+  toolLimitBatchTitle: "Free converts 1 file at a time. Pro takes up to 10 per batch.",
+  toolLimitBatchWorkaround: "Your first file is ready — convert it now on the free plan.",
+  toolLimitLibraryTitle: "The score library is Pro only. Free pages download from this page.",
+  toolLimitLibraryWorkaround: "Download the MIDI and MusicXML now; they are not saved on the free plan.",
+  toolBatchMax: "Pro converts up to {n} files per batch; the rest were left out.",
+  toolNotesCount: "{n} notes",
+  toolBatchSkipped: "{n} more files left unconverted.",
+  toolSaveLibrary: "Save to library",
+  toolLibrarySaved: "Saved to your library.",
   toolUpgradeNotNow: "Not now",
 
   // Footer

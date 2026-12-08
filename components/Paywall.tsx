@@ -218,21 +218,23 @@ export type OfferCardProps = Marks & {
   workaround?: string | null;
   /** A higher tier, as a small comparison line linking to /pricing/ — never the primary button. */
   compare?: string | null;
+  /** The funnel's own name for this moment in paywall_shown (where), such as "pages", "batch" or "library". Defaults to the moment. */
+  where?: string;
   headingLevel?: HeadingLevel;
 };
 
 /** One paywall_shown per rendered card per page load; lib/events dedupes within the page.
  *  visible carries the card's own render guards: a card that renders nothing reports nothing. */
-function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer, visible: boolean): void {
+function usePaywallShown(where: string, offer: PaywallOffer, visible: boolean): void {
   useEffect(() => {
-    if (visible) reportPaywallShown(moment, offer.id);
-  }, [moment, offer.id, visible]);
+    if (visible) reportPaywallShown(where, offer.id);
+  }, [where, offer.id, visible]);
 }
 
-export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, headingLevel = 3, ...marks }: OfferCardProps) {
+export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, where, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown(moment, offer, !!mine && offerIsShowable(offer) && !!title.trim());
+  usePaywallShown(where ?? moment, offer, !!mine && offerIsShowable(offer) && !!title.trim());
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
