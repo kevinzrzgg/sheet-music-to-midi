@@ -102,7 +102,7 @@ export async function handleApi(request, env) {
     // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
       const sign_in_ready = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-      return json({ sign_in_ready, connected: sign_in_ready, ready: sign_in_ready });
+      return json({ sign_in_ready });
     }
     if (path === "/api/auth/me") {
       const ent = await entitlement(db, request, user);
@@ -110,10 +110,6 @@ export async function handleApi(request, env) {
       const profile = user ? await db.prepare(`SELECT name, picture FROM users WHERE id = ?`).bind(user.id).first() : null;
       return json(
         {
-          signed_in: Boolean(user),
-          plan: plan.id,
-          subscription: ent.tier !== "free",
-          limits: limitsFor(plan),
           user: user ? { id: user.id, email: user.email, name: profile?.name ?? null, picture: profile?.picture ?? null } : null,
         },
         200,

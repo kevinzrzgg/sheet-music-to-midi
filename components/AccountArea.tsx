@@ -63,7 +63,7 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
 
 async function readAccount(): Promise<void> {
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
-    .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.connected)).catch(() => false);
+    .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
   if (hasSessionHint()) {
     try {
       const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });

@@ -140,8 +140,6 @@ export async function handlePay(path, request, env, db, user) {
       pages_used: used,
       batch_size: plan.batch_max ?? 1,
       library_enabled: Boolean(plan.library_autosave),
-      limits: limitsFor(plan),
-      resets_at: resetsAt(),
       plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
     });
   }
