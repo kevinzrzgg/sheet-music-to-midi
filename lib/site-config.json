@@ -984,6 +984,7 @@
     }
   ],
   "footerNote": "Sheet Music to MIDI is an independent site run by its owner, not affiliated with MuseScore, Soundslice, Songscription, PlayScore or any software named here. Your scores are read in your own browser and never uploaded. Recognition results are a first draft — check the playback. Write to us through th",
+  "contactEmail": "hello@sheetmusictomidi.org",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -991,7 +992,14 @@
       "google_sign_in"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
-    "ga4": "G-ZWRKV6HG8K"
+    "ga4": "G-ZWRKV6HG8K",
+    "clarity": "zpmm1c9gqw",
+    "gtm": "GTM-NWL95SZC",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheetmusictomidi.org"
+    }
   }
 }
