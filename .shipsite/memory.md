@@ -19,7 +19,10 @@ _(none yet)_
 - 2026-12-07 · 收费保留但识别全部在访客浏览器内跑（WASM OMR，Audiveris 系）；免费层 3 页/月含完整 MIDI+MusicXML 下载、无注册无水印；付费卖量/批量/曲库（Pro $6、Studio $15、首月 $1）。站点视觉：谱纸底 #f4f2eb + 云杉绿 #0e5a48 整幅工具色带，Bitter/Public Sans，签名是工具自绘的谱线结果与谱号 mark。 — why: 业主上一轮反馈「保留收费，换实现方式」；免云通道把免费层边际成本降为零，免费完整下载是对 Songscription（免费只 30 秒预览、下载全付费）和 Soundslice（免费 2 页/月且导出付费）的 must_beat（T1/T8/T10）。 (from run_649f0b86-58f-design)
 
 ## Open issues
-_(none yet)_
+- 2026-12-08 · QA keeps finding: site-outcome:payment-webhook-unsigned: POST /api/pay/webhook accepted (200) a checkout.session.completed event in stripe's webhook shape whose signature is not the provider's: anyone could grant themsel — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a33c6ec3-f1e-infra-qa)
+- 2026-12-08 · QA keeps finding: site-outcome:checkout-sign-in-first: a signed-out visitor who presses buy is taken to checkout.stripe.com without signing in (at https://checkout.stripe.com/g/pay/cs_test_a0Du4dYodyCv53pLVWBLrFuPnkDqbEr — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a33c6ec3-f1e-infra-qa)
+- 2026-12-08 · QA keeps finding: site-outcome:checkout-manage-missing: the site sells a subscription and its pricing page offers no way to manage or cancel it, on the page or in its menus (a control marked data-shipsite-billing-portal  — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a33c6ec3-f1e-infra-qa)
+- 2026-12-08 · QA keeps finding: site-outcome:checkout-plan-limits: GET /api/pay/plan gives a signed-out visitor limits null: it answers every caller with the limits of their own plan (the free one too), from the same numbers the Worke — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a33c6ec3-f1e-infra-qa)
 
 ## Lessons
 - 2026-12-07 · This site sets exactly five type sizes: 15, 16 (brand lockup only), 17, 26, 40 — display 40 justified by dialect.displayFloorBoost 1.35, typeScale declared 1.5 (the validator's taste band is 1.12–1.5). Do not reintroduce — why: Run 649f0b86 collapsed sizes after a review named font drift; the re-plan run's check flagged 2.4 outside the band and the render counted 7 sizes before this collapse. (from run_574de74b-003-design)

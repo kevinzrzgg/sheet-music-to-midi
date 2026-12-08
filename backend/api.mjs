@@ -3,7 +3,7 @@
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
 // the paid library, handle Google sign-in, the contact form and Stripe.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser } from "./util.mjs";
-import { PLANS, secretKey, payState, entitlement, handlePay } from "./pay.mjs";
+import { PLANS, secretKey, payState, entitlement, handlePay, limitsFor } from "./pay.mjs";
 
 async function pagesUsed(db, subject) {
   const row = await db
@@ -20,6 +20,12 @@ function subjectFor(request, user, setCookie) {
 
 function cookieHeader(setCookie) {
   return setCookie.value ? { "Set-Cookie": anonSetCookie(setCookie.value) } : {};
+}
+
+// Where sign-in returns: a same-site path only, never another origin or the
+// sign-in's own routes.
+function safeReturnTo(value) {
+  return typeof value === "string" && /^\/(?!\/)[^\\\s]*$/.test(value) && !value.startsWith("/api/auth/") ? value : "";
 }
 
 export async function handleApi(request, env) {
@@ -96,10 +102,23 @@ export async function handleApi(request, env) {
     // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
       const sign_in_ready = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-      return json({ sign_in_ready });
+      return json({ sign_in_ready, connected: sign_in_ready, ready: sign_in_ready });
     }
     if (path === "/api/auth/me") {
-      return json({ user: user ? { id: user.id, email: user.email } : null }, 200, cookieHeader({}));
+      const ent = await entitlement(db, request, user);
+      const plan = PLANS[ent.tier] ?? PLANS.free;
+      const profile = user ? await db.prepare(`SELECT name, picture FROM users WHERE id = ?`).bind(user.id).first() : null;
+      return json(
+        {
+          signed_in: Boolean(user),
+          plan: plan.id,
+          subscription: ent.tier !== "free",
+          limits: limitsFor(plan),
+          user: user ? { id: user.id, email: user.email, name: profile?.name ?? null, picture: profile?.picture ?? null } : null,
+        },
+        200,
+        cookieHeader({})
+      );
     }
     if (path === "/api/auth/google/start") {
       if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
@@ -111,6 +130,7 @@ export async function handleApi(request, env) {
         return err("google_auth_not_configured", 409);
       }
       const state = crypto.randomUUID();
+      const returnTo = safeReturnTo(url.searchParams.get("returnTo")) || "/";
       const redirect = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       redirect.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
       redirect.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
@@ -120,7 +140,13 @@ export async function handleApi(request, env) {
       redirect.searchParams.set("prompt", "select_account");
       return new Response(null, {
         status: 302,
-        headers: { location: redirect.toString(), "Set-Cookie": `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure HttpOnly` },
+        headers: {
+          location: redirect.toString(),
+          "Set-Cookie": [
+            `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure HttpOnly`,
+            `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure HttpOnly`,
+          ],
+        },
       });
     }
     if (path === "/api/auth/google/callback") {
@@ -161,15 +187,26 @@ export async function handleApi(request, env) {
         .prepare(`INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`)
         .bind(sid, row.id, new Date().toISOString(), new Date(Date.now() + 30 * 864e5).toISOString())
         .run();
+      // On to the page or checkout the visitor chose before signing in.
+      let next = "/";
+      try { next = safeReturnTo(decodeURIComponent(getCookie(request, "smt_oauth_return") ?? "")) || "/"; } catch { next = "/"; }
       return new Response(null, {
         status: 302,
-        headers: { location: "/", "Set-Cookie": `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure HttpOnly` },
+        headers: {
+          location: next,
+          "Set-Cookie": [
+            `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure HttpOnly`,
+            // Readable by the page, so the header can show the account.
+            "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure",
+            "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure HttpOnly",
+          ],
+        },
       });
     }
     if (path === "/api/auth/logout" && request.method === "POST") {
       const sid = getCookie(request, "smt_session");
       if (sid) await db.prepare(`DELETE FROM sessions WHERE id = ?`).bind(sid).run();
-      return json({ ok: true }, 200, { "Set-Cookie": "smt_session=; Path=/; Max-Age=0; SameSite=Lax; Secure" });
+      return json({ ok: true }, 200, { "Set-Cookie": ["smt_session=; Path=/; Max-Age=0; SameSite=Lax; Secure", "shipsite_session_hint=; Path=/; Max-Age=0; SameSite=Lax; Secure"] });
     }
 
     // ---- contact form (kept in D1, delivered to the owner's Studio inbox) ----

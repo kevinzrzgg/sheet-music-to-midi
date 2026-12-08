@@ -1,3 +1,4 @@
+import { ManageSubscription } from "@/components/ManageSubscription";
 import { Container, Section, Points, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Md } from "./Md";
@@ -102,6 +103,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             <PlanCycle monthly={cycleCards(plans.items ?? [], "monthly")} annual={cycleCards(plans.items ?? [], "annual")} />
           ) : null}
         </Section>
+        <ManageSubscription />
         {comparison ? (
           <Section id={comparison.id} title={comparison.title} lead={Md({ text: comparison.body ?? "" })} band>
             <div className="table-scroll">
