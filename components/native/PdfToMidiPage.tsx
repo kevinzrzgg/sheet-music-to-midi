@@ -21,6 +21,26 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
     (s) => s !== toolSection && s !== howSection && s !== sampleSection && s !== closing,
   );
   const faq = content.faq ?? [];
+  const sampleAside = (
+    <figure className="ss-sample-figure">
+      <a href="#convert" aria-label="Open the sample page in the converter">
+        <img
+          src="/examples/sample-page.png"
+          alt="A page of printed sheet music: the sample score the converter reads."
+          width={1400}
+          height={648}
+          loading="lazy"
+        />
+      </a>
+      <figcaption>
+        The sample score.{" "}
+        <a className="ss-closing-link" href="#convert">
+          Run it through the converter
+        </a>{" "}
+        to hear and download the MIDI it makes, right on this page.
+      </figcaption>
+    </figure>
+  );
   const howItems = (howSection?.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }));
   const faqItems = faq.map((entry) => ({ key: entry.question, title: entry.question, text: entry.answer }));
   const leadOf = (text?: string) => (text ? <Md text={text} /> : undefined);
@@ -46,7 +66,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
         </div>
 
         {toolSection ? (
-          <Section id={toolSection.id} title={toolSection.title} lead={<Md text={toolSection.body} />} />
+          <Section id={toolSection.id} title={toolSection.title} lead={leadOf(toolSection.body)} />
         ) : null}
 
         {howSection ? (
@@ -62,27 +82,8 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
           <Section
             id={sampleSection.id}
             title={sampleSection.title}
-            lead={<Md text={sampleSection.body} />}
-            aside={
-              <figure className="ss-sample-figure">
-                <a href="#convert" aria-label="Open the sample page in the converter">
-                  <img
-                    src="/examples/sample-page.png"
-                    alt="A page of printed sheet music: the sample score the converter reads."
-                    width={1400}
-                    height={648}
-                    loading="lazy"
-                  />
-                </a>
-                <figcaption>
-                  The sample score.{" "}
-                  <a className="ss-closing-link" href="#convert">
-                    Run it through the converter
-                  </a>{" "}
-                  to hear and download the MIDI it makes, right on this page.
-                </figcaption>
-              </figure>
-            }
+            lead={leadOf(sampleSection.body)}
+            aside={sampleAside}
           >
           </Section>
         ) : null}
