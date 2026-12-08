@@ -113,6 +113,7 @@ a { color: var(--accent); }
   color: #dfe9e2;
   max-width: 46ch;
 }
+.hero-copy .hero-lede a { color: #24ddb1; text-decoration: underline; }
 .hero-ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
 
 /* ---- Tool card ---- */
