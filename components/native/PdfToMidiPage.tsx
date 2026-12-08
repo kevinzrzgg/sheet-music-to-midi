@@ -21,9 +21,12 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
     (s) => s !== toolSection && s !== howSection && s !== sampleSection && s !== closing,
   );
   const faq = content.faq ?? [];
+  const howItems = (howSection?.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }));
+  const faqItems = faq.map((entry) => ({ key: entry.question, title: entry.question, text: entry.answer }));
+  const leadOf = (text?: string) => (text ? <Md text={text} /> : undefined);
 
   return (
-    <>
+    <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
         <div className="hero-band">
@@ -47,10 +50,10 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
         ) : null}
 
         {howSection ? (
-          <Section id={howSection.id} title={howSection.title} lead={howSection.body ? Md({ text: howSection.body }) : undefined}>
+          <Section id={howSection.id} title={howSection.title} lead={leadOf(howSection.body)}>
             <Points
               ordered
-              items={(howSection.items ?? []).map((s) => ({ title: s.title, text: Md({ text: s.body }) }))}
+              items={howItems}
             />
           </Section>
         ) : null}
@@ -89,7 +92,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
             key={section.id}
             id={section.id}
             title={section.title}
-            lead={section.body ? <Md text={section.body} /> : undefined}
+            lead={leadOf(section.body)}
           >
             {section.items?.length ? (
               <Cards>
@@ -109,7 +112,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
         {faq.length ? (
           <Section id="questions" title="Questions about PDF to MIDI">
             <Points
-              items={faq.map((entry) => ({ key: entry.question, title: entry.question, text: entry.answer }))}
+              items={faqItems}
             />
           </Section>
         ) : null}
@@ -120,19 +123,15 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
             title={closing.title}
             line={<Md text={closing.body} />}
             action={
-              <>
-                <a className="ss-closing-link" href="#convert">
-                  Convert a PDF to MIDI
-                </a>
-                <a className="ss-closing-link" href="/pricing/">
-                  See plans and pricing
-                </a>
-              </>
+              <div className="ss-closing-actions">
+                <a className="ss-closing-link" href="#convert">Convert a PDF to MIDI</a>
+                <a className="ss-closing-link" href="/pricing/">See plans and pricing</a>
+              </div>
             }
           />
         ) : null}
       </main>
       <SiteFooter config={config} />
-    </>
+    </div>
   );
 }
