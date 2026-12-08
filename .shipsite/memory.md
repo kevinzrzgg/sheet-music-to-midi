@@ -14,6 +14,7 @@ _(none yet)_
 _(none yet)_
 
 ## Product decisions
+- 2026-12-08 · Sign-in and payments are live (2026-12-08): header renders AccountArea with Sign in with Google (data-shipsite-google-login), every paid plan card carries data-shipsite-checkout → /api/pay/checkout?plan=<tier>; the earli — why: Owner connected Google sign-in and the payment platform and asked the repair to switch selling on; preview checkout verified 302 to Stripe test sessions, all four tiers; contract prices tagged shipsite_tier_id and referenced in wrangler.toml for preview (test) (from run_b9d24e03-fb2)
 - 2026-12-07 · Free-first launch: no sign-in or checkout controls anywhere (header account area removed; paid plans show disabled "Coming soon" buttons; pricing.json ctas carry no checkout entries). Later change turns sign-in and payme — why: Build check's free_first_entry_points rule blocks release while any Sign in / data-shipsite-checkout control exists; free use needs no account and stays on the visitor's device. (from run_4d24780d-ea9)
 - 2026-12-07 · 收费保留但识别全部在访客浏览器内跑（WASM OMR，Audiveris 系）；免费层 3 页/月含完整 MIDI+MusicXML 下载、无注册无水印；付费卖量/批量/曲库（Pro $6、Studio $15、首月 $1）。站点视觉：谱纸底 #f4f2eb + 云杉绿 #0e5a48 整幅工具色带，Bitter/Public Sans，签名是工具自绘的谱线结果与谱号 mark。 — why: 业主上一轮反馈「保留收费，换实现方式」；免云通道把免费层边际成本降为零，免费完整下载是对 Songscription（免费只 30 秒预览、下载全付费）和 Soundslice（免费 2 页/月且导出付费）的 must_beat（T1/T8/T10）。 (from run_649f0b86-58f-design)
 

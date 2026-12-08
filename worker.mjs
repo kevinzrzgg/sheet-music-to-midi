@@ -88,6 +88,29 @@ export function httpsRedirectFor(requestUrl) {
   return url.toString();
 }
 
+// - The production site's canonical origin is NEXT_PUBLIC_SITE_URL (the
+//   owner's domain, sheetmusictomidi.org). A request that reaches the
+//   production Worker under another host (its workers.dev address, or www
+//   before the platform attaches it) is moved there permanently, with the
+//   path, query and fragment kept, so the workers.dev copy never answers 200
+//   and search ranking lands on one host. Previews and local dev never
+//   redirect: the preview runs under its own host on purpose.
+export function canonicalRedirectFor(requestUrl, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production") return null;
+  const canonical = String(env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  let url;
+  let target;
+  try { url = new URL(requestUrl); target = new URL(canonical); } catch { return null; }
+  if (target.protocol !== "https:" || !target.hostname) return null;
+  const host = url.hostname.toLowerCase();
+  if (host === target.hostname.toLowerCase()) return null;
+  if (host === "localhost" || host.endsWith(".localhost") || /^[\d.]+$/.test(host) || host.startsWith("[")) return null;
+  target.pathname = url.pathname;
+  target.search = url.search;
+  target.hash = url.hash;
+  return target.toString();
+}
+
 // - A page or crawler request is moved with 301. Any other method (a
 //   webhook or form POST sent to http) gets 308, because a 301 lets the
 //   client resend it as a GET without its body.
@@ -116,6 +139,8 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const canonicalUrl = canonicalRedirectFor(request.url, env);
+    if (canonicalUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: canonicalUrl, "Cache-Control": "public, max-age=3600" } });
     const path = new URL(request.url).pathname;
     if (path === "/api" || path.startsWith("/api/")) return handleApi(request, env);
     if (path === "/not-ready" || path === "/not-ready/") {
