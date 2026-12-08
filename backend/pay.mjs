@@ -23,7 +23,7 @@ export const PLANS = {
   studio: {
     id: "studio", tier: "studio", name: "Studio", price_usd: 15, period: "month",
     pages_limit: 200, batch_max: 40, library_autosave: true, midi_download: true,
-    musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
+    musicxml_download: true,
   },
   "studio-annual": {
     id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 150, period: "year",
@@ -150,26 +150,19 @@ export async function handlePay(path, request, env, db, user) {
       cancel_url: `${origin}/pricing/?canceled=1`,
       "metadata[shipsite_tier_id]": plan.id,
       "subscription_data[metadata][shipsite_tier_id]": plan.id,
-      client_reference_id: user?.id ?? "",
     };
+    if (user?.id) params.client_reference_id = user.id;
     if (user?.email) params.customer_email = user.email;
-    // The intro price ($1 first month) rides a coupon restricted to a
-    // customer's first transaction, so a returning buyer never gets it twice.
-    if (plan.intro_price_usd && env.STRIPE_COUPON_FIRST_MONTH) {
-      // First-time customers only: a customer that already has an invoice
-      // (has paid before) is sent to checkout without the intro coupon.
-      const customerId = await resolveCustomerId(db, request, user);
-      let hasPaid = false;
-      if (customerId) {
-        try {
-          const invoices = await stripe(env, `invoices?customer=${encodeURIComponent(customerId)}&limit=1`);
-          hasPaid = invoices.data?.length > 0;
-        } catch { hasPaid = false; }
-      }
-      if (!hasPaid) params["discounts[0][coupon]"] = env.STRIPE_COUPON_FIRST_MONTH;
+    // The intro price ($1 first month) rides a promotion code on a
+    // first-period coupon; the code is restricted to a customer's first
+    // transaction, so a returning buyer never gets it twice.
+    if (plan.intro_price_usd && env.STRIPE_PROMO_FIRST_MONTH) {
+      params["discounts[0][promotion_code]"] = env.STRIPE_PROMO_FIRST_MONTH;
     }
     const session = await stripe(env, "checkout/sessions", params);
-    return json({ url: session.url, session_id: session.id });
+    // Every entry is a link (header, plan card, paywall): the browser goes on
+    // to the hosted checkout page, never to a JSON body.
+    return Response.redirect(session.url, 303);
   }
 
   if (path === "/pay/return") {

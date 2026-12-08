@@ -25,26 +25,23 @@ function PlanCard({ item, featured }: { item: PlanItem; featured?: boolean }) {
   );
 }
 
-function planCta(plan: string, _label: string, quiet?: boolean) {
+function planCta(plan: string, label: string, quiet?: boolean) {
   if (quiet) {
     return (
       <a className="btn-ghost" href="/">
-        {_label}
+        {label}
       </a>
     );
   }
-  // Free-first launch: nothing to buy today, so the paid card carries no
-  // checkout control — the plan stays visible as "Coming soon".
+  // Selling is live: each paid plan goes straight to its Stripe checkout.
   return (
-    <button
-      type="button"
+    <a
       className="btn-primary"
-      disabled
-      aria-disabled="true"
-      data-product={plan}
+      href={`/api/pay/checkout?plan=${plan}`}
+      data-shipsite-checkout={plan}
     >
-      Coming soon
-    </button>
+      {label}
+    </a>
   );
 }
 
@@ -91,7 +88,6 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
   const comparison = byId.get("comparison");
   const trust = byId.get("trust");
   const rest = content.sections.filter((section) => !["plans", "comparison", "trust"].includes(section.id));
-  const observed = comparison?.table?.rows.find((row) => row.observedAt)?.observedAt;
 
   return (
     <>
@@ -131,11 +127,6 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
                 </tbody>
               </table>
             </div>
-            {observed ? (
-              <p className="small-note">
-                Figures checked <time dateTime={observed}>{observed}</time> against the checkout.
-              </p>
-            ) : null}
           </Section>
         ) : null}
         {rest.map((section) => (
