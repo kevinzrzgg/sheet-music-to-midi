@@ -23,6 +23,7 @@
 // marker), so signing out never leaves a raw {"ok":true} page on screen; a fetch keeps the JSON answer.
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { reportFirstPaidUse } from "@/lib/events";
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
 export type Account =
@@ -179,6 +180,11 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => { setHere(`${window.location.pathname}${window.location.search}`); }, []);
+  // Back from checkout with a paid plan: one first_paid_use {plan}.
+  useEffect(() => {
+    const plan = account.status === "signed-in" ? account.plan : "free";
+    reportFirstPaidUse(plan);
+  }, [account]);
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };

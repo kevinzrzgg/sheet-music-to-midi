@@ -15,11 +15,27 @@ type SectionShape = {
   table?: { caption?: string; columns: string[]; rows: TableRow[] };
 };
 
-function PlanCard({ item, featured }: { item: PlanItem; featured?: boolean }) {
+// Prices as the pricing contract states them; the card shows the big price
+// and its billing period, the body lists what the plan includes.
+const PLAN_PRICE: Record<string, { now: string; old?: string; terms: string }> = {
+  free: { now: "$0", terms: "free forever" },
+  pro: { now: "$1", old: "$6", terms: "first month, then $6/month" },
+  "pro-annual": { now: "$60/year", terms: "billed yearly ($5/month)" },
+  studio: { now: "$15", terms: "per month" },
+  "studio-annual": { now: "$150/year", terms: "billed yearly ($12.50/month)" },
+};
+
+function PlanCard({ item, plan, featured }: { item: PlanItem; plan: string; featured?: boolean }) {
   const [name, ...rest] = item.title.split(" · ");
+  const price = PLAN_PRICE[plan] ?? { now: "", terms: "" };
   return (
     <article className="plan-card" data-featured={featured ? "" : undefined}>
       <h3 className="plan-name">{name}</h3>
+      <p className="plan-price" data-shipsite-plan-option="" data-product={plan}>
+        {price.now}
+        {price.old ? <span className="plan-old">{price.old}</span> : null}
+        <span className="plan-terms">{price.terms}</span>
+      </p>
       <p className="plan-body">{rest.join(" · ")}</p>
       <p className="plan-body"><Md text={item.body} /></p>
     </article>
@@ -40,6 +56,7 @@ function planCta(plan: string, label: string, quiet?: boolean) {
       className="btn-primary"
       href={`/api/pay/checkout?plan=${plan}`}
       data-shipsite-checkout={plan}
+      data-product={plan}
     >
       {label}
     </a>
@@ -63,16 +80,22 @@ function cycleCards(items: PlanItem[], which: "monthly" | "annual") {
         const free = item.title.includes("Free");
         return (
           <div key={item.title} className="plan-card-wrap">
-            <PlanCard item={item} featured={!free && which === "monthly" && item.title.includes("Pro")} />
+            <PlanCard
+              item={item}
+              plan={free ? "free" : plan}
+              featured={!free && which === "monthly" && item.title.includes("Pro")}
+            />
             <div className="plan-cta">
               {free
                 ? planCta("", "Convert free", true)
                 : planCta(
                     plan,
                     which === "annual"
-                      ? "Start yearly"
-                      : item.title.includes("Studio")
-                        ? "Start Studio — $1 first month"
+                      ? plan === "studio-annual"
+                        ? "Start Studio — $150/year"
+                        : "Start Pro — $60/year"
+                      : plan === "studio"
+                        ? "Start Studio — $15/month"
                         : "Start Pro — $1 first month",
                   )}
             </div>

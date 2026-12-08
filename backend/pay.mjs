@@ -7,27 +7,27 @@ import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPe
 export const PLANS = {
   free: {
     id: "free", tier: "free", name: "Free", price_usd: 0, period: "month",
-    pages_limit: 3, batch_max: 1, library_autosave: false, midi_download: true,
+    pages_limit: 3, batch_max: 1, library_autosave: false, priority_support: false, midi_download: true,
     musicxml_download: true,
   },
   pro: {
     id: "pro", tier: "pro", name: "Pro", price_usd: 6, period: "month",
-    pages_limit: 60, batch_max: 10, library_autosave: true, midi_download: true,
+    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 60, period: "year",
-    pages_limit: 60, batch_max: 10, library_autosave: true, midi_download: true,
+    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
   studio: {
     id: "studio", tier: "studio", name: "Studio", price_usd: 15, period: "month",
-    pages_limit: 200, batch_max: 40, library_autosave: true, midi_download: true,
+    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
   "studio-annual": {
     id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 150, period: "year",
-    pages_limit: 200, batch_max: 40, library_autosave: true, midi_download: true,
+    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
 };
@@ -90,7 +90,10 @@ async function resolveCustomerId(db, request, user) {
 export function limitsFor(plan) {
   return {
     pages_per_month: plan.pages_limit,
+    files_per_batch: plan.batch_max ?? 1,
     batch_size: plan.batch_max ?? 1,
+    autosaved_library: Boolean(plan.library_autosave),
+    priority_support: Boolean(plan.priority_support),
     library: Boolean(plan.library_autosave),
     midi_download: Boolean(plan.midi_download),
     musicxml_download: Boolean(plan.musicxml_download),
@@ -155,7 +158,10 @@ export async function handlePay(path, request, env, db, user) {
     // (Google's page names the account) and is taken on to this same checkout.
     if (!user) {
       const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}`)}`;
-      if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(`${url.origin}${again}`, 302);
+      const accept = request.headers.get("accept") || "";
+      // A link pressed in a browser goes on to Google's page whatever its
+      // Accept header; only an explicit JSON caller gets the 401.
+      if (!accept.includes("application/json") || accept.includes("text/html")) return Response.redirect(`${url.origin}${again}`, 302);
       return err("signin_required", 401, { sign_in_url: again });
     }
     const priceId = env[PRICE_VAR[plan.id]];

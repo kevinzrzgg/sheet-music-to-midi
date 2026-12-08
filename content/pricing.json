@@ -22,7 +22,7 @@
         },
         {
           "title": "Pro — for weekly scorers · Recommended",
-          "body": "$1 for your first month (new customers only), then $6/mo — regular $6/mo, struck through beside it on the card. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
+          "body": "$1 for your first month (new customers only), then $6 a month. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
         },
         {
           "title": "Pro yearly — same Pro, billed once",
@@ -54,7 +54,8 @@
             "cells": [
               "Pages per month",
               "3",
-              "60"
+              "60",
+              "200"
             ],
             "status": "working",
             "recordKey": "pricing-pages-per-month",
@@ -64,7 +65,8 @@
             "cells": [
               "Files per batch",
               "1",
-              "10"
+              "10",
+              "40"
             ],
             "status": "working",
             "recordKey": "pricing-files-per-batch",
@@ -74,6 +76,7 @@
             "cells": [
               "Autosaved library",
               "—",
+              "Included",
               "Included"
             ],
             "status": "working",
@@ -84,7 +87,8 @@
             "cells": [
               "Priority email support",
               "—",
-              "—"
+              "—",
+              "Included"
             ],
             "status": "working",
             "recordKey": "pricing-priority-support",
@@ -106,7 +110,7 @@
     },
     {
       "question": "Can I cancel?",
-      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing. Cancel from the account menu at the top right of any page (Manage subscription), or the “Manage or cancel your subscription” link on this page; both open the billing portal.
+      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing. Cancel from the account menu at the top right of any page (Manage subscription), or the “Manage or cancel your subscription” link on this page; both open the billing portal."
     },
     {
       "question": "How do refunds work?",

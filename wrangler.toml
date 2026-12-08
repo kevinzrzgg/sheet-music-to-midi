@@ -19,6 +19,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [vars]
+SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 
@@ -45,6 +46,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 STRIPE_PRICE_PRO = "price_1UjzcyRw4ltPabwsdW7QL0Wt"
@@ -76,6 +78,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://sheetmusictomidi.org"
 SHIPSITE_ENVIRONMENT = "production"
 STRIPE_PRICE_PRO = "price_1UjzfGRw4ltPabwsE6IwhE2m"
