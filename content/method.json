@@ -1,0 +1,100 @@
+{
+  "title": "How Sheet Music Recognition Works: Scan to Digital Notes",
+  "description": "Optical music recognition explained: how a scanned or photographed score becomes MIDI or MusicXML, what affects accuracy, and how to get a better result.",
+  "h1": "How Sheet Music Recognition Works",
+  "heroText": "Sheet music recognition — optical music recognition, or OMR — is the technology that turns a scan or photo of a printed score into editable digital notes. This page walks through what the engine actually does to your page, what limits the result, and how to get a better one.",
+  "ctas": [
+    {
+      "label": "Try it free",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is-omr",
+      "title": "What optical music recognition does",
+      "body": "OMR reads music notation the way text OCR reads words: it looks at an image of a page, finds the printed symbols — notes, rests, clefs, beams, accidentals — and rebuilds them as structured musical data. What comes out is not a picture of a score but a live representation your software can play, transpose and edit.\n\nOn this site, the whole recognition engine runs in your browser. Your page is uploaded, processed and downloaded on your own device — nothing is sent to a server for conversion."
+    },
+    {
+      "id": "pipeline",
+      "title": "The steps from scan to MIDI",
+      "body": "Every conversion runs through the same four stages:",
+      "items": [
+        {
+          "title": "1. Image cleanup",
+          "body": "The page is prepared for reading: noise is reduced, faint lines are strengthened and the image is normalised so the notation stands out clearly from the paper."
+        },
+        {
+          "title": "2. Staff and symbol detection",
+          "body": "The engine locates the staves, then finds every symbol sitting on and around them — noteheads, stems, beams, clefs, key and time signatures, rests, accidentals and ties."
+        },
+        {
+          "title": "3. Reading pitch and rhythm",
+          "body": "Each note's vertical position on its staff becomes a pitch, its shape and flags become a duration, and the symbols are assembled into measures under the detected time signature."
+        },
+        {
+          "title": "4. Writing MusicXML and MIDI",
+          "body": "The recognised music is written out twice: as MusicXML, which notation software like MuseScore and Finale can open and edit, and as MIDI, which any DAW or player can play. Both downloads are included free."
+        }
+      ]
+    },
+    {
+      "id": "accuracy",
+      "title": "What affects accuracy",
+      "body": "The engine does its best work on clean, printed scores and struggles honestly on hard input. These are the real limits:",
+      "items": [
+        {
+          "title": "Scan quality",
+          "body": "Blurry, low-resolution or shadowed images hide noteheads and thin beams, and what the engine can't see, it can't recognise."
+        },
+        {
+          "title": "Contrast",
+          "body": "Faint print on greyish paper makes it harder to separate notation from background, which leads to missed symbols."
+        },
+        {
+          "title": "Dense or handwritten scores",
+          "body": "Very crowded pages, small print and handwriting are the hardest cases. Expect more errors on these than on a clear printed page — always check the result against the original before using it."
+        },
+        {
+          "title": "Page order",
+          "body": "The engine reads pages in the order you give it. Scanned pages out of sequence produce music out of sequence."
+        }
+      ]
+    },
+    {
+      "id": "better-results",
+      "title": "How to get a better result",
+      "body": "Most recognition errors trace back to the input image, so a few minutes with your scanner or camera pays off directly:",
+      "items": [
+        {
+          "title": "Rescan at higher contrast",
+          "body": "Use black-and-white or high-contrast settings so the ink stands out sharply from the paper."
+        },
+        {
+          "title": "Straighten the pages",
+          "body": "Skewed pages tilt the staves and make detection harder. Align the page squarely in your scanner or camera before capturing."
+        },
+        {
+          "title": "Convert one page at a time",
+          "body": "Feeding single pages keeps each result focused and easy to check, and keeps pages in the right order."
+        }
+      ]
+    },
+    {
+      "id": "next-steps",
+      "title": "From here",
+      "body": "Ready to convert a score? The [homepage tool](/) runs the full pipeline — upload, recognise, play back, download MIDI and MusicXML — free, with no sign-up.\n\nFor a hand-held walkthrough of converting your first score, follow the three steps on the [converter page](/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does recognition quality differ between the free tool and paid plans?",
+      "answer": "No — every conversion on this site runs the same engine. See [pricing](/pricing/) for what the paid plans change."
+    },
+    {
+      "question": "Can the engine read handwritten music?",
+      "answer": "Handwriting is one of the hardest inputs, alongside dense pages and faint print. It sometimes works, but expect errors — check the playback against the original before relying on it."
+    }
+  ]
+}

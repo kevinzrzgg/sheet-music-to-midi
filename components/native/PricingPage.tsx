@@ -1,6 +1,7 @@
 import { Container, Section, Points, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Md } from "./Md";
+import Link from "next/link";
 import type { NativeRouteProps } from "./registry";
 import PlanCycle from "./PlanCycle";
 
@@ -157,6 +158,10 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             </div>
           </Section>
         ) : null}
+        <p className="small-note" id="faq-method">
+          Want the details behind accuracy and limits?{" "}
+          <Link href="/method/">How sheet music recognition works</Link>.
+        </p>
         {trust ? (
           <Closing
             id="start"

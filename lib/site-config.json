@@ -184,12 +184,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/method/",
+      "contentKey": "method",
+      "role": "guide",
+      "title": "How Sheet Music Recognition Works: Scan to Digital Notes",
+      "description": "Optical music recognition explained: how a scanned or photographed score becomes MIDI or MusicXML, what affects accuracy, and how to get a better result.",
+      "index": true,
+      "navLabel": "How It Works",
+      "lastModified": "2026-12-08",
+      "canonical": "/method/"
     }
   ],
   "nav": [
     {
       "label": "Convert",
       "href": "/"
+    },
+    {
+      "label": "How It Works",
+      "href": "/method/"
     },
     {
       "label": "Pricing",
@@ -960,6 +975,10 @@
       "title": "Help",
       "links": [
         {
+          "label": "How It Works",
+          "href": "/method/"
+        },
+        {
           "label": "Contact",
           "href": "/contact/"
         },
@@ -984,13 +1003,6 @@
     }
   ],
   "footerNote": "Sheet Music to MIDI is an independent site run by its owner, not affiliated with MuseScore, Soundslice, Songscription, PlayScore or any software named here. Your scores are read in your own browser and never uploaded. Recognition results are a first draft — check the playback. Write to us through th",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "attribution": false,
   "analyticsTags": {
     "ga4": "G-ZWRKV6HG8K",
@@ -1000,5 +1012,11 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "sheetmusictomidi.org"
     }
+  },
+  "freeFirstLaunch": {
+    "reason": "accounts_missing",
+    "deferred": [
+      "google_sign_in"
+    ]
   }
 }

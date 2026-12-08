@@ -2,6 +2,7 @@ import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Container, Section, Points, Cards, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
+import Link from "next/link";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -61,6 +62,13 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             </Cards>
           </Section>
         ) : null}
+
+        <Section id="method" title="How it works under the hood">
+          <p className="small-note">
+            Curious what the engine actually does to your page?{" "}
+            <Link href="/method/">Read how sheet music recognition works</Link>.
+          </p>
+        </Section>
 
         {closing ? (
           <Closing
