@@ -21,7 +21,7 @@
     { "method": "POST", "path": "/api/auth/logout", "implementation": "handler", "responseKeys": ["ok"] },
     {
       "method": "GET", "path": "/api/pay/plan", "implementation": "handler",
-      "responseKeys": ["plan", "signed_in", "monthly_pages", "pages_remaining", "pages_used", "batch_size", "library_enabled", "plans"]
+      "responseKeys": ["plan", "signed_in", "monthly_pages", "pages_remaining", "pages_used", "batch_size", "library_enabled", "tier", "name", "limits", "plans"]
     },
     { "method": "GET", "path": "/api/pay/status", "implementation": "handler", "responseKeys": ["keysBound", "mode"] },
     { "method": "GET", "path": "/api/pay/checkout", "implementation": "handler" },

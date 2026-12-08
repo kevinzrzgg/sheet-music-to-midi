@@ -2,32 +2,32 @@
 // Contract: .shipsite/plan/backend-contract.md. Keys and price ids are picked
 // by the environment ([env.preview] test, [env.production] live), never by
 // which keys happen to be present.
-import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPeriod } from "./util.mjs";
+import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPeriod, resetsAt } from "./util.mjs";
 
 export const PLANS = {
   free: {
     id: "free", tier: "free", name: "Free", price_usd: 0, period: "month",
-    pages_limit: 3, batch_max: 1, library_autosave: false, midi_download: true,
+    pages_limit: 3, batch_max: 1, library_autosave: false, priority_support: false, midi_download: true,
     musicxml_download: true,
   },
   pro: {
     id: "pro", tier: "pro", name: "Pro", price_usd: 6, period: "month",
-    pages_limit: 60, batch_max: 10, library_autosave: true, midi_download: true,
+    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 60, period: "year",
-    pages_limit: 60, batch_max: 10, library_autosave: true, midi_download: true,
+    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
   studio: {
     id: "studio", tier: "studio", name: "Studio", price_usd: 15, period: "month",
-    pages_limit: 200, batch_max: 40, library_autosave: true, midi_download: true,
-    musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
+    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
+    musicxml_download: true,
   },
   "studio-annual": {
     id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 150, period: "year",
-    pages_limit: 200, batch_max: 40, library_autosave: true, midi_download: true,
+    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
 };
@@ -86,10 +86,25 @@ async function resolveCustomerId(db, request, user) {
 
 // The tier a caller holds: their account's active shipsite_plans row, else the
 // plan a past checkout granted to the buyer cookie's Stripe customer.
+// What a plan allows, from the same numbers the Worker enforces.
+export function limitsFor(plan) {
+  return {
+    pages_per_month: plan.pages_limit,
+    files_per_batch: plan.batch_max ?? 1,
+    batch_size: plan.batch_max ?? 1,
+    autosaved_library: Boolean(plan.library_autosave),
+    priority_support: Boolean(plan.priority_support),
+    library: Boolean(plan.library_autosave),
+    midi_download: Boolean(plan.midi_download),
+    musicxml_download: Boolean(plan.musicxml_download),
+    watermark: false,
+  };
+}
+
 export async function entitlement(db, request, user) {
   if (user) {
     const row = await db
-      .prepare(`SELECT tier, stripe_customer_id FROM shipsite_plans WHERE user_id = ?`)
+      .prepare(`SELECT tier, status, stripe_customer_id FROM shipsite_plans WHERE user_id = ?`)
       .bind(user.id)
       .first();
     if (row && row.status === "active" && row.tier !== "free" && PLANS[row.tier]) {
@@ -100,10 +115,10 @@ export async function entitlement(db, request, user) {
   const buyer = buyerCookie(request);
   if (buyer) {
     const row = await db
-      .prepare(`SELECT tier, user_id FROM shipsite_plans WHERE stripe_customer_id = ?`)
+      .prepare(`SELECT tier, status, user_id FROM shipsite_plans WHERE stripe_customer_id = ?`)
       .bind(buyer)
       .first();
-    if (row && row.tier !== "free" && PLANS[row.tier]) return { tier: row.tier, customerId: buyer, userId: row.user_id };
+    if (row && row.status === "active" && row.tier !== "free" && PLANS[row.tier]) return { tier: row.tier, customerId: buyer, userId: row.user_id };
   }
   return { tier: "free", customerId: null, userId: null };
 }
@@ -121,14 +136,15 @@ export async function handlePay(path, request, env, db, user) {
       : null;
     const used = row?.pages_used ?? 0;
     return json({
-      plan: plan.id,
+      plan: plan.id, tier: plan.tier, name: plan.name,
       signed_in: Boolean(user),
+      limits: limitsFor(plan),
       monthly_pages: plan.pages_limit,
       pages_remaining: Math.max(0, plan.pages_limit - used),
       pages_used: used,
       batch_size: plan.batch_max ?? 1,
       library_enabled: Boolean(plan.library_autosave),
-      plans: Object.values(PLANS).map((p) => ({ id: p.id, price_usd: p.price_usd, period: p.period })),
+      plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
     });
   }
 
@@ -139,6 +155,16 @@ export async function handlePay(path, request, env, db, user) {
     const planId = url.searchParams.get("plan") ?? "";
     const plan = PLANS[planId];
     if (!plan || plan.id === "free") return err("unknown_plan", 400);
+    // A purchase belongs to an account: a signed-out visitor signs in first
+    // (Google's page names the account) and is taken on to this same checkout.
+    if (!user) {
+      const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}`)}`;
+      const accept = request.headers.get("accept") || "";
+      // A link pressed in a browser goes on to Google's page whatever its
+      // Accept header; only an explicit JSON caller gets the 401.
+      if (!accept.includes("application/json") || accept.includes("text/html")) return Response.redirect(`${url.origin}${again}`, 302);
+      return err("signin_required", 401, { sign_in_url: again });
+    }
     const priceId = env[PRICE_VAR[plan.id]];
     if (!priceId) return err("price_missing", 500, { detail: plan.id });
     const origin = url.origin;
@@ -150,26 +176,21 @@ export async function handlePay(path, request, env, db, user) {
       cancel_url: `${origin}/pricing/?canceled=1`,
       "metadata[shipsite_tier_id]": plan.id,
       "subscription_data[metadata][shipsite_tier_id]": plan.id,
-      client_reference_id: user?.id ?? "",
+      "after_expiration[recovery][enabled]": "true",
+      "consent_collection[promotions]": "auto",
     };
+    if (user?.id) params.client_reference_id = user.id;
     if (user?.email) params.customer_email = user.email;
-    // The intro price ($1 first month) rides a coupon restricted to a
-    // customer's first transaction, so a returning buyer never gets it twice.
-    if (plan.intro_price_usd && env.STRIPE_COUPON_FIRST_MONTH) {
-      // First-time customers only: a customer that already has an invoice
-      // (has paid before) is sent to checkout without the intro coupon.
-      const customerId = await resolveCustomerId(db, request, user);
-      let hasPaid = false;
-      if (customerId) {
-        try {
-          const invoices = await stripe(env, `invoices?customer=${encodeURIComponent(customerId)}&limit=1`);
-          hasPaid = invoices.data?.length > 0;
-        } catch { hasPaid = false; }
-      }
-      if (!hasPaid) params["discounts[0][coupon]"] = env.STRIPE_COUPON_FIRST_MONTH;
+    // The intro price ($1 first month) rides a promotion code on a
+    // first-period coupon; the code is restricted to a customer's first
+    // transaction, so a returning buyer never gets it twice.
+    if (plan.intro_price_usd && env.STRIPE_PROMO_FIRST_MONTH) {
+      params["discounts[0][promotion_code]"] = env.STRIPE_PROMO_FIRST_MONTH;
     }
     const session = await stripe(env, "checkout/sessions", params);
-    return json({ url: session.url, session_id: session.id });
+    // Every entry is a link (header, plan card, paywall): the browser goes on
+    // to the hosted checkout page, never to a JSON body.
+    return Response.redirect(session.url, 303);
   }
 
   if (path === "/pay/return") {
@@ -214,11 +235,18 @@ export async function handlePay(path, request, env, db, user) {
   if (path === "/pay/portal") {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
     const customerId = await resolveCustomerId(db, request, user);
-    if (!customerId) return err("no_purchase", 401);
+    if (!customerId) {
+      if (!user) return Response.redirect(`${url.origin}/api/auth/google/start?returnTo=${encodeURIComponent("/api/pay/portal")}`, 302);
+      if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(`${url.origin}/pricing/?no_subscription=1`, 302);
+      return err("no_purchase", 401);
+    }
     const session = await stripe(env, "billing_portal/sessions", {
       customer: customerId,
       return_url: `${url.origin}/pricing/`,
     });
+    // A link on the pricing page and in the account menu: the browser goes on
+    // to the hosted portal, never to a JSON body.
+    if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(session.url, 303);
     return json({ url: session.url });
   }
 
@@ -227,50 +255,61 @@ export async function handlePay(path, request, env, db, user) {
   return err("not_found", 404);
 }
 
+// Stripe signs each webhook delivery; a delivery whose signature is not the
+// endpoint's own is refused before anything is granted.
+export async function verifyStripeSignature(request, env, body) {
+  const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET || "";
+  if (!secret) return "webhook_secret_missing";
+  const sig = request.headers.get("stripe-signature") ?? "";
+  let parts = {};
+  try { parts = Object.fromEntries(sig.split(",").map((p) => p.split("="))); } catch { parts = {}; }
+  const v1 = parts.v1 ?? "";
+  if (!/^([0-9a-f]{64})$/.test(v1)) return "bad_signature";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t ?? ""}.${body}`)));
+  const got = [...mac].map((x) => x.toString(16).padStart(2, "0")).join("");
+  let diff = 0;
+  for (let i = 0; i < 64; i += 1) diff |= got.charCodeAt(i) ^ v1.charCodeAt(i);
+  return diff === 0 ? null : "bad_signature";
+}
+
 async function handleWebhook(request, env, db) {
-  const secret = env.PAYMENT_WEBHOOK_SECRET;
   const body = await request.text();
-  if (secret) {
-    const sig = request.headers.get("stripe-signature") ?? "";
-    const parts = Object.fromEntries(sig.split(",").map((p) => p.split("=")));
-    const signed = `${parts.t ?? ""}.${body}`;
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signed));
-    const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    if (hex !== parts.v1) return err("bad_signature", 400);
-  }
+  const bad = await verifyStripeSignature(request, env, body);
+  if (bad) return err(bad, 400);
   let event;
   try { event = JSON.parse(body); } catch { return err("bad_payload", 400); }
   const type = event?.type ?? "";
   const obj = event?.data?.object ?? {};
+  const eventId = typeof event.id === "string" ? event.id : "";
+
+  // A retried delivery is answered, never applied twice.
+  if (eventId) {
+    const seen = await db.prepare(`INSERT INTO webhook_events (id) VALUES (?) ON CONFLICT(id) DO NOTHING`).bind(eventId).run();
+    if (!seen.meta.changes) return json({ received: true, duplicate: true });
+  }
 
   if (type === "checkout.session.completed") {
-    if (event?.id) {
-      await db.prepare(`INSERT INTO webhook_events (id) VALUES (?) ON CONFLICT(id) DO NOTHING`).bind(event.id).run();
-    }
-    const planId = obj.metadata?.shipsite_tier_id;
+    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id;
     const plan = PLANS[planId];
     const customerId = typeof obj.customer === "string" ? obj.customer : obj.customer?.id;
     if (plan && customerId) {
-      // Find or create the buyer's account by the checkout email, then grant
-      // the tier on their shipsite_plans row (a signed-out buyer keeps their
-      // plan through the smt_buyer cookie and this same row).
-      let userId = null;
+      // The buyer's account: the signed-in user the checkout was made for,
+      // else an existing account with the paid email. Nobody is created here.
+      let userId = typeof obj.client_reference_id === "string" ? obj.client_reference_id : null;
+      if (userId && !(await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(userId).first())) userId = null;
       const email = obj.customer_details?.email ?? null;
-      if (email) {
-        let row = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
-        if (!row) {
-          const id = crypto.randomUUID();
-          await db.prepare(`INSERT INTO users (id, email) VALUES (?, ?)`).bind(id, email).run();
-          row = { id };
-        }
-        userId = row.id;
+      if (!userId && email) {
+        const row = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
+        userId = row?.id ?? null;
+      }
+      if (userId) {
         await db
           .prepare(
             `INSERT INTO shipsite_plans (user_id, tier, status, stripe_customer_id, updated_at)
              VALUES (?, ?, 'active', ?, ?)
              ON CONFLICT(user_id) DO UPDATE SET tier = excluded.tier, status = 'active',
-               stripe_customer_id = COALESCE(excluded.stripe_customer_id, shipsite_plans.stripe_customer_id),
+               stripe_customer_id = excluded.stripe_customer_id,
                updated_at = excluded.updated_at`
           )
           .bind(userId, plan.tier, customerId, new Date().toISOString())
@@ -282,7 +321,7 @@ async function handleWebhook(request, env, db) {
            VALUES (?, ?, ?, 'purchase', ?, ?, 'active')
            ON CONFLICT(stripe_event_id) DO NOTHING`
         )
-        .bind(crypto.randomUUID(), userId, event?.id ?? obj.id ?? crypto.randomUUID(), plan.tier, (obj.amount_total ?? plan.price_usd * 100) / 100)
+        .bind(crypto.randomUUID(), userId, eventId || obj.id || crypto.randomUUID(), plan.tier, (obj.amount_total ?? plan.price_usd * 100) / 100)
         .run();
     }
   }

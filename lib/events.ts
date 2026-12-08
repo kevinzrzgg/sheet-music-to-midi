@@ -34,9 +34,24 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
   }).catch(() => { /* a lost event is not a broken page */ });
 }
 
-/** One paywall_shown per rendered card per page load: {moment, offer}. */
+/** One paywall_shown per rendered card per page load: {where, reason: "limit"}. */
 export function reportPaywallShown(moment: string, offerId: string): void {
-  reportEvent("paywall_shown", { moment, offer: offerId });
+  reportEvent("paywall_shown", { where: moment, reason: "limit", offer: offerId });
+}
+
+/** Prices shown to the visitor (the pricing page's cards): {where}. */
+export function reportPriceView(where: string): void {
+  reportEvent("price_view", { where });
+}
+
+/** A paid feature ran for the first time after paying: {plan}. */
+export function reportFirstPaidUse(plan: string): void {
+  if (!plan || plan === "free") return;
+  try {
+    if (sessionStorage.getItem("smt_first_paid_use") === plan) return;
+    sessionStorage.setItem("smt_first_paid_use", plan);
+  } catch { /* no storage: report anyway */ }
+  reportEvent("first_paid_use", { plan });
 }
 
 /** One limit_reached per kind per page load: {kind: "pages" | "batch" | "library"}. */

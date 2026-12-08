@@ -113,6 +113,7 @@ a { color: var(--accent); }
   color: #dfe9e2;
   max-width: 46ch;
 }
+.hero-copy .hero-lede a { color: #24ddb1; text-decoration: underline; }
 .hero-ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
 
 /* ---- Tool card ---- */
@@ -483,3 +484,9 @@ a { color: var(--accent); }
   .footer-grid { grid-template-columns: 1fr; }
   .tool-primary { min-width: 100%; }
 }
+
+/* Pricing: where a buyer manages or cancels the subscription */
+.manage-sub { padding: 0 0 8px; }
+.manage-sub p { margin: 0 0 10px; }
+.manage-sub .manage-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.manage-sub .manage-notice { color: var(--text-muted); }
