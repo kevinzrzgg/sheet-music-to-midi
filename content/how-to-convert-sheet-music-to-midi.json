@@ -1,0 +1,86 @@
+{
+  "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
+  "description": "Upload a photo or PDF of sheet music, let the tool recognize the notation, and download MIDI — a free step-by-step guide with tips for better results.",
+  "h1": "How to Convert Sheet Music to MIDI",
+  "heroText": "Converting sheet music to MIDI means turning a picture of a score into notes a computer can play. It takes three moves: upload the page, let the recognition engine read it, download the MIDI file. This guide walks through each step, then shows how to get a cleaner result and what to do with the file you get.",
+  "ctas": [
+    {
+      "label": "Convert a score now",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-means",
+      "title": "What converting sheet music to MIDI means",
+      "body": "The conversion is done by optical music recognition (OMR): software that reads the printed symbols on a page — noteheads, stems, beams, clefs, rests — and rebuilds them as structured musical data instead of an image. Once the score is data, it can be written out as a standard MIDI file that any player, DAW or notation program understands.\n\nYou need this when you only have the paper or a PDF: to hear how a piece goes, to practice along with adjustable tempo, or to import the notes into your DAW and start arranging instead of typing them in by hand."
+    },
+    {
+      "id": "steps",
+      "title": "The three steps",
+      "body": "The whole conversion happens in your browser on your own device — no signup, nothing sent to a server.",
+      "items": [
+        {
+          "title": "1. Get a good image of the score",
+          "body": "Photograph the page, scan it, or use an existing PDF of the score directly. If you're photographing, keep the page flat and fill the frame."
+        },
+        {
+          "title": "2. Upload it to the tool",
+          "body": "Drop the photo, scan or PDF into the [homepage tool](/). Recognition runs right there in your browser; you'll see the notes appear as the engine reads the page."
+        },
+        {
+          "title": "3. Download the MIDI file",
+          "body": "When recognition finishes, play the result back to hear what the engine read, then download the MIDI file — free, with no account."
+        }
+      ]
+    },
+    {
+      "id": "better-photos",
+      "title": "How to photograph or scan for a better result",
+      "body": "Most recognition errors trace back to the input image. A little care at this step pays off directly:",
+      "items": [
+        {
+          "title": "Use flat, even lighting",
+          "body": "Light the page uniformly so every notehead is clearly printed against the paper. Shadows across the page hide symbols the engine needs to see."
+        },
+        {
+          "title": "Shoot clean and straight-on",
+          "body": "Keep the camera square to the page so the staves stay level, and hold steady so the image is sharp — blur and tilt both hurt recognition."
+        },
+        {
+          "title": "Capture whole pages at once",
+          "body": "Feed complete pages rather than close-up crops, and keep the pages in the right order so the music comes out in order."
+        },
+        {
+          "title": "Avoid curved pages and low-resolution images",
+          "body": "A page curving toward the camera distorts the staves, and a low-resolution image can't resolve thin beams and small noteheads. Flatten the page and use the sharpest capture you can."
+        }
+      ]
+    },
+    {
+      "id": "what-you-get",
+      "title": "What you get in the MIDI file",
+      "body": "The download is a standard MIDI file carrying the recognized notes — pitches, durations, measures — together with the detected tempo and a track layout that keeps the music organized. Any DAW can open it: import it the way you'd import any MIDI file, assign instruments, and start editing.\n\nIf you'd rather work in notation software like MuseScore or Finale, the tool also exports the same recognition as MusicXML, which those programs open and edit directly."
+    },
+    {
+      "id": "check-and-fix",
+      "title": "Check the result before you build on it",
+      "body": "Recognition is very good on clean printed scores and honest about its limits on hard ones — handwriting, dense pages and faint print produce more errors. Before you start writing or arranging, open the MIDI in your software and listen to it against the original score, page by page. Fix any misread notes or rhythms now, while mistakes are cheap to correct; everything you compose on top of a wrong note inherits it.\n\nFor how the engine works and where it struggles, see the [method page](/method/), and [pricing](/pricing/) explains what the free tier includes and what the paid plans add."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does it work with handwritten scores?",
+      "answer": "Sometimes. Handwriting is one of the hardest inputs for any OMR engine, so expect more errors than on a printed page — and check the playback against the original before using the file."
+    },
+    {
+      "question": "Is the conversion really free?",
+      "answer": "Yes. The full conversion — upload, recognition, MIDI and MusicXML download — is free on your own device, with no signup and no account. Paid plans add batch conversion, saved projects and higher quality; [pricing](/pricing/) has the details."
+    },
+    {
+      "question": "Why does the result sometimes need fixing?",
+      "answer": "The engine reads symbols from an image, so anything that makes the image harder to read — shadows, blur, curve, faint print — can lead to a misread note or rhythm. Clean input greatly reduces this, but always give the export a listen against the score."
+    }
+  ]
+}

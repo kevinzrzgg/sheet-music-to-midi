@@ -9,6 +9,7 @@ import ContactPage from "./ContactPage";
 import PricingPage from "./PricingPage";
 import PrivacyPage from "./PrivacyPage";
 import MethodPage from "./MethodPage";
+import ConversionGuidePage from "./ConversionGuidePage";
 import RefundPolicyPage from "./RefundPolicyPage";
 import TermsPage from "./TermsPage";
 
@@ -28,6 +29,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/method/": MethodPage,
+  "/how-to-convert-sheet-music-to-midi/": ConversionGuidePage,
   "/refund-policy/": RefundPolicyPage,
   "/terms/": TermsPage,
 };

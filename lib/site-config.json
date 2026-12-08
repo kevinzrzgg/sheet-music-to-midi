@@ -195,6 +195,17 @@
       "navLabel": "How It Works",
       "lastModified": "2026-12-08",
       "canonical": "/method/"
+    },
+    {
+      "path": "/how-to-convert-sheet-music-to-midi/",
+      "contentKey": "how-to-convert-sheet-music-to-midi",
+      "role": "guide",
+      "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
+      "description": "Upload a photo or PDF of sheet music, let the tool recognize the notation, and download MIDI — a free step-by-step guide with tips for better results.",
+      "index": true,
+      "navLabel": "Conversion guide",
+      "lastModified": "2026-12-08",
+      "canonical": "/how-to-convert-sheet-music-to-midi/"
     }
   ],
   "nav": [
@@ -209,6 +220,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Conversion guide",
+      "href": "/how-to-convert-sheet-music-to-midi/"
     }
   ],
   "navGroups": [],
@@ -979,6 +994,10 @@
           "href": "/method/"
         },
         {
+          "label": "Conversion guide",
+          "href": "/how-to-convert-sheet-music-to-midi/"
+        },
+        {
           "label": "Contact",
           "href": "/contact/"
         },
@@ -1004,6 +1023,12 @@
   ],
   "footerNote": "Sheet Music to MIDI is an independent site run by its owner, not affiliated with MuseScore, Soundslice, Songscription, PlayScore or any software named here. Your scores are read in your own browser and never uploaded. Recognition results are a first draft — check the playback. Write to us through th",
   "attribution": false,
+  "freeFirstLaunch": {
+    "reason": "accounts_missing",
+    "deferred": [
+      "google_sign_in"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-ZWRKV6HG8K",
     "clarity": "zpmm1c9gqw",
@@ -1012,11 +1037,5 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "sheetmusictomidi.org"
     }
-  },
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
   }
 }

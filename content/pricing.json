@@ -119,6 +119,10 @@
     {
       "question": "What happens when I reach my monthly page allowance?",
       "answer": "New conversions pause until your allowance resets at the start of the next month. Files you have already converted stay yours to play and download."
+    },
+    {
+      "question": "New to converting scores?",
+      "answer": "Not sure how a printed page becomes a MIDI file? Follow the step-by-step [conversion guide](/how-to-convert-sheet-music-to-midi/) — upload the page, let the engine read it, download the result, all free."
     }
   ],
   "schema": {
