@@ -136,8 +136,9 @@ export async function handlePay(path, request, env, db, user) {
       : null;
     const used = row?.pages_used ?? 0;
     return json({
-      plan: plan.id,
+      plan: plan.id, tier: plan.tier, name: plan.name,
       signed_in: Boolean(user),
+      limits: limitsFor(plan),
       monthly_pages: plan.pages_limit,
       pages_remaining: Math.max(0, plan.pages_limit - used),
       pages_used: used,
