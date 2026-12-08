@@ -91,7 +91,6 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
   const comparison = byId.get("comparison");
   const trust = byId.get("trust");
   const rest = content.sections.filter((section) => !["plans", "comparison", "trust"].includes(section.id));
-  const observed = comparison?.table?.rows.find((row) => row.observedAt)?.observedAt;
 
   return (
     <>
@@ -131,11 +130,6 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
                 </tbody>
               </table>
             </div>
-            {observed ? (
-              <p className="small-note">
-                Figures checked <time dateTime={observed}>{observed}</time> against the checkout.
-              </p>
-            ) : null}
           </Section>
         ) : null}
         {rest.map((section) => (

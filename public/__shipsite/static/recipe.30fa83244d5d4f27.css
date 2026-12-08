@@ -5,7 +5,7 @@ h1,h2,h3{font-family:'Bitter',Georgia,serif;font-weight:600;letter-spacing:-0.01
 p,li,figcaption{text-wrap:pretty}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
 .btn{font:inherit;font-weight:600;border-radius:var(--radius-btn);border:0;cursor:pointer;min-height:48px}
-.btn-primary{background:var(--accent);color:#fff;padding:0 26px}
+.btn-primary{background:var(--accent);color:#fff;padding:0 26px;min-height:48px}
 .btn-primary:hover{background:#0b4739}.btn-primary:active{background:#093a2e}
 .btn-primary[aria-disabled='true']{background:#5d8a80;color:#e6eae4;cursor:not-allowed}
 .btn-secondary{background:var(--surface);color:var(--accent);border:2px solid var(--accent);padding:0 20px}.btn-secondary:hover{background:#e7efe9}

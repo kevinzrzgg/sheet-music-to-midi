@@ -57,8 +57,7 @@
               "60"
             ],
             "status": "working",
-            "recordKey": "pricing-pages-per-month",
-            "observedAt": "2026-12-08"
+            "recordKey": "pricing-pages-per-month"
           },
           {
             "cells": [
@@ -67,8 +66,7 @@
               "10"
             ],
             "status": "working",
-            "recordKey": "pricing-files-per-batch",
-            "observedAt": "2026-12-08"
+            "recordKey": "pricing-files-per-batch"
           },
           {
             "cells": [
@@ -77,8 +75,7 @@
               "Included"
             ],
             "status": "working",
-            "recordKey": "pricing-autosaved-library",
-            "observedAt": "2026-12-08"
+            "recordKey": "pricing-autosaved-library"
           },
           {
             "cells": [
@@ -87,8 +84,7 @@
               "—"
             ],
             "status": "working",
-            "recordKey": "pricing-priority-support",
-            "observedAt": "2026-12-08"
+            "recordKey": "pricing-priority-support"
           }
         ]
       }
