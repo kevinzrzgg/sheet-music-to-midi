@@ -33,18 +33,17 @@ function planCta(plan: string, _label: string, quiet?: boolean) {
       </a>
     );
   }
-  // Free-first launch: nothing to buy today, so the paid card carries no
-  // checkout control — the plan stays visible as "Coming soon".
+  // Selling is live: each paid plan's call to action goes straight to its
+  // own checkout (the Worker charges the price the pricing page states).
   return (
-    <button
-      type="button"
+    <a
       className="btn-primary"
-      disabled
-      aria-disabled="true"
+      data-shipsite-checkout
       data-product={plan}
+      href={`/api/pay/checkout?plan=${encodeURIComponent(plan)}`}
     >
-      Coming soon
-    </button>
+      {_label}
+    </a>
   );
 }
 

@@ -784,9 +784,9 @@
       "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -986,12 +986,6 @@
   "footerNote": "Sheet Music to MIDI is an independent site run by its owner, not affiliated with MuseScore, Soundslice, Songscription, PlayScore or any software named here. Your scores are read in your own browser and never uploaded. Recognition results are a first draft — check the playback. Write to us through th",
   "contactEmail": "hello@sheetmusictomidi.org",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-ZWRKV6HG8K",
     "clarity": "zpmm1c9gqw",

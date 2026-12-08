@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AccountArea } from "../AccountArea";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -76,6 +77,7 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
             </Link>
           ))}
         </nav>
+        <AccountArea />
       </div>
     </header>
   );

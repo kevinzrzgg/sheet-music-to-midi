@@ -150,8 +150,8 @@ export async function handlePay(path, request, env, db, user) {
       cancel_url: `${origin}/pricing/?canceled=1`,
       "metadata[shipsite_tier_id]": plan.id,
       "subscription_data[metadata][shipsite_tier_id]": plan.id,
-      client_reference_id: user?.id ?? "",
     };
+    if (user?.id) params.client_reference_id = user.id;
     if (user?.email) params.customer_email = user.email;
     // The intro price ($1 first month) rides a coupon restricted to a
     // customer's first transaction, so a returning buyer never gets it twice.
@@ -169,7 +169,12 @@ export async function handlePay(path, request, env, db, user) {
       if (!hasPaid) params["discounts[0][coupon]"] = env.STRIPE_COUPON_FIRST_MONTH;
     }
     const session = await stripe(env, "checkout/sessions", params);
-    return json({ url: session.url, session_id: session.id });
+    // The checkout link is an anchor the visitor navigates to, so the answer
+    // is a redirect to Stripe's hosted page, not JSON.
+    return new Response(null, {
+      status: 302,
+      headers: { Location: session.url },
+    });
   }
 
   if (path === "/pay/return") {
