@@ -123,6 +123,10 @@
     {
       "question": "What happens when I reach my monthly page allowance?",
       "answer": "New conversions pause until your allowance resets at the start of the next month. Files you have already converted stay yours to play and download."
+    },
+    {
+      "question": "Can I convert a PDF of sheet music?",
+      "answer": "Yes. The converter reads PDFs on every plan, free included. If you arrived with a PDF in hand, the [PDF to MIDI](/pdf-to-midi/) page shows what to expect from a scanned score before you pick a plan."
     }
   ],
   "schema": {

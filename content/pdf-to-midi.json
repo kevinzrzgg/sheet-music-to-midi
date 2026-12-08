@@ -1,0 +1,81 @@
+{
+  "title": "PDF to MIDI — Convert a PDF Score Free Online",
+  "description": "Turn a PDF of sheet music into a playable MIDI file in your browser. Free, no signup, recognition on your own device, with real sample output as proof.",
+  "h1": "PDF to MIDI",
+  "heroText": "Upload a PDF of sheet music and get a playable MIDI file back — free, no sign-up, and the optical music recognition runs right here in your browser on your own device.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "pdf-to-midi-tool",
+      "title": "The sheet music scanner",
+      "body": "Drop your PDF score below. The tool is preset for PDF input, so there is nothing to configure — recognition runs locally on your device and the MIDI file never leaves it until you download it."
+    },
+    {
+      "id": "how-it-works",
+      "title": "Three steps from pdf sheet music to a midi file",
+      "body": "",
+      "items": [
+        {
+          "title": "Upload your PDF score",
+          "body": "Select the PDF file of your sheet music. No account is needed."
+        },
+        {
+          "title": "Recognition runs on your device",
+          "body": "The optical music recognition engine works in your browser — your file is not uploaded to a server."
+        },
+        {
+          "title": "Play and download",
+          "body": "Listen to the recognized result, then download the MIDI file or the MusicXML export, free."
+        }
+      ]
+    },
+    {
+      "id": "sample-output",
+      "title": "Real before-and-after: a PDF score and what we got from it",
+      "body": "Proof beats promises. Below is a public-domain pdf sheet music original alongside the midi file our own tool produced from it — play both and compare. This comparison is marked “pending field test” until our recognition accuracy testing passes its usability threshold; until then we show the output exactly as it comes out, not cherry-picked."
+    },
+    {
+      "id": "pdf-input-quality",
+      "title": "What to know about PDF input",
+      "body": "Recognition accuracy depends heavily on the file you give the sheet music scanner.",
+      "items": [
+        {
+          "title": "Scan quality",
+          "body": "Clean, high-contrast scans with straight staff lines recognize far better than skewed photos or faint copies."
+        },
+        {
+          "title": "Clarity and page count",
+          "body": "Dense pages and many pages at once give the engine more to get wrong. Where the recognition is uncertain, the tool marks the spots so you can check them against the original before downloading."
+        }
+      ]
+    },
+    {
+      "id": "free-tier-limits",
+      "title": "When you outgrow the free allowance",
+      "body": "The free tier converts a monthly page allowance, one file at a time. When you reach that limit, upgrading unlocks batch conversions, an autosaved library and more pages — see the [plans and pricing](/pricing/)."
+    },
+    {
+      "id": "back-to-the-tool",
+      "title": "Ready to convert your own PDF?",
+      "body": "Scroll back up and drop your PDF score into the tool to convert it to MIDI now."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can a PDF be converted directly to MIDI?",
+      "answer": "Yes. Upload the PDF of sheet music, the tool reads the notation with optical music recognition, and you get a playable MIDI file."
+    },
+    {
+      "question": "Can I download from the free tier?",
+      "answer": "Yes. Free includes full downloads of both the MIDI file and the MusicXML export — no sign-up needed."
+    },
+    {
+      "question": "Can I import the result into a DAW or notation software?",
+      "answer": "Yes. The MIDI file loads in any DAW, and the MusicXML export opens in notation programs such as MuseScore for fine-tuning."
+    },
+    {
+      "question": "How are multi-page PDFs handled?",
+      "answer": "Each page of the PDF is recognized and the results are combined into one MIDI file. Pages count toward your monthly page allowance, and dense or uneven pages may produce spots the tool marks as uncertain."
+    }
+  ]
+}

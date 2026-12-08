@@ -184,6 +184,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/pdf-to-midi/",
+      "contentKey": "pdf-to-midi",
+      "role": "tool_variant",
+      "title": "PDF to MIDI — Convert a PDF Score Free Online",
+      "description": "Turn a PDF of sheet music into a playable MIDI file in your browser. Free, no signup, recognition on your own device, with real sample output as proof.",
+      "index": true,
+      "navLabel": "PDF to MIDI",
+      "lastModified": "2026-12-08",
+      "canonical": "/pdf-to-midi/"
     }
   ],
   "nav": [
@@ -194,6 +205,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "PDF to MIDI",
+      "href": "/pdf-to-midi/"
     }
   ],
   "navGroups": [],
@@ -949,6 +964,10 @@
         {
           "label": "Convert a page",
           "href": "/"
+        },
+        {
+          "label": "PDF to MIDI",
+          "href": "/pdf-to-midi/"
         },
         {
           "label": "Pricing",
