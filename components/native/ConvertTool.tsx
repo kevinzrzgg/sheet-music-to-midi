@@ -24,6 +24,7 @@ type FileState = { file: File; name: string };
 
 const MAX_FILE_MB = 25;
 const FREE_PAGES = 3;
+const BATCH_MAX = 10;
 
 // The entry offer, straight from the pricing contract (Pro, first month $1).
 const OFFER = {
@@ -59,6 +60,12 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [limitHit, setLimitHit] = useState(false);
+  // Which upgrade prompt is on screen: the pages/month, batch or library limit.
+  const [prompt, setPrompt] = useState<"pages" | "batch" | "library" | null>(null);
+  const [batch, setBatch] = useState<FileState[]>([]); // a paid visitor's queue, up to 10 files
+  const [extras, setExtras] = useState<{ name: string; res: OmrResult; mUrl: string; xUrl: string }[]>([]);
+  const [batchNote, setBatchNote] = useState<string | null>(null);
+  const [libraryState, setLibraryState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [quota, setQuota] = useState<Quota | null>(null);
   const [result, setResult] = useState<OmrResult | null>(null);
   const [midiUrl, setMidiUrl] = useState<string | null>(null);
@@ -100,11 +107,18 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     setXmlUrl(null);
     setError(null);
     setLimitHit(false);
+    setPrompt(null);
+    setBatch([]);
+    setExtras([]);
+    setBatchNote(null);
+    setLibraryState("idle");
     setPhase("idle");
     setStage(null);
     setPosition(0);
     if (inputRef.current) inputRef.current.value = "";
   }, [stopAudio]);
+
+  const pro = Boolean(quota && quota.tier !== "free");
 
   const pickFile = (file: File | null | undefined) => {
     if (!file) return;
@@ -112,9 +126,30 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     setResult(null);
     setError(null);
     setLimitHit(false);
+    setPrompt(null);
+    setExtras([]);
+    setBatchNote(null);
+    setLibraryState("idle");
     setPhase("idle");
     setPosition(0);
     setFileState({ file, name: file.name });
+    setBatch([{ file, name: file.name }]);
+  };
+
+  // Several files at once: the free plan takes 1 per batch, a paid plan up to 10.
+  const pickFiles = (list: FileList | File[] | null | null | undefined) => {
+    const files = Array.from(list ?? []).filter((f) => f && f.size > 0);
+    if (files.length <= 1) { pickFile(files[0]); return; }
+    if (!pro) {
+      pickFile(files[0]);
+      setPrompt("batch");
+      reportLimitReached("batch");
+      return;
+    }
+    const kept = files.slice(0, BATCH_MAX);
+    pickFile(kept[0]);
+    setBatch(kept.map((file) => ({ file, name: file.name })));
+    if (files.length > BATCH_MAX) setBatchNote(formatMessage(t.toolBatchMax, { n: BATCH_MAX }));
   };
 
   const play = useCallback((startAt: number) => {
@@ -179,14 +214,9 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     if (wasPlaying) setTimeout(() => play(next), 0);
   };
 
-  const convert = async (source?: FileState | null) => {
-    const target = source ?? fileState;
-    if (!target || working) return;
-    setPhase("working");
-    setError(null);
-    setLimitHit(false);
-    stopAudio();
-    setResult(null);
+  // One page in, MIDI + MusicXML out. Resolves null when the page limit
+  // stopped it (the prompt is already on screen) or the page could not be read.
+  const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
       const canvas = await decodeSource(target.file, onStage);
@@ -205,14 +235,15 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         spent = await spend.json().catch(() => null);
         // Only a real metered refusal stops the page; an unreachable or
         // throttled meter never takes the visitor's result away.
-        if (spend.status === 403 && spent?.limit_reached) {
+        if ((spend.status === 403 || spend.status === 402) && spent?.limit_reached) {
           const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (q) setQuota(q);
           setLimitHit(true);
+          setPrompt("pages");
           reportLimitReached("pages");
           setPhase("error");
           setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
-          return;
+          return null;
         }
       } catch {
         spent = null; // metering is best-effort
@@ -232,6 +263,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setResult(res);
       setPhase("done");
       setPosition(0);
+      return { res, mUrl, xUrl };
     } catch (e) {
       setPhase("error");
       if (e instanceof OmrError) {
@@ -241,6 +273,72 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       } else {
         setError(t.toolErrorGeneric);
       }
+      return null;
+    }
+  };
+
+  // The queue: the sample, the picked batch, or the one picked file. A paid
+  // visitor's batch converts in turn; a limit or a bad page stops the rest.
+  const convert = async (source?: FileState | null) => {
+    if (working) return;
+    const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
+    if (!queue.length) return;
+    setPhase("working");
+    setError(null);
+    setLimitHit(false);
+    setPrompt(null);
+    setLibraryState("idle");
+    stopAudio();
+    setResult(null);
+    setExtras([]);
+    const done: { name: string; res: OmrResult; mUrl: string; xUrl: string }[] = [];
+    for (const target of queue) {
+      const one = await convertOne(target);
+      if (!one) break;
+      done.push({ name: target.name, ...one });
+    }
+    if (done.length) {
+      const [first, ...rest] = done;
+      setMidiUrl(first.mUrl);
+      setXmlUrl(first.xUrl);
+      setResult(first.res);
+      setPhase("done");
+      setExtras(rest);
+      const left = queue.length - done.length - (rest.length ? 0 : 0);
+      if (rest.length === 0 && left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
+    }
+  };
+
+  // The library is a Pro entitlement: a free visitor who taps Save gets the prompt.
+  const saveToLibrary = async () => {
+    if (libraryState === "saving") return;
+    if (!pro || !result || !midiUrl || !xmlUrl) {
+      setPrompt("library");
+      reportLimitReached("library");
+      return;
+    }
+    setLibraryState("saving");
+    try {
+      const base = (fileState?.name ?? "score").replace(/\.[^.]+$/, "");
+      const toB64 = async (url: string) => {
+        const buf = await fetch(url).then((r) => r.arrayBuffer());
+        let bin = "";
+        for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b);
+        return btoa(bin);
+      };
+      const sends = [
+        { filename: `${base}.mid`, mime_type: "audio/midi", content_b64: await toB64(midiUrl) },
+        { filename: `${base}.musicxml`, mime_type: "application/vnd.recordare.musicxml+xml", content_b64: await toB64(xmlUrl) },
+      ];
+      let ok = 0;
+      for (const body of sends) {
+        const r = await fetch("/api/library/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+        if (r.ok) ok += 1;
+        else if (r.status === 401 || r.status === 402) { setLibraryState("idle"); setPrompt("library"); reportLimitReached("library"); return; }
+      }
+      setLibraryState(ok ? "saved" : "failed");
+    } catch {
+      setLibraryState("failed");
     }
   };
 
@@ -288,16 +386,17 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           className={`drop-zone${dragOver ? " drop-zone-over" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files?.[0]); }}
+          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
         >
           <input
             ref={inputRef}
             id="smt-file"
             className="visually-hidden-input"
             type="file"
+            multiple
             data-tool-input="source"
             accept="image/*,application/pdf"
-            onChange={(e) => pickFile(e.target.files?.[0])}
+            onChange={(e) => pickFiles(e.target.files)}
           />
           <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -332,10 +431,10 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <p className="tool-stage" role="status">{stageLabel}</p>
           </div>
         ) : null}
-        {error && !limitHit ? <p className="tool-error" data-tool-error role="alert">{error}</p> : null}
-        {limitHit ? (
+        {error && prompt !== "pages" ? <p className="tool-error" data-tool-error role="alert">{error}</p> : null}
+        {prompt === "pages" ? (
           <OfferCard
-            moment="limit"
+            moment="limit" where="pages"
             offer={offer}
             title={error ?? t.toolErrorQuota}
             bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
@@ -343,7 +442,27 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             compare={t.toolUpgradeCompare}
           />
         ) : null}
-        {quota && phase !== "working" ? (
+        {prompt === "batch" ? (
+          <OfferCard
+            moment="limit" where="batch"
+            offer={offer}
+            title={t.toolLimitBatchTitle}
+            bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
+            workaround={t.toolLimitBatchWorkaround}
+            compare={t.toolUpgradeCompare}
+          />
+        ) : null}
+        {prompt === "library" ? (
+          <OfferCard
+            moment="limit" where="library"
+            offer={offer}
+            title={t.toolLimitLibraryTitle}
+            bullets={[t.toolProBulletLibrary, t.toolProBulletBatch, t.toolProBulletPages]}
+            workaround={t.toolLimitLibraryWorkaround}
+            compare={t.toolUpgradeCompare}
+          />
+        ) : null}
+        {quota && phase !== "working" && !prompt ? (
           <p className="tool-quota">{formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })}</p>
         ) : null}
       </div>
@@ -380,8 +499,31 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           <div className="tool-downloads">
             <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid">{t.toolDownloadMidi}</a>
             <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml">{t.toolDownloadXml}</a>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => void saveToLibrary()}
+              disabled={libraryState === "saving"}
+            >
+              {libraryState === "saving" ? t.toolStartWorking : t.toolSaveLibrary}
+            </button>
             <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
           </div>
+          {libraryState === "saved" ? <p className="tool-quota" role="status">{t.toolLibrarySaved}</p> : null}
+          {libraryState === "failed" ? <p className="tool-error" role="alert">{t.toolErrorGeneric}</p> : null}
+          {batchNote ? <p className="tool-quota" role="status">{batchNote}</p> : null}
+          {extras.length > 0 ? (
+            <ul className="tool-extras" aria-label={t.toolResultHeading}>
+              {extras.map((x) => (
+                <li key={x.mUrl}>
+                  <span className="tool-extras-name">{x.name}</span>
+                  <span className="tool-extras-notes">{formatMessage(t.toolNotesCount, { n: x.res.noteCount })}</span>
+                  <a className="link-quiet" href={x.mUrl} download="recognized.mid">{t.toolDownloadMidi}</a>
+                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml">{t.toolDownloadXml}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : null}
     </div>

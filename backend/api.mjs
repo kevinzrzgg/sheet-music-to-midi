@@ -222,9 +222,10 @@ export async function handleApi(request, env) {
     }
     if (path === "/api/_site/events" && request.method === "POST") {
       // Funnel events (paywall_shown, checkout_completed, limit_reached, …),
-      // one row each in shipsite_events. Only production stores: preview
-      // builds must not report.
-      if (env.SHIPSITE_ENVIRONMENT !== "production") return json({ ok: true, stored: false });
+      // one row each in shipsite_events, in every environment (each in its own
+      // database), so a paywall_shown or checkout_completed is recorded wherever
+      // it happens.
+      if (!db) return json({ ok: true, stored: false });
       let body = {};
       try { body = await request.json(); } catch { body = {}; }
       const name = String(body?.name ?? "").trim();

@@ -139,7 +139,9 @@ export type AccountAreaProps = {
 };
 
 const look: Record<string, CSSProperties> = {
-  area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto" },
+  area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto", minWidth: 0, maxWidth: "100%" },
+  /** The one sign-in control: never wider than its column on a phone (globals.css narrows it further). */
+  signInWrap: { minWidth: 0, maxWidth: "100%", display: "inline-flex", justifyContent: "flex-end" },
   list: { display: "grid", gap: "8px", width: "100%" },
   signIn: { display: "inline-flex", alignItems: "center", minHeight: "40px", padding: "8px 16px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", font: "inherit", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
   disabled: { opacity: 0.6, cursor: "not-allowed" },
@@ -199,9 +201,11 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
+        <span style={look.signInWrap}>
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        </span>
       </div>
     );
   }
