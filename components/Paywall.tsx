@@ -207,8 +207,8 @@ function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: Payw
 // ---- OfferCard ----
 
 export type OfferCardProps = Marks & {
-  /** The result, the export or download, or a return visit. */
-  moment?: "result" | "export" | "return";
+  /** The result, the export or download, a return visit, or the free limit just hit. */
+  moment?: "result" | "export" | "return" | "limit";
   offer: PaywallOffer;
   /** The pain just met or the value just felt, in one line. */
   title: string;
@@ -216,6 +216,8 @@ export type OfferCardProps = Marks & {
   bullets: readonly string[];
   /** The free path that still works (one secondary line). */
   workaround?: string | null;
+  /** A higher tier, as a small comparison line linking to /pricing/ — never the primary button. */
+  compare?: string | null;
   headingLevel?: HeadingLevel;
 };
 
@@ -227,7 +229,7 @@ function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer, visible: bo
   }, [moment, offer.id, visible]);
 }
 
-export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
+export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
   usePaywallShown(moment, offer, !!mine && offerIsShowable(offer) && !!title.trim());
@@ -239,6 +241,7 @@ export function OfferCard({ moment = "result", offer, title, bullets, workaround
       {shown.length ? <ul style={look.list}>{shown.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       <Checkout moment={moment} offer={offer} marks={marks} />
       {workaround?.trim() ? <p style={look.aside}>{workaround}</p> : null}
+      {compare?.trim() ? <p style={look.aside}><a href="/pricing/">{compare}</a></p> : null}
     </section>
   );
 }

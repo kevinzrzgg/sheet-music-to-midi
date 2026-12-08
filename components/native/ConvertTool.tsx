@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
-import { LimitCard } from "@/components/Paywall";
+import { OfferCard } from "@/components/Paywall";
 import { reportLimitReached, reportCheckoutCompleted } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
@@ -24,7 +24,6 @@ type FileState = { file: File; name: string };
 
 const MAX_FILE_MB = 25;
 const FREE_PAGES = 3;
-const PRO_PAGES = 60;
 
 // The entry offer, straight from the pricing contract (Pro, first month $1).
 const OFFER = {
@@ -335,14 +334,13 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         ) : null}
         {error && !limitHit ? <p className="tool-error" data-tool-error role="alert">{error}</p> : null}
         {limitHit ? (
-          <LimitCard
+          <OfferCard
+            moment="limit"
             offer={offer}
             title={error ?? t.toolErrorQuota}
-            limit={{ free: quota?.pages_limit ?? FREE_PAGES, paid: PRO_PAGES, unit: "pages" }}
-            freeLabel="Free"
-            paidLabel="Pro"
+            bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
             workaround={t.toolQuotaWorkaround}
-            id="quota-limit-card"
+            compare={t.toolUpgradeCompare}
           />
         ) : null}
         {quota && phase !== "working" ? (
