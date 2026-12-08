@@ -991,7 +991,14 @@
       "google_sign_in"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
-    "ga4": "G-ZWRKV6HG8K"
+    "ga4": "G-ZWRKV6HG8K",
+    "clarity": "zpmm1c9gqw",
+    "gtm": "GTM-NWL95SZC",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheetmusictomidi.org"
+    }
   }
 }
