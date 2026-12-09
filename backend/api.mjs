@@ -32,14 +32,13 @@ export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = (url.pathname.replace(/\/+$/, "") || "/api");
   const db = env.DB;
-  if (!db) return err("db_missing", 500);
-
-  let user = null;
-  try { user = await sessionUser(db, request); } catch { user = null; }
 
   try {
+    // Health and sign-in readiness need no database.
     if (path === "/api" || path === "/api/health") return json({ ok: true });
 
+    let user = null;
+    if (db) { try { user = await sessionUser(db, request); } catch { user = null; } }
     // ---- quota (free 3 pages/month; a paid tier's own pages_limit) ----
     if (path === "/api/quota") {
       const ent = await entitlement(db, request, user);
@@ -104,13 +103,20 @@ export async function handleApi(request, env) {
       const sign_in_ready = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
       return json({ sign_in_ready });
     }
+    // Everything below stores something in D1.
+    if (!db) return err("db_missing", 500);
+
     if (path === "/api/auth/me") {
+      if (!user) return err("signin_required", 401);
       const ent = await entitlement(db, request, user);
       const plan = PLANS[ent.tier] ?? PLANS.free;
-      const profile = user ? await db.prepare(`SELECT name, picture FROM users WHERE id = ?`).bind(user.id).first() : null;
+      const profile = await db.prepare(`SELECT name, picture FROM users WHERE id = ?`).bind(user.id).first();
       return json(
         {
-          user: user ? { id: user.id, email: user.email, name: profile?.name ?? null, picture: profile?.picture ?? null } : null,
+          signedIn: true,
+          user: { id: user.id, email: user.email, name: profile?.name ?? null, picture: profile?.picture ?? null },
+          plan: plan.tier,
+          subscription: ent.tier !== "free",
         },
         200,
         cookieHeader({})
