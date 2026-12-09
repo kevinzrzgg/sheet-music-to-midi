@@ -11,6 +11,7 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    plausible?: (event: string, props?: Record<string, unknown>) => void;
     clarity?: ((...args: unknown[]) => void) & { q?: unknown[] };
   }
 }
@@ -34,8 +35,10 @@ export default function AnalyticsTags() {
     // Google Analytics 4: gtag bootstrap, then the loader script.
     if (tags.ga4) {
       window.dataLayer = window.dataLayer || [];
-      window.gtag = function gtag(this: unknown, ...args: unknown[]) {
-        window.dataLayer?.push(args);
+      // gtag.js reads the arguments object itself: a rest parameter (an
+      // array) is ignored and GA4 records nothing.
+      window.gtag = function gtag() {
+        window.dataLayer?.push(arguments);
       };
       window.gtag("js", new Date());
       window.gtag("config", tags.ga4);
