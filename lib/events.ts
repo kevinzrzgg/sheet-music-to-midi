@@ -4,9 +4,12 @@
 // (backend/api.mjs, POST /api/_site/events → shipsite_events). Recorded in
 // every environment: each one stores in its own database.
 //
-// Dedupe: one event per name + props per page load, so a card that re-renders
-// reports its moment once.
+// Dedupe per page load only for the moments (paywall_shown, limit_reached), so
+// a card that re-renders reports once. The actions (tool_start, result,
+// cta_click, checkout_started) are counted every time: a visitor may convert
+// and click several times.
 
+const DEDUPED = new Set(["paywall_shown", "limit_reached"]);
 const sent = new Set<string>();
 
 export function isProductionBuild(): boolean {
@@ -17,9 +20,11 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
   // Stored in every environment (each in that environment's own database), so
   // the preview shows the same funnel the live site records.
   if (typeof window === "undefined") return;
-  const key = `${name}:${JSON.stringify(props)}`;
-  if (sent.has(key)) return;
-  sent.add(key);
+  if (DEDUPED.has(name)) {
+    const key = `${name}:${JSON.stringify(props)}`;
+    if (sent.has(key)) return;
+    sent.add(key);
+  }
   const body = JSON.stringify({ name, props, path: window.location.pathname });
   try {
     if (typeof navigator.sendBeacon === "function") {
@@ -38,6 +43,27 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
 /** One paywall_shown per rendered card per page load: {where, reason: "limit"}. */
 export function reportPaywallShown(moment: string, offerId: string): void {
   reportEvent("paywall_shown", { where: moment, reason: "limit", offer: offerId });
+}
+
+/** A click on the tool's convert button, before the conversion begins. */
+export function reportToolStart(): void {
+  reportEvent("tool_start", {});
+}
+
+/** A conversion finished and shows its result: {ok: true}. */
+export function reportResult(): void {
+  reportEvent("result", { ok: true });
+}
+
+/** A click on a paywall or result-offer buy button: {moment, offer, variant}. */
+export function reportCtaClick(moment: string, offer: string, variant: string | null | undefined): void {
+  reportEvent("cta_click", { moment, offer, variant: variant || "default" });
+}
+
+/** A click on a buy button that opens /api/pay/checkout: {plan, offer}; also the marker the return trip reads. */
+export function reportCheckoutStarted(plan: string, moment: string, offer: string): void {
+  reportEvent("checkout_started", { plan, offer });
+  markCheckoutStarted(moment, offer);
 }
 
 /** Prices shown to the visitor (the pricing page's cards): {where}. */

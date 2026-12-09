@@ -4,6 +4,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Md } from "./Md";
 import type { NativeRouteProps } from "./registry";
 import PlanCycle from "./PlanCycle";
+import { CheckoutLink } from "./CheckoutLink";
 
 type PlanItem = { title: string; body: string };
 type TableRow = { cells: string[]; observedAt?: string };
@@ -52,14 +53,9 @@ function planCta(plan: string, label: string, quiet?: boolean) {
   }
   // Selling is live: each paid plan goes straight to its Stripe checkout.
   return (
-    <a
-      className="btn-primary"
-      href={`/api/pay/checkout?plan=${plan}`}
-      data-shipsite-checkout={plan}
-      data-product={plan}
-    >
+    <CheckoutLink plan={plan} className="btn-primary">
       {label}
-    </a>
+    </CheckoutLink>
   );
 }
 

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
-import { reportLimitReached, reportCheckoutCompleted } from "@/lib/events";
+import { reportLimitReached, reportCheckoutCompleted, reportToolStart, reportResult } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -304,6 +304,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setResult(first.res);
       setPhase("done");
       setExtras(rest);
+      reportResult();
       const left = queue.length - done.length - (rest.length ? 0 : 0);
       if (rest.length === 0 && left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
     }
@@ -416,6 +417,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             onClick={() => {
               if (!ready) { inputRef.current?.click(); return; }
               if (working || phase === "done") return;
+              reportToolStart();
               void convert();
             }}
           >
@@ -509,6 +511,17 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             </button>
             <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
           </div>
+          {/* One soft offer under the downloads; the free full-quality downloads above stay. */}
+          {result && !pro ? (
+            <OfferCard
+              moment="result"
+              where="result"
+              offer={offer}
+              title={`${t.toolUpgradeCta}`}
+              bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
+              workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : null}
+            />
+          ) : null}
           {libraryState === "saved" ? <p className="tool-quota" role="status">{t.toolLibrarySaved}</p> : null}
           {libraryState === "failed" ? <p className="tool-error" role="alert">{t.toolErrorGeneric}</p> : null}
           {batchNote ? <p className="tool-quota" role="status">{batchNote}</p> : null}
