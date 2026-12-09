@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
-import { reportLimitReached, reportCheckoutCompleted, reportToolStart, reportResult } from "@/lib/events";
+import { reportLimitReached, reportCheckoutCompleted, reportToolStart, reportResult, reportExport } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -499,8 +499,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <output className="tool-position">{formatTime(position)}</output>
           </div>
           <div className="tool-downloads">
-            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid">{t.toolDownloadMidi}</a>
-            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml">{t.toolDownloadXml}</a>
+            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
+            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
             <button
               type="button"
               className="btn-ghost"
@@ -531,8 +531,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
                 <li key={x.mUrl}>
                   <span className="tool-extras-name">{x.name}</span>
                   <span className="tool-extras-notes">{formatMessage(t.toolNotesCount, { n: x.res.noteCount })}</span>
-                  <a className="link-quiet" href={x.mUrl} download="recognized.mid">{t.toolDownloadMidi}</a>
-                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml">{t.toolDownloadXml}</a>
+                  <a className="link-quiet" href={x.mUrl} download="recognized.mid" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
+                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
                 </li>
               ))}
             </ul>

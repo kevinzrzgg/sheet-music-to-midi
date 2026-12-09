@@ -170,6 +170,15 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
           </Section>
         ) : null}
         {trust ? (
+          <Section id={trust.id} title={trust.title} band>
+            {trust.items?.length ? (
+              <Points items={trust.items.map((item, index) => ({ title: item.title, text: Md({ text: item.body }), key: `t${index}` }))} />
+            ) : (
+              <p className="lead"><Md text={trust.body} /></p>
+            )}
+          </Section>
+        ) : null}
+        {trust ? (
           <Closing
             id="start"
             title="Start converting"
