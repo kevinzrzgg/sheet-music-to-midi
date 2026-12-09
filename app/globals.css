@@ -440,6 +440,8 @@ a { color: var(--accent); }
 .price-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .price-table th, .price-table td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; }
 .price-table th { background: var(--surface); }
+/* The label column keeps "What changes" and the row names on one line. */
+.price-table thead th:first-child { min-width: 11em; }
 .price-table caption { text-align: left; font-size: 13px; color: var(--muted, #6b675c); padding-bottom: 8px; }
 
 /* FAQ */

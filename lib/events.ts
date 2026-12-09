@@ -45,14 +45,50 @@ export function reportPaywallShown(moment: string, offerId: string): void {
   reportEvent("paywall_shown", { where: moment, reason: "limit", offer: offerId });
 }
 
+/**
+ * A page view, once per page load. The first one of a tab carries
+ * entrance: true, which is the "visit" the site's funnel counts.
+ */
+export function reportPageView(): void {
+  const KEY = "smt_entrance_seen";
+  let entrance = false;
+  try {
+    if (!sessionStorage.getItem(KEY)) {
+      entrance = true;
+      sessionStorage.setItem(KEY, "1");
+    }
+  } catch {
+    entrance = true; // no storage: count every load as an entrance
+  }
+  reportEvent("page_view", { entrance });
+}
+
+// One id and one start time per tool run, shared by task_start and task_complete.
+let attemptSeq = 0;
+let attempt = { id: "", startedAt: 0 };
+
 /** A click on the tool's convert button, before the conversion begins. */
-export function reportToolStart(): void {
+export function reportToolStart(inputType?: string): void {
+  attemptSeq += 1;
+  attempt = { id: `a${Date.now().toString(36)}-${attemptSeq}`, startedAt: Date.now() };
   reportEvent("tool_start", {});
+  reportEvent("task_start", { attempt_id: attempt.id, ...(inputType ? { input_type: inputType } : {}) });
 }
 
 /** A conversion finished and shows its result: {ok: true}. */
 export function reportResult(): void {
   reportEvent("result", { ok: true });
+  reportEvent("task_complete", {
+    attempt_id: attempt.id,
+    ok: true,
+    duration_ms: attempt.startedAt ? Date.now() - attempt.startedAt : undefined,
+    engine: "browser-omr",
+  });
+}
+
+/** A download of a finished conversion: {format: "midi" | "musicxml"}. */
+export function reportExport(format: "midi" | "musicxml"): void {
+  reportEvent("export", { format, attempt_id: attempt.id });
 }
 
 /** A click on a paywall or result-offer buy button: {moment, offer, variant}. */
@@ -63,6 +99,7 @@ export function reportCtaClick(moment: string, offer: string, variant: string | 
 /** A click on a buy button that opens /api/pay/checkout: {plan, offer}; also the marker the return trip reads. */
 export function reportCheckoutStarted(plan: string, moment: string, offer: string): void {
   reportEvent("checkout_started", { plan, offer });
+  reportEvent("checkout", { plan, offer });
   markCheckoutStarted(moment, offer);
 }
 

@@ -4,10 +4,12 @@
 // the words come from the site's design and lib/site-config.json.
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { AccountArea } from "@/components/AccountArea";
+import { reportPageView } from "@/lib/events";
 
 /** The brand's staff mark: five staff lines, a clef curve and two noteheads. */
 export function StaffMark({ size = 28 }: { size?: number }) {
@@ -49,6 +51,7 @@ function BrandLockup({ compact, brandLogo }: { compact?: boolean; brandLogo?: st
 
 /** The site header: brand left, the nav grouped close together, account right. */
 export function SiteHeader({ config }: { config: SiteConfig; currentPath?: string }) {
+  useEffect(() => { reportPageView(); }, []);
   const t = uiStringsFor(config.language);
   // aria-current comes from the router, not from a prop each page has to pass.
   const pathname = usePathname();
