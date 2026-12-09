@@ -25,6 +25,14 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
     if (sent.has(key)) return;
     sent.add(key);
   }
+  // The analytics the page loads (production only): Clarity's recordings are
+  // filtered in Studio by these custom events and by the funnel step.
+  if (isProductionBuild()) {
+    window.clarity?.("event", name);
+    window.clarity?.("set", "funnel_step", name);
+    if (window.gtag) window.gtag("event", name, props);
+    window.plausible?.(name, props);
+  }
   const body = JSON.stringify({ name, props, path: window.location.pathname });
   try {
     if (typeof navigator.sendBeacon === "function") {
