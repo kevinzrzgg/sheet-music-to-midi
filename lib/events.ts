@@ -36,8 +36,11 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
   const body = JSON.stringify({ name, props, path: window.location.pathname });
   try {
     if (typeof navigator.sendBeacon === "function") {
-      navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
-      return;
+      // A CORS-safelisted type: a JSON blob makes the browser preflight the beacon
+      // and Chrome drops it on a click that starts a download or a navigation.
+      // The Worker reads the body as JSON whatever the content type says.
+      const queued = navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "text/plain;charset=UTF-8" }));
+      if (queued) return;
     }
   } catch { /* fall through to fetch */ }
   void fetch("/api/_site/events", {

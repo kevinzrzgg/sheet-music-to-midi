@@ -281,6 +281,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   // visitor's batch converts in turn; a limit or a bad page stops the rest.
   const convert = async (source?: FileState | null) => {
     if (working) return;
+    // Every path in (button, sample, drop, picker) counts as one start.
+    reportToolStart();
     const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
     if (!queue.length) return;
     setPhase("working");
@@ -417,7 +419,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             onClick={() => {
               if (!ready) { inputRef.current?.click(); return; }
               if (working || phase === "done") return;
-              reportToolStart();
               void convert();
             }}
           >
