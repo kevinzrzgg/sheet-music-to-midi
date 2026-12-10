@@ -8,6 +8,7 @@ import HomePage from "./HomePage";
 import ContactPage from "./ContactPage";
 import PricingPage from "./PricingPage";
 import PdfToMidiPage from "./PdfToMidiPage";
+import PdfToMusicXmlPage from "./PdfToMusicXmlPage";
 import PrivacyPage from "./PrivacyPage";
 import RefundPolicyPage from "./RefundPolicyPage";
 import TermsPage from "./TermsPage";
@@ -26,6 +27,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/contact/": ContactPage,
   "/pdf-to-midi/": PdfToMidiPage,
+  "/pdf-to-musicxml/": PdfToMusicXmlPage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refund-policy/": RefundPolicyPage,

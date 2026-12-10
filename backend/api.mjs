@@ -226,6 +226,25 @@ export async function handleApi(request, env) {
         .run();
       return json({ ok: true, stored: true });
     }
+    if (path === "/api/public/results" && request.method === "GET") {
+      // This week's real results: completed conversions recorded by the tool
+      // (event "result" with props.ok true) in the last 7 days, counted from
+      // this environment's own database. Shown beside the offers as proof.
+      if (!db) return json({ ok: true, windowDays: 7, count: 0 });
+      const since = new Date(Date.now() - 7 * 86400000).toISOString();
+      try {
+        const row = await db
+          .prepare(
+            `SELECT COUNT(DISTINCT sid) AS n FROM shipsite_events
+             WHERE name = 'result' AND occurred_at >= ? AND json_extract(props, '$.ok') = 1`
+          )
+          .bind(since)
+          .first();
+        return json({ ok: true, windowDays: 7, count: Number(row?.n ?? 0) });
+      } catch {
+        return json({ ok: true, windowDays: 7, count: 0 });
+      }
+    }
     if (path === "/api/_site/events" && request.method === "POST") {
       // Funnel events (paywall_shown, checkout_completed, limit_reached, …),
       // one row each in shipsite_events, in every environment (each in its own

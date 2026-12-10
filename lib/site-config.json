@@ -195,6 +195,17 @@
       "navLabel": "PDF to MIDI",
       "lastModified": "2026-12-08",
       "canonical": "/pdf-to-midi/"
+    },
+    {
+      "path": "/pdf-to-musicxml/",
+      "contentKey": "pdf-to-musicxml",
+      "role": "guide",
+      "title": "PDF to MusicXML — Convert a PDF Score Free Online",
+      "description": "Convert a PDF of sheet music to MusicXML free, in your browser with no sign-up, and open it in MuseScore, Sibelius, Finale, Dorico, Flat or Notion.",
+      "index": true,
+      "navLabel": "PDF to MusicXML",
+      "lastModified": "2026-12-10",
+      "canonical": "/pdf-to-musicxml/"
     }
   ],
   "nav": [
@@ -209,6 +220,10 @@
     {
       "label": "PDF to MIDI",
       "href": "/pdf-to-midi/"
+    },
+    {
+      "label": "PDF to MusicXML",
+      "href": "/pdf-to-musicxml/"
     }
   ],
   "navGroups": [],
