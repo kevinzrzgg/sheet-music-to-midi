@@ -506,3 +506,7 @@ a { color: var(--accent); }
 .tool-extras h4 { margin: 0; font-size: var(--type-small); }
 .tool-extras .tool-extras-note { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .tool-batch-note { margin: var(--space-3, 12px) 0 0; font-size: var(--type-small); color: var(--muted); }
+
+/* One line beside the offers: refund and cancel terms, this week's real results */
+.offer-note { max-width: 62ch; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.offer-note a { color: var(--accent); }

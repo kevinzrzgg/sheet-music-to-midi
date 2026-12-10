@@ -1,4 +1,5 @@
 import { ManageSubscription } from "@/components/ManageSubscription";
+import { WeeklyResults } from "@/components/WeeklyResults";
 import { Container, Section, Points, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Md } from "./Md";
@@ -121,6 +122,11 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
           {plans ? (
             <PlanCycle monthly={cycleCards(plans.items ?? [], "monthly")} annual={cycleCards(plans.items ?? [], "annual")} />
           ) : null}
+          <p className="offer-note">
+            Cancel anytime; your plan runs to the end of the period you paid for. Charges made in error, duplicate charges and charges after a cancellation are refunded; other requests are decided case by case through the contact form. See the{" "}
+            <a href="/refund-policy/">refund policy</a>.
+          </p>
+          <WeeklyResults />
         </Section>
         <ManageSubscription />
         {comparison ? (

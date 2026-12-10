@@ -13,7 +13,7 @@
     {
       "id": "how-it-works",
       "title": "Three steps from pdf sheet music to a midi file",
-      "body": "",
+      "body": "If it is editable notation you need rather than a sound file, our [guide to turning a PDF score into editable MusicXML](/pdf-to-musicxml/) covers that export.",
       "items": [
         {
           "title": "Upload your PDF score",
