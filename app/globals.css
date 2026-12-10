@@ -86,14 +86,16 @@ a { color: var(--accent); }
 .header-account { display: flex; align-items: center; }
 .skip-link {
   position: absolute;
-  left: -9999px;
-  top: 0;
+  left: 12px;
+  top: 12px;
+  /* Off-screen upward, never sideways: nothing extends past the viewport. */
+  transform: translateY(-300%);
   background: #fff;
   color: var(--text);
   padding: 10px 16px;
   z-index: 50;
 }
-.skip-link:focus { left: 12px; top: 12px; }
+.skip-link:focus { transform: none; }
 
 /* ---- Spruce hero band with the tool card (the comp's .band) ---- */
 .hero-band {
@@ -441,7 +443,9 @@ a { color: var(--accent); }
 .price-table th, .price-table td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; }
 .price-table th { background: var(--surface); }
 /* The label column keeps "What changes" and the row names on one line. */
-.price-table thead th:first-child { min-width: 11em; }
+.price-table thead th:first-child { min-width: 11em; white-space: nowrap; }
+/* On a phone the comparison table scrolls inside its own box, never the page. */
+.table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .price-table caption { text-align: left; font-size: 13px; color: var(--muted, #6b675c); padding-bottom: 8px; }
 
 /* FAQ */

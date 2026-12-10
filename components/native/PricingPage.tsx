@@ -174,7 +174,14 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             {trust.items?.length ? (
               <Points items={trust.items.map((item, index) => ({ title: item.title, text: Md({ text: item.body }), key: `t${index}` }))} />
             ) : (
-              <p className="lead"><Md text={trust.body} /></p>
+              // Each fact once, as its own point; the closing no longer repeats it.
+              <Points
+                items={String(trust.body ?? "")
+                  .split(" · ")
+                  .map((part, index) => /\]\(/.test(part)
+                    ? { text: Md({ text: part }), key: `t${index}` }
+                    : { title: part, key: `t${index}` })}
+              />
             )}
           </Section>
         ) : null}
@@ -182,7 +189,6 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
           <Closing
             id="start"
             title="Start converting"
-            line={Md({ text: trust.body })}
             action={planCta("", "Convert free", true)}
           />
         ) : null}
