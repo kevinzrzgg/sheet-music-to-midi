@@ -95,11 +95,14 @@ CREATE TABLE IF NOT EXISTS library_items (
 );
 
 CREATE TABLE IF NOT EXISTS shipsite_contact_messages (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL,
   message TEXT NOT NULL,
-  ip TEXT,
-  user_agent TEXT,
+  path TEXT NOT NULL DEFAULT '',
+  payload TEXT NOT NULL DEFAULT '{}',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

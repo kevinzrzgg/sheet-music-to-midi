@@ -183,6 +183,24 @@ a { color: var(--accent); }
   min-height: 44px;
 }
 .link-quiet:hover { color: #0a4234; }
+/* Every button keeps a finger-sized height on a phone. */
+.btn, .btn-primary, .btn-ghost, .btn-play, [data-tool-primary] {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+/* The upload area: a box a visitor can see, on every screen. */
+.tool-choose-label.drop-zone,
+.tool-choose-label.dropzone {
+  display: grid;
+  border: 2px dashed var(--accent);
+  background: var(--surface);
+  padding: var(--space-4, 20px) var(--space-3);
+  row-gap: 8px;
+  cursor: pointer;
+}
+.tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #e2ebe3; }
+.tool-choose-title { font-weight: 600; font-size: var(--type-body-s); color: var(--text); }
+.tool-choose-label .btn-ghost { min-width: 160px; }
 .btn-not-ready {
   background: #6f9187;
   color: #e4eae5;

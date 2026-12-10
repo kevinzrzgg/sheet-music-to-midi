@@ -218,13 +218,20 @@ export async function handleApi(request, env) {
       try { body = await request.json(); } catch { body = {}; }
       const email = String(body?.email ?? "").trim();
       const message = String(body?.message ?? "").trim();
-      if (!email.includes("@") || email.length > 200) return err("bad_email", 400);
+      const name = String(body?.name ?? "").trim().slice(0, 200);
+      if (!email.includes("@") || email.length > 200) return err("invalid_email", 400);
       if (message.length < 2 || message.length > 5000) return err("bad_message", 400);
+      const id = "msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+      const page = new URL(request.url).pathname;
+      const payload = JSON.stringify({ name, email, message });
       await db
-        .prepare(`INSERT INTO shipsite_contact_messages (email, message) VALUES (?, ?)`)
-        .bind(email, message)
+        .prepare(
+          `INSERT INTO shipsite_contact_messages (id, name, email, message, path, payload, ip, user_agent)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(id, name, email, message, page, payload, request.headers.get("cf-connecting-ip") ?? "", String(request.headers.get("user-agent") ?? "").slice(0, 300))
         .run();
-      return json({ ok: true, stored: true });
+      return json({ ok: true, stored: true, id });
     }
     if (path === "/api/public/results" && request.method === "GET") {
       // This week's real results: completed conversions recorded by the tool

@@ -405,10 +405,10 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   return (
     <div className="tool-card" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
       <div className="tool-input">
-        <label className="tool-choose-label" htmlFor="smt-file">{t.toolChooseLabel}</label>
         <p className="tool-choose-hint">{t.toolChooseHint}</p>
-        <div
-          className={`drop-zone${dragOver ? " drop-zone-over" : ""}`}
+        <label
+          className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}`}
+          htmlFor="smt-file"
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
@@ -417,20 +417,22 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             ref={inputRef}
             id="smt-file"
             className="visually-hidden-input"
+            aria-label={t.toolChooseLabel}
             type="file"
             multiple
             data-tool-input="source"
             accept="image/*,application/pdf"
             onChange={(e) => pickFiles(e.target.files)}
           />
+          <span className="tool-choose-title">{t.toolChooseLabel}</span>
           <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <p className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : "PNG · JPG · PDF"}</p>
+          <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : "PNG · JPG · PDF"}</span>
           <button type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
             {t.toolChooseButton}
           </button>
-        </div>
+        </label>
         <div className="tool-actions">
           <button
             ref={primaryRef}
