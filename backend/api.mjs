@@ -231,7 +231,7 @@ export async function handleApi(request, env) {
         )
         .bind(id, name, email, message, page, payload, request.headers.get("cf-connecting-ip") ?? "", String(request.headers.get("user-agent") ?? "").slice(0, 300))
         .run();
-      return json({ ok: true, stored: true, id });
+      return json({ ok: true, stored: true });
     }
     if (path === "/api/public/results" && request.method === "GET") {
       // This week's real results: completed conversions recorded by the tool
