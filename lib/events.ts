@@ -51,9 +51,9 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
   }).catch(() => { /* a lost event is not a broken page */ });
 }
 
-/** One paywall_shown per rendered card per page load: {where, reason: "limit"}. */
-export function reportPaywallShown(moment: string, offerId: string): void {
-  reportEvent("paywall_shown", { where: moment, reason: "limit", offer: offerId });
+/** One paywall_shown per rendered card per page load: {where, offer, reason?}; reason is "limit" when a free limit raised the card. */
+export function reportPaywallShown(moment: string, offerId: string, reason: "limit" | null = null): void {
+  reportEvent("paywall_shown", { where: moment, ...(reason ? { reason } : {}), offer: offerId });
 }
 
 /**
@@ -133,7 +133,7 @@ export function reportFirstPaidUse(plan: string): void {
 export type LimitKind = "pages" | "batch" | "library";
 
 export function reportLimitReached(kind: LimitKind): void {
-  reportEvent("limit_reached", { kind });
+  reportEvent("limit_reached", { kind, where: kind });
 }
 
 const PENDING_KEY = "smt_checkout_pending";
@@ -153,7 +153,13 @@ export function markCheckoutStarted(moment: string, offerId: string): void {
 export function reportCheckoutCompleted(): void {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.search);
-  if (!params.has("upgraded")) return;
+  // The return trip's marker: our Worker's /?upgraded=<tier>, or a plain
+  // hosted-page return (?session_id=, ?success=true) when that was lost.
+  const returned =
+    params.has("upgraded") ||
+    (params.has("session_id") && params.get("session_id") !== "") ||
+    params.get("success") === "true";
+  if (!returned) return;
   let pending: { moment?: string; offer?: string } | null = null;
   try {
     pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null");
@@ -162,9 +168,13 @@ export function reportCheckoutCompleted(): void {
   const tier = (params.get("upgraded") ?? "").slice(0, 32);
   // The return trip is the proof of a completed checkout; the marker only
   // says which offer the visitor left from.
+  // source "page" tells this row from the Worker's own (/api/pay/return,
+  // source "return"), so the two stores can be told apart when counting.
   reportEvent("checkout_completed", {
     moment: pending?.moment ?? "return",
     offer: pending?.offer ?? tier,
-    plan: tier,
+    plan: tier || undefined,
+    session_id: (params.get("session_id") ?? "").slice(0, 128) || undefined,
+    source: "page",
   });
 }

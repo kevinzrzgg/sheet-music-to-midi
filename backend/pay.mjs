@@ -2,7 +2,7 @@
 // Contract: .shipsite/plan/backend-contract.md. Keys and price ids are picked
 // by the environment ([env.preview] test, [env.production] live), never by
 // which keys happen to be present.
-import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPeriod, resetsAt } from "./util.mjs";
+import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPeriod, resetsAt, storeEvent } from "./util.mjs";
 
 export const PLANS = {
   free: {
@@ -173,7 +173,7 @@ export async function handlePay(path, request, env, db, user) {
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/pricing/?canceled=1`,
+      cancel_url: `${origin}/api/pay/cancel?session_id={CHECKOUT_SESSION_ID}`,
       "metadata[shipsite_tier_id]": plan.id,
       "subscription_data[metadata][shipsite_tier_id]": plan.id,
       "after_expiration[recovery][enabled]": "true",
@@ -188,6 +188,9 @@ export async function handlePay(path, request, env, db, user) {
       params["discounts[0][promotion_code]"] = env.STRIPE_PROMO_FIRST_MONTH;
     }
     const session = await stripe(env, "checkout/sessions", params);
+    // "Buy" pressed and the hosted page reached: the step is written here, so
+    // it is counted even when the browser's beacon did not go out.
+    await storeEvent(db, request, "checkout", { plan: plan.id, source: "pay_checkout" });
     // Every entry is a link (header, plan card, paywall): the browser goes on
     // to the hosted checkout page, never to a JSON body.
     return Response.redirect(session.url, 303);
@@ -195,14 +198,38 @@ export async function handlePay(path, request, env, db, user) {
 
   if (path === "/pay/return") {
     const sessionId = url.searchParams.get("session_id");
-    if (!sessionId) return err("missing_session", 400);
-    const session = await stripe(env, `checkout/sessions/${sessionId}`);
-    if (session.payment_status !== "paid" && session.status !== "complete") {
-      return err("checkout_incomplete", 402);
+    if (!sessionId) {
+      // A return whose session id was lost (?success=true or ?canceled=1):
+      // still the end of a checkout attempt, so it is recorded, not dropped.
+      const back = `${url.origin}/pricing/`;
+      if (url.searchParams.get("success") === "true") {
+        await storeEvent(db, request, "checkout_completed", { plan: null, source: "return", reason: "session_id_missing" });
+        return Response.redirect(`${url.origin}/?upgraded=1`, 302);
+      }
+      if (url.searchParams.get("canceled") === "1") {
+        await storeEvent(db, request, "checkout_cancelled", { plan: null, source: "return", reason: "session_id_missing" });
+        return Response.redirect(`${back}?canceled=1`, 302);
+      }
+      return err("missing_session", 400);
     }
-    const planId = session.metadata?.shipsite_tier_id ?? session.subscription_details?.metadata?.shipsite_tier_id;
-    const plan = PLANS[planId];
+    let session = null;
+    try {
+      session = await stripe(env, `checkout/sessions/${sessionId}`);
+    } catch {
+      session = null; // an unreadable or foreign session id: recorded, never a 5xx
+    }
+    const planId = session?.metadata?.shipsite_tier_id ?? session?.subscription_details?.metadata?.shipsite_tier_id ?? null;
+    const plan = PLANS[planId ?? ""];
+    if (!session || (session.payment_status !== "paid" && session.status !== "complete")) {
+      // The visitor came back without paying (an expired or unpaid session):
+      // still a finished checkout attempt, cancelled from the funnel's view.
+      await storeEvent(db, request, "checkout_cancelled", { plan: planId ?? null, session_id: sessionId, source: "return", ...(session ? {} : { reason: "session_unreadable" }) });
+      return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
+    }
     if (!plan) return err("unknown_plan", 400);
+    // The return from the hosted page: recorded here whatever the landing
+    // page's marker (/?upgraded=) did, so no completed checkout is lost.
+    await storeEvent(db, request, "checkout_completed", { plan: plan.id, amount_usd: session.amount_total != null ? session.amount_total / 100 : plan.price_usd, session_id: sessionId, source: "return" });
     const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
     const amountUsd = session.amount_total != null ? session.amount_total / 100 : plan.price_usd;
     // Idempotent: the unique stripe_event_id keeps a retried return from
@@ -230,6 +257,28 @@ export async function handlePay(path, request, env, db, user) {
         .run();
     }
     return new Response(null, { status: 302, headers: setHeaders });
+  }
+
+  if (path === "/pay/cancel") {
+    // Stripe's cancel_url: the visitor left the hosted page without paying.
+    const sessionId = url.searchParams.get("session_id") ?? "";
+    let planId = null;
+    let status = null;
+    if (sessionId) {
+      try {
+        const session = await stripe(env, `checkout/sessions/${sessionId}`);
+        planId = session.metadata?.shipsite_tier_id ?? session.subscription_details?.metadata?.shipsite_tier_id ?? null;
+        status = session.status ?? null;
+        // A session that was in fact paid completes, it does not cancel.
+        if (session.payment_status === "paid" || session.status === "complete") {
+          return Response.redirect(`${url.origin}/api/pay/return?session_id=${encodeURIComponent(sessionId)}`, 302);
+        }
+      } catch {
+        planId = null;
+      }
+    }
+    await storeEvent(db, request, "checkout_cancelled", { plan: planId, session_id: sessionId, status, source: "cancel_url" });
+    return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
   }
 
   if (path === "/pay/portal") {
@@ -323,7 +372,18 @@ async function handleWebhook(request, env, db) {
         )
         .bind(crypto.randomUUID(), userId, eventId || obj.id || crypto.randomUUID(), plan.tier, (obj.amount_total ?? plan.price_usd * 100) / 100)
         .run();
+      // A real paid session always completes the funnel, even when the buyer
+      // closed the tab before Stripe's return URL, and also when no account
+      // could be matched above.
+      await storeEvent(db, request, "checkout_completed", { plan: plan.id, amount_usd: (obj.amount_total ?? plan.price_usd * 100) / 100, source: "webhook" });
+    } else if (planId || obj.id) {
+      await storeEvent(db, request, "checkout_completed", { plan: planId ?? null, amount_usd: obj.amount_total != null ? obj.amount_total / 100 : null, source: "webhook" });
     }
+  }
+
+  if (type === "checkout.session.expired") {
+    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id;
+    await storeEvent(db, request, "checkout_cancelled", { plan: planId ?? null, source: "webhook" });
   }
 
   if (type === "customer.subscription.deleted") {
