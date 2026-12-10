@@ -74,6 +74,16 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   const [position, setPosition] = useState(0); // seconds
   const [dragOver, setDragOver] = useState(false);
 
+  // An upgrade prompt (a limit just hit) is brought to where the visitor is
+  // looking on a phone, where the result's own card can sit below the fold.
+  useEffect(() => {
+    if (!prompt) return;
+    const t = window.setTimeout(() => {
+      const links = document.querySelectorAll('a[href*="/api/pay/checkout?plan=pro"]');
+      links[links.length - 1]?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [prompt]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
@@ -81,7 +91,19 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   const urlsRef = useRef<string[]>([]);
 
   useEffect(() => {
-    fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).then((q) => setQuota(q)).catch(() => setQuota(null));
+    fetch("/api/quota")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q) => {
+        setQuota(q);
+        // A visitor who already spent this month's free pages meets the
+        // upgrade card at once, where they are, instead of only after another try.
+        if (q && q.tier === "free" && q.pages_remaining === 0 && typeof q.pages_limit === "number") {
+          setLimitHit(true);
+          setPrompt("pages");
+          reportLimitReached("pages");
+        }
+      })
+      .catch(() => setQuota(null));
     // A paywall checkout the visitor just finished lands back here (/?upgraded=<tier>).
     reportCheckoutCompleted();
     return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
@@ -439,7 +461,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           <OfferCard
             moment="limit" where="pages"
             offer={offer}
-            title={error ?? t.toolErrorQuota}
+            title={error ?? formatMessage(t.toolErrorQuota, { n: quota?.pages_limit ?? FREE_PAGES })}
             bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
             workaround={t.toolQuotaWorkaround}
             compare={t.toolUpgradeCompare}

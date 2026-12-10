@@ -59,6 +59,27 @@ export function anonSetCookie(value) {
 }
 
 // Signed-in caller (Google session cookie smt_session -> sessions/users).
+// A funnel event the Worker itself saw (checkout, checkout_completed,
+// checkout_cancelled, limit_reached): one row in shipsite_events, the table
+// the page's beacons write to, so a step is recorded even when the browser's
+// marker or beacon was lost. Never throws into the caller's response.
+export async function storeEvent(db, request, name, props = {}) {
+  if (!db || !/^[a-z][a-z0-9_]{0,49}$/.test(name)) return false;
+  try {
+    let path = "/";
+    try { path = new URL(request.url).pathname.slice(0, 200); } catch { path = "/"; }
+    const cookieToSet = { value: null };
+    const sid = anonSubject(request, cookieToSet);
+    await db
+      .prepare(`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(crypto.randomUUID(), name, path, JSON.stringify(props).slice(0, 2000), new Date().toISOString(), sid)
+      .run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function sessionUser(db, request) {
   const sid = getCookie(request, "smt_session");
   if (!sid) return null;

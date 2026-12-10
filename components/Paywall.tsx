@@ -225,16 +225,16 @@ export type OfferCardProps = Marks & {
 
 /** One paywall_shown per rendered card per page load; lib/events dedupes within the page.
  *  visible carries the card's own render guards: a card that renders nothing reports nothing. */
-function usePaywallShown(where: string, offer: PaywallOffer, visible: boolean): void {
+function usePaywallShown(where: string, offer: PaywallOffer, visible: boolean, reason: "limit" | null = null): void {
   useEffect(() => {
-    if (visible) reportPaywallShown(where, offer.id);
+    if (visible) reportPaywallShown(where, offer.id, reason);
   }, [where, offer.id, visible]);
 }
 
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, where, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown(where ?? moment, offer, !!mine && offerIsShowable(offer) && !!title.trim());
+  usePaywallShown(where ?? moment, offer, !!mine && offerIsShowable(offer) && !!title.trim(), moment === "limit" ? "limit" : null);
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
@@ -347,12 +347,14 @@ export type LimitCardProps = Marks & {
   formatValue?: (value: number) => string;
   /** The card's id, for the control's aria-describedby. */
   id?: string;
+  /** The funnel's name for this moment in paywall_shown: "pages", "batch" or "library". Defaults to "limit". */
+  where?: string;
 };
 
-export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
+export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, where, ...marks }: LimitCardProps) {
   const mine = useMomentSlot("limit", marks.experiment);
   const titleId = useTitleId();
-  usePaywallShown("limit", offer, !!mine && offerIsShowable(offer) && !!title.trim() && allowanceIsComparable(limit) && !(limit.paid === null && !unlimitedLabel?.trim()));
+  usePaywallShown(where ?? "limit", offer, !!mine && offerIsShowable(offer) && !!title.trim() && allowanceIsComparable(limit) && !(limit.paid === null && !unlimitedLabel?.trim()), "limit");
   if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
   if (limit.paid === null && !unlimitedLabel?.trim()) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
