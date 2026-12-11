@@ -529,4 +529,9 @@ a { color: var(--accent); }
 
 /* One line beside the offers: refund and cancel terms, this week's real results */
 .offer-note { max-width: 62ch; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* Hidden unless the buyer landed here because checkout could not start. The
+   sentence is in the static HTML, so it is on the page before any script runs. */
+.checkout-unavailable { display: none; }
+body[data-checkout-unavailable] .checkout-unavailable,
+[data-checkout-unavailable] .checkout-unavailable { display: block; }
 .offer-note a { color: var(--accent); }

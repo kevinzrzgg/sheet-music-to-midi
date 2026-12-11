@@ -171,7 +171,7 @@ export default {
         { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow" } },
       );
     }
-    const response = await env.ASSETS.fetch(request);
+    let response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
@@ -208,6 +208,19 @@ export default {
       }
     }
     const status = permanentRedirectStatus(response.status);
+    // Checkout could not start: the pricing page already has the sentence, and
+    // this marker shows it. Applied on the response that is actually returned,
+    // because a later HTML rewrite (CSP) would otherwise drop a marker set earlier.
+    // The redirect itself is a 303 from /api/pay/checkout.
+    if (
+      new URL(request.url).searchParams.get("checkout") === "unavailable" &&
+      (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html") &&
+      response.body
+    ) {
+      const html = (await response.text()).replace("<body", '<body data-checkout-unavailable=""');
+      headers.delete("Content-Length");
+      return new Response(html, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
+    }
     return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
   },
 };

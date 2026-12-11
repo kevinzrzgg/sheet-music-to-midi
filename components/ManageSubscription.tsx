@@ -22,6 +22,7 @@ export function ManageSubscription() {
           </a>
         </p>
         {notice ? <p className="manage-notice" role="status">{notice}</p> : null}
+        <p className="manage-notice checkout-unavailable" role="status">Checkout could not start. Please try again.</p>
       </div>
     </Container>
   );

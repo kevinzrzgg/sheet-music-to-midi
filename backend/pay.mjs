@@ -184,10 +184,32 @@ export async function handlePay(path, request, env, db, user) {
     // The intro price ($1 first month) rides a promotion code on a
     // first-period coupon; the code is restricted to a customer's first
     // transaction, so a returning buyer never gets it twice.
-    if (plan.intro_price_usd && env.STRIPE_PROMO_FIRST_MONTH) {
+    // The intro price ($1 first month) is tried first. A first-time / restricted
+    // promo forced onto Checkout renders Stripe's error page for anyone who is
+    // not eligible, so a rejection retries once with no pre-applied discount.
+    const withPromo = Boolean(plan.intro_price_usd && env.STRIPE_PROMO_FIRST_MONTH);
+    if (withPromo) {
       params["discounts[0][promotion_code]"] = env.STRIPE_PROMO_FIRST_MONTH;
     }
-    const session = await stripe(env, "checkout/sessions", params);
+    let session;
+    try {
+      session = await stripe(env, "checkout/sessions", params);
+    } catch {
+      if (!withPromo) {
+        // No discount was attached, so there is nothing to retry without.
+        // The buyer still lands on the pricing notice, never a raw Stripe page.
+        return Response.redirect(`${origin}/pricing/?checkout=unavailable`, 303);
+      }
+      // Stripe forbids allow_promotion_codes together with a pre-applied
+      // discount, so the code is offered only on the retry that has none.
+      delete params["discounts[0][promotion_code]"];
+      params.allow_promotion_codes = "true";
+      try {
+        session = await stripe(env, "checkout/sessions", params);
+      } catch {
+        return Response.redirect(`${origin}/pricing/?checkout=unavailable`, 303);
+      }
+    }
     // "Buy" pressed and the hosted page reached: the step is written here, so
     // it is counted even when the browser's beacon did not go out.
     await storeEvent(db, request, "checkout", { plan: plan.id, source: "pay_checkout" });
