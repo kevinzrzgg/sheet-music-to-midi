@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
+import { reportToolStart, reportResult, reportExport } from "@/lib/events";
+import { ToolFrame } from "@/components/Layout";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -304,6 +306,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
     if (!queue.length) return;
     setPhase("working");
+    reportToolStart();
     setError(null);
     setLimitHit(false);
     setPrompt(null);
@@ -323,6 +326,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setXmlUrl(first.xUrl);
       setResult(first.res);
       setPhase("done");
+      reportResult();
       setExtras(rest);
       const left = queue.length - done.length;
       if (left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
@@ -413,8 +417,10 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   const playheadX = result && playing ? Math.min(1, position / (result.notes.length * (60 / 100))) : null;
   const playhead = playheadX !== null && result ? (result.draw.headXs.length ? Math.max(0, Math.min(1, playheadX)) : null) : null;
 
+  const frameState = phase === "done" ? "success" : phase === "working" ? "working" : phase === "error" ? "error" : "idle";
   return (
-    <div className="tool-card" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
+    <ToolFrame id="convert" label={t.toolChooseHint} className="tool-card" state={frameState} error={phase === "error" ? "provider_error" : undefined}>
+    <div className="tool-card" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
       <div className="tool-input">
         <p className="tool-choose-hint">{t.toolChooseHint}</p>
         <label
@@ -552,8 +558,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <output className="tool-position">{formatTime(position)}</output>
           </div>
           <div className="tool-downloads">
-            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
-            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
+            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
             <button
               type="button"
               className="btn-ghost"
@@ -584,8 +590,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
                 <li key={x.mUrl}>
                   <span className="tool-extras-name">{x.name}</span>
                   <span className="tool-extras-notes">{formatMessage(t.toolNotesCount, { n: x.res.noteCount })}</span>
-                  <a className="link-quiet" href={x.mUrl} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
-                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+                  <a className="link-quiet" href={x.mUrl} download="recognized.mid" data-shipsite-export="midi" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
+                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml" data-shipsite-export="musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
                 </li>
               ))}
             </ul>
@@ -593,6 +599,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         </div>
       ) : null}
     </div>
+    </ToolFrame>
   );
 }
 

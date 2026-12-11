@@ -150,7 +150,7 @@ export async function handlePay(path, request, env, db, user) {
 
   if (path === "/pay/status") return json(payState(env));
 
-  if (path === "/pay/checkout") {
+  if (path === "/pay/checkout" && (request.method === "GET" || request.method === "POST")) {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
     const planId = url.searchParams.get("plan") ?? "";
     const plan = PLANS[planId];

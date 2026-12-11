@@ -106,6 +106,7 @@
         "operatingSystem": "Web",
         "url": "https://site.example/",
         "description": "Browser tool that converts printed sheet music (photo, scan or PDF) into downloadable MIDI and MusicXML files. Free tier, no sign-up.",
+        "dateModified": "2026-12-08",
         "publisher": {
           "@type": "Organization",
           "name": "Sheet Music to MIDI"
