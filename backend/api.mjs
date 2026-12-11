@@ -2,8 +2,8 @@
 // Contract: .shipsite/plan/backend-contract.md. The conversion itself runs in
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
 // the paid library, handle Google sign-in, the contact form and Stripe.
-import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser } from "./util.mjs";
-import { PLANS, secretKey, payState, entitlement, handlePay, limitsFor } from "./pay.mjs";
+import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
+import { PLANS, secretKey, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
 
 async function pagesUsed(db, subject) {
   const row = await db
@@ -22,6 +22,15 @@ function cookieHeader(setCookie) {
   return setCookie.value ? { "Set-Cookie": anonSetCookie(setCookie.value) } : {};
 }
 
+const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual"]);
+
+function pendingCheckoutPlan(request, returnTo) {
+  const fromPath = String(returnTo || "").match(/[?&]plan=([a-z0-9-]+)/i);
+  const fromCookie = getCookie(request, "smt_pending_checkout");
+  const plan = fromPath?.[1] || fromCookie || "";
+  return CHECKOUT_PLANS.has(plan) ? plan : "";
+}
+
 // Where sign-in returns: a same-site path only, never another origin or the
 // sign-in's own routes.
 function safeReturnTo(value) {
@@ -35,6 +44,7 @@ export function finishGoogleSignIn(sid, next) {
   cookieHeaders.append("Set-Cookie", "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure");
   cookieHeaders.append("Set-Cookie", "smt_oauth_state=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly");
   cookieHeaders.append("Set-Cookie", "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly");
+  cookieHeaders.append("Set-Cookie", "smt_pending_checkout=; Path=/; Max-Age=0; SameSite=Lax; Secure");
   return new Response(null, { status: 302, headers: cookieHeaders });
 }
 
@@ -143,6 +153,7 @@ export async function handleApi(request, env) {
       }
       const state = crypto.randomUUID();
       const returnTo = safeReturnTo(url.searchParams.get("returnTo")) || "/";
+      const pendingPlan = pendingCheckoutPlan(request, returnTo);
       const redirect = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       redirect.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
       redirect.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
@@ -157,6 +168,9 @@ export async function handleApi(request, env) {
           "Set-Cookie": [
             `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
             `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
+            pendingPlan
+              ? `smt_pending_checkout=${pendingPlan}; Path=/; Max-Age=600; SameSite=Lax; Secure`
+              : "smt_pending_checkout=; Path=/; Max-Age=0; SameSite=Lax; Secure",
           ],
         },
       });
@@ -202,6 +216,19 @@ export async function handleApi(request, env) {
       // On to the page or checkout the visitor chose before signing in.
       let next = "/";
       try { next = safeReturnTo(decodeURIComponent(getCookie(request, "smt_oauth_return") ?? "")) || "/"; } catch { next = "/"; }
+      const pendingPlan = pendingCheckoutPlan(request, next);
+      // Account chosen for a paid plan: open Stripe on this response. A second
+      // hop to /api/pay/checkout races the new session cookie and lands back
+      // on pricing instead of the hosted checkout page.
+      if (pendingPlan) {
+        const user = { id: row.id, email: info.email ?? null, name: info.name ?? null };
+        const checkout = await createCheckoutSession(env, url.origin, pendingPlan, user);
+        if (checkout.ok) {
+          await storeEvent(db, request, "checkout", { plan: pendingPlan, source: "google_callback" });
+          return finishGoogleSignIn(sid, checkout.url);
+        }
+        return finishGoogleSignIn(sid, `/pricing/?checkout=${checkout.reason}`);
+      }
       return finishGoogleSignIn(sid, next);
     }
     if (path === "/api/auth/logout" && request.method === "POST") {

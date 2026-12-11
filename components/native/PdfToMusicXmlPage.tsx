@@ -2,19 +2,24 @@ import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Container, Section, Points, Cards } from "@/components/Layout";
 import { Md } from "./Md";
+import ConvertTool from "./ConvertTool";
+import { uiStringsFor } from "@/lib/ui-strings";
 
 const PATH = "/pdf-to-musicxml/";
 
-// A guide page in the pricing page's family: the site's header, footer, type
-// and section components, the copy's words as they are, and one way up to the
-// converter. No tool, sign-in, upload or price lives here.
+// The page's own converter sits in the first screen. MusicXML is the primary
+// download; playback and MIDI stay on the same result.
 export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps) {
   const byId = new Map(content.sections.map((s) => [s.id, s]));
-  const how = byId.get("how-to-convert");
-  const tips = byId.get("accuracy-tips");
-  const prose = content.sections.filter((s) => s !== how && s !== tips);
+  const converter = byId.get("the-converter") ?? byId.get("how-to-convert");
+  const edit = byId.get("edit-in-notation") ?? byId.get("what-is-musicxml");
+  const poor = byId.get("poor-source") ?? byId.get("accuracy-tips");
+  // Required order ends with poor source, then Questions. Other explanatory
+  // sections stay on the page, after that pair, so their copy is not dropped.
+  const rest = content.sections.filter((s) => s !== converter && s !== edit && s !== poor);
   const faq = content.faq ?? [];
   const leadOf = (text?: string) => (text ? <Md text={text} /> : undefined);
+  const strings = uiStringsFor(config.language ?? "en");
 
   return (
     <div className="ss-page">
@@ -28,35 +33,31 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
                 <p className="hero-lede">
                   <Md text={content.heroText} />
                 </p>
-                <div className="ss-closing-action">
-                  {(content.ctas ?? []).map((cta) => (
-                    <a key={cta.href + cta.label} className={cta.primary ? "btn-primary" : "btn-ghost"} href={cta.href}>
-                      {cta.label}
-                    </a>
-                  ))}
-                </div>
               </div>
+            </div>
+            <div id="converter" className="tool-slot">
+              <ConvertTool strings={strings} primaryDownload="musicxml" />
             </div>
           </Container>
         </div>
 
-        {how ? (
-          <Section id={how.id} title={how.title} lead={leadOf(how.body)}>
+        {converter ? (
+          <Section id={converter.id} title={converter.title} lead={leadOf(converter.body)}>
             <Points
               ordered
-              items={(how.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }))}
+              items={(converter.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }))}
             />
           </Section>
         ) : null}
 
-        {prose.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
-        ))}
+        {edit ? (
+          <Section id={edit.id} title={edit.title} lead={leadOf(edit.body)} />
+        ) : null}
 
-        {tips ? (
-          <Section id={tips.id} title={tips.title} lead={leadOf(tips.body)}>
+        {poor ? (
+          <Section id={poor.id} title={poor.title} lead={leadOf(poor.body)}>
             <Cards>
-              {(tips.items ?? []).map((item) => (
+              {(poor.items ?? []).map((item) => (
                 <article key={item.title}>
                   <h3>{item.title}</h3>
                   <p>
@@ -69,10 +70,23 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         ) : null}
 
         {faq.length ? (
-          <Section id="questions" title="Questions about PDF to MusicXML">
-            <Points items={faq.map((entry) => ({ key: entry.question, title: entry.question, text: entry.answer }))} />
+          <Section id="questions" title="Questions">
+            <div className="faq-list">
+              {faq.map((entry) => (
+                <details key={entry.question}>
+                  <summary>{entry.question}</summary>
+                  <p>
+                    <Md text={entry.answer} />
+                  </p>
+                </details>
+              ))}
+            </div>
           </Section>
         ) : null}
+
+        {rest.map((section) => (
+          <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
+        ))}
       </main>
       <SiteFooter config={config} />
     </div>

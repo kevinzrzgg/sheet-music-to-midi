@@ -1,6 +1,6 @@
 // [label](href) markdown links, without a parser. Kept out of page
 // components so no page file carries regex literals.
-const MD_LINK = new RegExp("\\[([\\w .,;:'!?\\u2013\\u2019-]+)\\]\\(([^)\\s]+)\\)", "g");
+const MD_LINK = new RegExp("\\[([^\\]\\n]+)\\]\\(([^)\\s]+)\\)", "g");
 
 type LinkPart = { text: string; href?: string; external?: boolean };
 
