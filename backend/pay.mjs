@@ -140,7 +140,6 @@ export async function createCheckoutSession(env, origin, planId, user) {
     "metadata[shipsite_tier_id]": plan.id,
     "subscription_data[metadata][shipsite_tier_id]": plan.id,
     "after_expiration[recovery][enabled]": "true",
-    "consent_collection[promotions]": "auto",
     client_reference_id: user.id,
   };
   if (user.email) params.customer_email = user.email;
