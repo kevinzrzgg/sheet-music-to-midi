@@ -44,6 +44,16 @@ function PlanCard({ item, plan, featured }: { item: PlanItem; plan: string; feat
   );
 }
 
+const ENTRY_LABEL = "Get Pro — $1 first month, then $6/month";
+
+/** Contract prices. The entry offer is Pro's first month; every other button names its own plan. */
+const PLAN_LABEL: Record<string, string> = {
+  pro: ENTRY_LABEL,
+  "pro-annual": "Get Pro yearly — $60/year",
+  studio: "Get Studio — $15/month",
+  "studio-annual": "Get Studio yearly — $150/year",
+};
+
 function planCta(plan: string, label: string, quiet?: boolean) {
   if (quiet) {
     return (
@@ -52,10 +62,12 @@ function planCta(plan: string, label: string, quiet?: boolean) {
       </a>
     );
   }
-  // Selling is live: each paid plan goes straight to its Stripe checkout.
+  const entry = plan === "pro";
+  // Every paid button leads with the entry offer, then this plan's own contract price.
+  const words = entry ? ENTRY_LABEL : `${ENTRY_LABEL}. ${PLAN_LABEL[plan] ?? label}`;
   return (
-    <CheckoutLink plan={plan} className="btn-primary">
-      {label}
+    <CheckoutLink plan={plan} className={entry ? "btn-primary" : "btn-ghost"} moment="page" offer={entry ? "pro-intro" : plan} label={words}>
+      {words}
     </CheckoutLink>
   );
 }
@@ -85,16 +97,7 @@ function cycleCards(items: PlanItem[], which: "monthly" | "annual") {
             <div className="plan-cta">
               {free
                 ? planCta("", "Convert free", true)
-                : planCta(
-                    plan,
-                    which === "annual"
-                      ? plan === "studio-annual"
-                        ? "Start Studio — $150/year"
-                        : "Start Pro — $60/year"
-                      : plan === "studio"
-                        ? "Start Studio — $15/month"
-                        : "Start Pro — $1 first month",
-                  )}
+                : planCta(plan, PLAN_LABEL[plan] ?? ENTRY_LABEL)}
             </div>
           </div>
         );

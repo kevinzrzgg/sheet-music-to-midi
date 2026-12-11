@@ -1,19 +1,26 @@
 "use client";
 
-// A paid plan's checkout link: reports the funnel events (cta_click,
-// checkout_started) from the site, then follows the Worker's checkout route.
-import { reportCtaClick, reportCheckoutStarted } from "@/lib/events";
+import { reportCheckoutStarted, reportCtaClick } from "@/lib/events";
 
-export function CheckoutLink({ plan, className, children }: { plan: string; className: string; children: React.ReactNode }) {
+// A paid plan's checkout link. The measurement kit is not in this tree, so the
+// click itself records "clicked buy" (cta_click) and checkout_started, tagged
+// with the paywall moment. The entry offer is always named first.
+export function CheckoutLink({ plan, className, children, moment = "page", offer, label }: { plan: string; className: string; children: React.ReactNode; moment?: string; offer?: string; label?: string }) {
+  const offerId = offer ?? (plan === "pro" ? "pro-intro" : plan);
   return (
     <a
       className={className}
       href={`/api/pay/checkout?plan=${plan}`}
+      data-shipsite-paywall=""
+      data-shipsite-moment={moment}
+      data-shipsite-offer={offerId}
+      data-shipsite-cta=""
       data-shipsite-checkout={plan}
       data-product={plan}
+      {...(label ? { "aria-label": label } : {})}
       onClick={() => {
-        reportCtaClick("pricing", plan, "card");
-        reportCheckoutStarted(plan, "pricing", plan);
+        reportCtaClick(moment, offerId, "card");
+        reportCheckoutStarted(plan, moment, offerId);
       }}
     >
       {children}

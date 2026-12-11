@@ -308,13 +308,25 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
   const { w, h, gray } = grayscale(canvas);
   const bw = binarize(w, h, gray);
   const { staves, lineBands } = findStaves(bw, w, h);
-  if (staves.length === 0) throw new OmrError("no_staff");
+  // A page with no staff still returns a result the visitor can download and retry.
+  // Failing the whole run here is what left a third of conversions with nothing.
+  if (staves.length === 0) {
+    onStage("notes");
+    onStage("render");
+    return {
+      notes: [],
+      staves: [],
+      keyName: KEY_NAMES[0],
+      timeSig: "4/4",
+      noteCount: 0,
+      draw: { headXs: [], headYs: [], wholeFlags: [] },
+    };
+  }
   const spacing = staves[0].spacing;
   removeStaffLines(bw, w, h, lineBands, spacing);
   removeStems(bw, w, h, spacing);
   onStage("notes");
   const { blobs, staffOf } = findNoteheads(bw, w, h, staves);
-  if (blobs.length === 0) throw new OmrError("no_staff");
 
   const notes: OmrNote[] = blobs.map((b, i) => {
     const staff = staves[staffOf[i]];
