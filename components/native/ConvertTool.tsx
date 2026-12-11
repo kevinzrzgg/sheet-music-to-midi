@@ -53,7 +53,7 @@ function staffSvg(result: OmrResult, playhead: number | null) {
   );
 }
 
-export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
+export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { strings: UiStrings; primaryDownload?: "midi" | "musicxml" }) {
   const [fileState, setFileState] = useState<FileState | null>(null);
   const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
   const [stage, setStage] = useState<Stage | null>(null);
@@ -585,8 +585,17 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <output className="tool-position">{formatTime(position)}</output>
           </div>
           <div className="tool-downloads">
-            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
-            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+            {primaryDownload === "musicxml" ? (
+              <>
+                <a className="btn-primary" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+                <a className="btn-ghost" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
+              </>
+            ) : (
+              <>
+                <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
+                <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+              </>
+            )}
             <button
               type="button"
               className="btn-ghost"

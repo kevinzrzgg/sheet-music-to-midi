@@ -67,9 +67,33 @@
       "id": "closing",
       "title": "Convert your first page",
       "body": "Scroll back up, drop in a page of music, and hear it play."
+    },
+    {
+      "id": "how-this-differs",
+      "title": "How this differs from a scanner or a transcription site",
+      "body": "This sheet music to MIDI converter only reads printed scores — a photo, a scan or a PDF — and the conversion runs in the browser on your device. You get both a MIDI file and a [pdf to musicxml](/pdf-to-musicxml/) file from the same page. [Songscription](https://www.songscription.ai/) also transcribes audio and video, not only printed pages. [Soundslice](https://www.soundslice.com/) is mainly a player synced to a video of the performance."
+    },
+    {
+      "id": "same-page-playback",
+      "title": "The same page, played back",
+      "body": "After you convert sheet music to MIDI, the page plays the recognized notes before either download. Hear the line against the printed page, then take the MIDI file or the MusicXML file. That is the whole sheet music to MIDI conversion: the converter stays on this page, and how to convert sheet music to MIDI is choose the file, convert, listen, then download."
+    },
+    {
+      "id": "questions",
+      "title": "Questions",
+      "body": "Short answers about the sheet music to MIDI conversion on this page."
+    },
+    {
+      "id": "convert-another",
+      "title": "Convert another page",
+      "body": "Choose another page of printed music on the converter above. A photo, a scan or a PDF each convert the same way."
     }
   ],
   "faq": [
+    {
+      "question": "How do I convert sheet music to MIDI?",
+      "answer": "Choose a photo, scan or PDF of printed sheet music on this page, then convert. The page plays the result, and you download MIDI and MusicXML. Nothing is installed."
+    },
     {
       "question": "How much does it cost?",
       "answer": "The free tier gives full conversions with no sign-up, up to 3 pages a month, with both downloads included. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."

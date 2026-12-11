@@ -123,6 +123,46 @@ export async function entitlement(db, request, user) {
   return { tier: "free", customerId: null, userId: null };
 }
 
+/** Create a Stripe Checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
+export async function createCheckoutSession(env, origin, planId, user) {
+  if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
+  const plan = PLANS[planId];
+  if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
+  if (!user?.id) return { ok: false, reason: "signin_required" };
+  const priceId = env[PRICE_VAR[plan.id]];
+  if (!priceId) return { ok: false, reason: "price_missing" };
+  const params = {
+    mode: "subscription",
+    "line_items[0][price]": priceId,
+    "line_items[0][quantity]": "1",
+    success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/api/pay/cancel?session_id={CHECKOUT_SESSION_ID}`,
+    "metadata[shipsite_tier_id]": plan.id,
+    "subscription_data[metadata][shipsite_tier_id]": plan.id,
+    "after_expiration[recovery][enabled]": "true",
+    client_reference_id: user.id,
+  };
+  if (user.email) params.customer_email = user.email;
+  // The intro price ($1 first month) rides a promotion code on a first-period
+  // coupon; the code is restricted to a customer's first transaction. A rejected
+  // code must not strand the visitor: Stripe's page still offers the code field.
+  const promo = plan.intro_price_usd ? env.STRIPE_PROMO_FIRST_MONTH : "";
+  const attempts = promo
+    ? [{ ...params, "discounts[0][promotion_code]": promo }, { ...params, allow_promotion_codes: "true" }]
+    : [{ ...params, allow_promotion_codes: "true" }];
+  let last = null;
+  for (const attempt of attempts) {
+    try {
+      const session = await stripe(env, "checkout/sessions", attempt);
+      if (session?.url) return { ok: true, url: session.url, plan: plan.id, discount: attempt["discounts[0][promotion_code]"] ?? null };
+    } catch (e) {
+      last = e;
+      if (e?.message === "payment_not_connected") return { ok: false, reason: "unavailable" };
+    }
+  }
+  return { ok: false, reason: last?.message === "payment_not_connected" ? "unavailable" : "unavailable" };
+}
+
 export async function handlePay(path, request, env, db, user) {
   if (request.method === "OPTIONS") return json({ ok: true });
   const url = new URL(request.url);
@@ -167,33 +207,14 @@ export async function handlePay(path, request, env, db, user) {
     }
     const priceId = env[PRICE_VAR[plan.id]];
     if (!priceId) return err("price_missing", 500, { detail: plan.id });
-    const origin = url.origin;
-    const params = {
-      mode: "subscription",
-      "line_items[0][price]": priceId,
-      "line_items[0][quantity]": "1",
-      success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/api/pay/cancel?session_id={CHECKOUT_SESSION_ID}`,
-      "metadata[shipsite_tier_id]": plan.id,
-      "subscription_data[metadata][shipsite_tier_id]": plan.id,
-      "after_expiration[recovery][enabled]": "true",
-      "consent_collection[promotions]": "auto",
-    };
-    if (user?.id) params.client_reference_id = user.id;
-    if (user?.email) params.customer_email = user.email;
-    // The intro price ($1 first month) rides a promotion code on a
-    // first-period coupon; the code is restricted to a customer's first
-    // transaction, so a returning buyer never gets it twice.
-    if (plan.intro_price_usd && env.STRIPE_PROMO_FIRST_MONTH) {
-      params["discounts[0][promotion_code]"] = env.STRIPE_PROMO_FIRST_MONTH;
-    }
-    const session = await stripe(env, "checkout/sessions", params);
+    const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
+    if (!checkout.ok) return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
     // "Buy" pressed and the hosted page reached: the step is written here, so
     // it is counted even when the browser's beacon did not go out.
     await storeEvent(db, request, "checkout", { plan: plan.id, source: "pay_checkout" });
     // Every entry is a link (header, plan card, paywall): the browser goes on
     // to the hosted checkout page, never to a JSON body.
-    return Response.redirect(session.url, 303);
+    return Response.redirect(checkout.url, 303);
   }
 
   if (path === "/pay/return") {

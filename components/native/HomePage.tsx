@@ -8,11 +8,15 @@ import { uiStringsFor } from "@/lib/ui-strings";
 export default function HomePage({ content, config }: NativeRouteProps) {
   const sections = content.sections;
   const byId = new Map(sections.map((s) => [s.id, s]));
-  const toolSection = byId.get("tool");
+  const differs = byId.get("how-this-differs");
+  const playback = byId.get("same-page-playback");
+  const questions = byId.get("questions");
+  const another = byId.get("convert-another");
   const howSection = byId.get("how-it-works");
   const sampleSection = byId.get("sample-output");
   const closing = byId.get("closing");
-  const toolLead = toolSection ? <Md text={toolSection.body} /> : null;
+  const faq = content.faq ?? [];
+  const strings = uiStringsFor(config.language ?? "en");
 
   return (
     <>
@@ -27,17 +31,48 @@ export default function HomePage({ content, config }: NativeRouteProps) {
                   <Md text={content.heroText} />
                 </p>
               </div>
-              <div className="tool-card">
-                <ConvertTool strings={uiStringsFor(config.language ?? "en")} />
+              <div className="tool-card" id="converter">
+                <ConvertTool strings={strings} />
               </div>
             </div>
           </Container>
         </div>
 
-        {toolSection ? (
-          <Section id={toolSection.id} title={toolSection.title} lead={toolLead} />
+        {differs ? (
+          <Section id={differs.id} title={differs.title} lead={Md({ text: differs.body })} />
         ) : null}
 
+        {playback ? (
+          <Section id={playback.id} title={playback.title} lead={Md({ text: playback.body })} />
+        ) : null}
+
+        <Section id="questions" title={questions?.title ?? "Questions"} lead={questions?.body ? Md({ text: questions.body }) : undefined}>
+          <div className="faq-list">
+            {faq.map((entry) => (
+              <details key={entry.question}>
+                <summary>{entry.question}</summary>
+                <p>
+                  <Md text={entry.answer} />
+                </p>
+              </details>
+            ))}
+          </div>
+        </Section>
+
+        {another ? (
+          <Closing
+            id={another.id}
+            title={another.title}
+            line={Md({ text: another.body })}
+            action={
+              <a className="ss-closing-link" href="#converter">
+                Choose a page of music
+              </a>
+            }
+          />
+        ) : null}
+
+        {/* Existing how-it-works, sample and closing stay after the required four. */}
         {howSection ? (
           <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })}>
             <Points
@@ -68,12 +103,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             title={closing.title}
             line={Md({ text: closing.body })}
             action={
-              <a className="ss-closing-link" href="#convert">
-                Back to the converter
+              <a className="ss-closing-link" href="#converter">
+                Choose a page of music
               </a>
             }
           />
         ) : null}
+
+        <p className="page-updated">
+          Last updated <time dateTime="2026-12-08">8 December 2026</time>
+        </p>
       </main>
       <SiteFooter config={config} />
     </>
