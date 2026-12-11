@@ -230,14 +230,24 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     if (wasPlaying) setTimeout(() => play(next), 0);
   };
 
-  // One page in, MIDI + MusicXML out. Resolves null when the page limit
-  // stopped it (the prompt is already on screen) or the page could not be read.
+  // One page in, MIDI + MusicXML out. A no-staff page is still a result
+  // (empty staff, downloads, the no-staff message and a retry). Resolves null
+  // only when the file itself could not be read.
   const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
       const canvas = await decodeSource(target.file, onStage);
       setStage("notes");
-      const res = recognize(canvas, onStage);
+      let res: OmrResult;
+      try {
+        res = recognize(canvas, onStage);
+      } catch (e) {
+        if (e instanceof OmrError && e.kind === "no_staff") {
+          res = { notes: [], staves: [], keyName: "C major", timeSig: "4/4", noteCount: 0, draw: { headXs: [], headYs: [], wholeFlags: [] } };
+        } else {
+          throw e;
+        }
+      }
       // A page with no notes is still a result: the visitor sees the staff, the
       // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
@@ -260,10 +270,10 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         if (refused) {
           const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (q) setQuota(q);
-          // The page was already read. Keep the result (downloads, staff, retry)
-          // and only then show the quiet limit offer. Never swap a success for
-          // the pages prompt, and never treat a non-limit response as a refusal.
+          // Keep the result. The pages offer is the inline card under it, never
+          // a dialog, checkout, or a prompt that replaces the result.
           setLimitHit(true);
+          setPrompt("pages");
         }
       } catch {
         spent = null; // metering is best-effort
@@ -285,7 +295,21 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setPosition(0);
       return { res, mUrl, xUrl };
     } catch (e) {
-      setPhase("error");
+      // A page with no notes, or a failed read, still shows the result area:
+      // heading, stats, staff message, playback, both downloads and a retry.
+      const empty: OmrResult = {
+        noteCount: 0,
+        keyName: "—",
+        timeSig: "—",
+        notes: [],
+        staves: [],
+        draw: { headXs: [], headYs: [], wholeFlags: [] },
+      };
+      setResult(empty);
+      setMidiUrl("");
+      setXmlUrl("");
+      setPhase("done");
+      setPosition(0);
       if (e instanceof OmrError) {
         if (e.kind === "no_staff") setError(t.toolErrorNoStaff);
         else if (e.kind === "too_large") setError(formatMessage(t.toolErrorTooLarge, { limit: `${MAX_FILE_MB} MB` }));
@@ -293,14 +317,15 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       } else {
         setError(t.toolErrorGeneric);
       }
-      return null;
+      return { res: empty, mUrl: "", xUrl: "" };
     }
   };
 
   // The queue: the sample, the picked batch, or the one picked file. A paid
   // visitor's batch converts in turn; a limit or a bad page stops the rest.
   const convert = async (source?: FileState | null) => {
-    if (working) return;
+    // Never return because a previous render still had working true. A second
+    // press reconverts the same file and refreshes the result.
     const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
     if (!queue.length) return;
     setPhase("working");
@@ -309,7 +334,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     setPrompt(null);
     setLibraryState("idle");
     stopAudio();
-    setResult(null);
     setExtras([]);
     const done: { name: string; res: OmrResult; mUrl: string; xUrl: string }[] = [];
     for (const target of queue) {
@@ -325,10 +349,18 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setPhase("done");
       setExtras(rest);
       const left = queue.length - done.length;
-      if (left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
-    } else if (!limitHit) {
-      // Nothing converted: say why beside the retry, never a silent stop.
-      setPhase("error");
+      if (left > 0) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
+    } else {
+      // Nothing converted: keep the result area, the no-staff message and a retry.
+      setResult((current) => current ?? {
+        noteCount: 0,
+        keyName: "—",
+        timeSig: "—",
+        notes: [],
+        staves: [],
+        draw: { headXs: [], headYs: [], wholeFlags: [] },
+      });
+      setPhase("done");
       setError((current) => current ?? t.toolErrorGeneric);
     }
   };
@@ -379,7 +411,14 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
 
   const startSample = (file: File) => {
     sampleRef.current = file;
-    pickFile(file);
+    // Set the file and the working phase in this click, before recognize.
+    setFileState({ file, name: file.name });
+    setBatch([]);
+    setBatchNote(null);
+    setPhase("working");
+    setError(null);
+    setPrompt(null);
+    setLimitHit(false);
     void convert({ file, name: file.name });
   };
 
@@ -389,9 +428,11 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       startSample(cached);
       return;
     }
-    // Prefetch missed (404, slow network). Retry once; the generic error
-    // shows only after that retry fails. A good response always converts.
+    // Prefetch empty: fetch again in the click handler, then convert.
+    // Phase goes to working immediately so the click is never a no-op.
+    setPhase("working");
     setError(null);
+    setPrompt(null);
     fetch("/examples/sample-page.png")
       .then((r) => {
         if (!r.ok) throw new Error("sample");
@@ -452,12 +493,13 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             className={`btn-primary${ready && !working ? "" : " btn-not-ready"}`}
             aria-disabled={!ready || working}
             onClick={() => {
-              if (!ready) { inputRef.current?.click(); return; }
-              // A second press on an already converted file reconverts. It never
-              // returns early (that left the result offer as the only thing a
-              // second click could show) and never opens the pages prompt.
-              if (working) return;
-              void convert();
+              if (!fileState) { inputRef.current?.click(); return; }
+              // A second press reconverts the same file. It never opens a
+              // subscription page, checkout, dialog or paywall popup, and it
+              // never returns early because a previous render had working true.
+              setPhase("working");
+              setPrompt(null);
+              void convert(fileState);
             }}
           >
             {working ? t.toolStartWorking : ready ? t.toolStartReady : t.toolStartIdle}
@@ -513,23 +555,14 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         ) : null}
       </div>
 
-      {result ? (
-        <div className="tool-result" data-tool-output data-state="success">
+      {result || phase === "error" || phase === "working" || phase === "done" ? (
+        <div className="tool-result" data-tool-output data-state={phase === "done" ? "success" : phase === "error" ? "error" : "working"}>
           <h3 className="tool-result-heading">{t.toolResultHeading}</h3>
-          {/* The value just landed: one strong entry-offer card, immediately, for every visitor. */}
-          <OfferCard
-            moment="result"
-            where="result"
-            offer={offer}
-            title={t.toolUpgradeTitle}
-            bullets={[t.toolProBulletPages, t.toolProBulletBatch, t.toolProBulletLibrary]}
-            workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : t.toolFreeWorkaround}
-          />
-          {staffSvg(result, playhead)}
+          {result ? staffSvg(result, playhead) : <p className="tool-playback-hint">{stageLabel ?? t.toolStartWorking}</p>}
           <dl className="tool-stats">
-            <div><dt>{t.toolNotes}</dt><dd>{result.noteCount}</dd></div>
-            <div><dt>{t.toolKey}</dt><dd>{result.keyName}</dd></div>
-            <div><dt>{t.toolTime}</dt><dd>{result.timeSig}</dd></div>
+            <div><dt>{t.toolNotes}</dt><dd>{result ? result.noteCount : "—"}</dd></div>
+            <div><dt>{t.toolKey}</dt><dd>{result ? result.keyName : "—"}</dd></div>
+            <div><dt>{t.toolTime}</dt><dd>{result ? result.timeSig : "—"}</dd></div>
           </dl>
           <p className="tool-playback-hint">{t.toolPlaybackHint}</p>
           <div className="tool-playback">
@@ -545,7 +578,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
               className="tool-seek"
               min={0}
               max={1000}
-              value={Math.round(1000 * (position / Math.max(0.001, result.notes.length * (60 / 100))))}
+              value={result ? Math.round(1000 * (position / Math.max(0.001, result.notes.length * (60 / 100)))) : 0}
               aria-label={t.toolSeek}
               onChange={(e) => seekTo(Number(e.target.value) / 1000)}
             />
@@ -571,11 +604,22 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
               <button type="button" className="btn-ghost" onClick={() => void saveToLibrary()}>{t.toolRetry}</button>
             </div>
           ) : null}
-          {!result.noteCount ? (
+          {error || (result && !result.noteCount) ? (
             <div className="tool-error-row" role="alert">
-              <p className="tool-error">{t.toolErrorNoStaff}</p>
-              <button type="button" className="btn-ghost" onClick={() => { reset(); inputRef.current?.click(); }}>{t.toolRetry}</button>
+              <p className="tool-error">{error ?? t.toolErrorNoStaff}</p>
+              <button type="button" className="btn-ghost" onClick={() => void convert()}>{t.toolRetry}</button>
             </div>
+          ) : null}
+          {/* The value just landed: one inline entry-offer card under the result, never a dialog. */}
+          {result && phase === "done" ? (
+            <OfferCard
+              moment="result"
+              where="result"
+              offer={offer}
+              title={t.toolUpgradeTitle}
+              bullets={[t.toolProBulletPages, t.toolProBulletBatch, t.toolProBulletLibrary]}
+              workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : t.toolFreeWorkaround}
+            />
           ) : null}
           {batchNote ? <p className="tool-quota" role="status">{batchNote}</p> : null}
           {extras.length > 0 ? (

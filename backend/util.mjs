@@ -1,10 +1,33 @@
 // Shared helpers for the site's /api routes (backend-contract.md).
 
+function appendCookies(target, source) {
+  if (!source) return;
+  if (source instanceof Headers) {
+    if (typeof source.getSetCookie === "function") {
+      for (const value of source.getSetCookie()) target.append("Set-Cookie", value);
+    } else {
+      source.forEach((value, key) => {
+        if (key.toLowerCase() === "set-cookie") target.append("Set-Cookie", value);
+      });
+    }
+    return;
+  }
+  const raw = source["Set-Cookie"] ?? source["set-cookie"];
+  const list = raw == null ? [] : Array.isArray(raw) ? raw : [raw];
+  for (const value of list) target.append("Set-Cookie", value);
+}
+
 export function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  const h = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  const extra = headers instanceof Headers ? headers : new Headers(headers);
+  extra.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") return;
+    h.set(key, value);
   });
+  // Never replace an earlier Set-Cookie. A Headers copy and a plain object both
+  // collapse to one cookie, which drops smt_session and leaves the header signed out.
+  appendCookies(h, headers);
+  return new Response(JSON.stringify(data), { status, headers: h });
 }
 
 export function err(code, status = 400, extra = {}) {

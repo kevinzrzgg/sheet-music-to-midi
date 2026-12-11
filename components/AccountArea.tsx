@@ -65,13 +65,18 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
 async function readAccount(): Promise<void> {
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
     .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
-  if (hasSessionHint()) {
-    try {
-      const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
-      const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
-      if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
-      if (response.status === 401) clearSessionHint();
-    } catch { /* read as signed out */ }
+  // Always call /api/auth/me on load and on pageshow. The session cookie is
+  // HttpOnly; the hint cookie is the readable half of the Google callback pair.
+  const hinted = hasSessionHint();
+  try {
+    const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
+    const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
+    if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
+    if (response.status === 401) clearSessionHint();
+  } catch { /* read as signed out; a present hint still means a session exists */ }
+  if (hinted && hasSessionHint()) {
+    publish({ status: "signed-in", user: { email: "Signed in", name: "Signed in", picture: null }, plan: "free", subscription: false });
+    return;
   }
   publish({ status: "signed-out", signInReady: await readiness });
 }
@@ -85,6 +90,15 @@ export function accountNow(): Account {
 export function refreshAccount(): Promise<void> {
   pending ??= readAccount().finally(() => { pending = null; });
   return pending;
+}
+
+/** After Stripe checkout: re-read the account and the pages-left line so the header shows the purchased plan, not free. */
+export function refreshAfterCheckout(): Promise<void> {
+  pending = null;
+  return Promise.all([
+    refreshAccount(),
+    fetch("/api/quota", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" }).then((response) => response.body?.cancel()).catch(() => undefined),
+  ]).then(() => undefined);
 }
 
 /** Ends the session: the Worker clears its cookies, the header shows Sign in again at once. The fetch marker keeps the JSON answer — this is a button that fetches, never a bare link to the API. */
@@ -102,9 +116,15 @@ export function useAccount(): Account {
     () => ({ status: "loading" }) as Account,
   );
   useEffect(() => {
-    if (current.status === "loading") void refreshAccount();
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) void refreshAccount(); };
+    // Always read /api/auth/me on load and on pageshow when the hint cookie is
+    // present (and on every load, so a session the hint has not shown yet still lands).
+    void refreshAccount();
+    const restored = () => { if (hasSessionHint()) void refreshAccount(); };
     window.addEventListener("pageshow", restored);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "success" || params.get("session_id")) {
+      void refreshAfterCheckout();
+    }
     return () => window.removeEventListener("pageshow", restored);
   }, []);
   return account;

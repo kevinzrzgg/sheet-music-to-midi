@@ -28,6 +28,16 @@ function safeReturnTo(value) {
   return typeof value === "string" && /^\/(?!\/)[^\\\s]*$/.test(value) && !value.startsWith("/api/auth/") ? value : "";
 }
 
+/** Google callback success: both cookies on the redirect, appended so neither replaces the other. */
+export function finishGoogleSignIn(sid, next) {
+  const cookieHeaders = new Headers({ location: next || "/" });
+  cookieHeaders.append("Set-Cookie", `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure; HttpOnly`);
+  cookieHeaders.append("Set-Cookie", "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure");
+  cookieHeaders.append("Set-Cookie", "smt_oauth_state=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly");
+  cookieHeaders.append("Set-Cookie", "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly");
+  return new Response(null, { status: 302, headers: cookieHeaders });
+}
+
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = (url.pathname.replace(/\/+$/, "") || "/api");
@@ -192,18 +202,7 @@ export async function handleApi(request, env) {
       // On to the page or checkout the visitor chose before signing in.
       let next = "/";
       try { next = safeReturnTo(decodeURIComponent(getCookie(request, "smt_oauth_return") ?? "")) || "/"; } catch { next = "/"; }
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: next,
-          "Set-Cookie": [
-            `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure; HttpOnly`,
-            // Readable by the page, so the header can show the account.
-            "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure",
-            "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly",
-          ],
-        },
-      });
+      return finishGoogleSignIn(sid, next);
     }
     if (path === "/api/auth/logout" && request.method === "POST") {
       const sid = getCookie(request, "smt_session");
