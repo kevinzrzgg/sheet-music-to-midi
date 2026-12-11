@@ -246,55 +246,84 @@ function diatonicToMidi(d: number): number {
 
 type Blob = { x0: number; y0: number; x1: number; y1: number; size: number };
 
-/** Connected components restricted to the staff regions, keeping notehead-sized blobs. */
+/**
+ * Filled quarter-note template, slightly oval, about one staff space wide.
+ * Matching this on the binary image (before staff-line removal) finds heads
+ * that line removal would otherwise fuse into one page-wide blob.
+ */
+function noteheadTemplate(spacing: number): { tw: number; th: number; mask: Uint8Array } {
+  const tw = Math.max(9, Math.round(spacing * 1.15));
+  const th = Math.max(7, Math.round(spacing * 0.85));
+  const mask = new Uint8Array(tw * th);
+  const cx = (tw - 1) / 2;
+  const cy = (th - 1) / 2;
+  const rx = tw * 0.42;
+  const ry = th * 0.42;
+  for (let y = 0; y < th; y++) {
+    for (let x = 0; x < tw; x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      if (dx * dx + dy * dy <= 1) mask[y * tw + x] = 1;
+    }
+  }
+  return { tw, th, mask };
+}
+
+/**
+ * Noteheads by template correlation on the untouched binary image. Staff lines
+ * stay in the picture, so a head sitting on a line still scores; the clef and
+ * barlines do not match a filled oval closely enough to pass the cutoff.
+ */
 function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[]): { blobs: Blob[]; staffOf: number[] } {
-  const visited = new Uint8Array(w * h);
   const blobs: Blob[] = [];
   const staffOf: number[] = [];
-  const queue = new Int32Array(w * h);
+  const CUTOFF = 0.62;
   for (const [si, staff] of staves.entries()) {
-    const yTop = Math.max(0, Math.round(staff.top - staff.spacing * 2.6));
-    const yBot = Math.min(h - 1, Math.round(staff.bottom + staff.spacing * 2.6));
-    for (let y = Math.round(staff.top - staff.spacing * 0.2); y <= Math.round(staff.bottom + staff.spacing * 0.2); y++) {
-      for (let x = Math.round(staff.spacing * 2); x < w; x++) {
-        const p = y * w + x;
-        if (!bw[p] || visited[p]) continue;
-        let head = 0;
-        let tail = 0;
-        queue[tail++] = p;
-        visited[p] = 1;
-        let x0 = x, x1 = x, y0 = y, y1 = y, size = 0;
-        while (head < tail) {
-          const q = queue[head++];
-          const qx = q % w;
-          const qy = (q - qx) / w;
-          size++;
-          if (qx < x0) x0 = qx;
-          if (qx > x1) x1 = qx;
-          if (qy < y0) y0 = qy;
-          if (qy > y1) y1 = qy;
-          const neighbours = [q - 1, q + 1, q - w, q + w];
-          for (const n of neighbours) {
-            if (n < 0 || n >= w * h || visited[n] || !bw[n]) continue;
-            const nx = n % w;
-            if (Math.abs(nx - qx) > 1) continue;
-            if (nx < x0 - 2 || nx > x1 + 2) continue;
-            if (qy < yTop || qy > yBot) continue;
-            visited[n] = 1;
-            queue[tail++] = n;
+    const { tw, th, mask } = noteheadTemplate(staff.spacing);
+    let ink = 0;
+    for (let i = 0; i < mask.length; i++) ink += mask[i];
+    if (ink < 8) continue;
+    const y0 = Math.max(0, Math.round(staff.top - staff.spacing * 1.6));
+    const y1 = Math.min(h - th, Math.round(staff.bottom + staff.spacing * 1.6));
+    const x0 = Math.max(0, Math.round(staff.left + staff.spacing * 1.2));
+    const x1 = Math.min(w - tw, Math.round(staff.right - staff.spacing * 0.4));
+    const step = Math.max(1, Math.round(staff.spacing * 0.22));
+    const hits: Array<{ x: number; y: number; score: number }> = [];
+    for (let y = y0; y <= y1; y += step) {
+      for (let x = x0; x <= x1; x += step) {
+        let hit = 0;
+        let miss = 0;
+        for (let ty = 0; ty < th; ty++) {
+          const row = (y + ty) * w + x;
+          const mrow = ty * tw;
+          for (let tx = 0; tx < tw; tx++) {
+            if (!mask[mrow + tx]) continue;
+            if (bw[row + tx]) hit++;
+            else miss++;
           }
         }
-        const bw2 = x1 - x0 + 1;
-        const bh = y1 - y0 + 1;
-        const isHead =
-          bh >= staff.spacing * 0.55 && bh <= staff.spacing * 1.35 &&
-          bw2 >= staff.spacing * 0.7 && bw2 <= staff.spacing * 2.1 &&
-          size / (bw2 * bh) > 0.4;
-        if (isHead) {
-          blobs.push({ x0, y0, x1, y1, size });
-          staffOf.push(si);
-        }
+        const score = (hit - miss * 0.35) / ink;
+        if (score >= CUTOFF) hits.push({ x, y, score });
       }
+    }
+    hits.sort((a, b) => b.score - a.score);
+    const kept: Array<{ x: number; y: number }> = [];
+    const minSep = staff.spacing * 0.85;
+    for (const hit of hits) {
+      const cx = hit.x + tw / 2;
+      const cy = hit.y + th / 2;
+      if (kept.some((k) => Math.hypot(k.x - cx, k.y - cy) < minSep)) continue;
+      kept.push({ x: cx, y: cy });
+      const halfW = Math.max(2, Math.round(tw * 0.42));
+      const halfH = Math.max(2, Math.round(th * 0.42));
+      blobs.push({
+        x0: Math.round(cx - halfW),
+        y0: Math.round(cy - halfH),
+        x1: Math.round(cx + halfW),
+        y1: Math.round(cy + halfH),
+        size: ink,
+      });
+      staffOf.push(si);
     }
   }
   return { blobs, staffOf };
@@ -307,25 +336,15 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
   onStage("scan");
   const { w, h, gray } = grayscale(canvas);
   const bw = binarize(w, h, gray);
-  const { staves, lineBands } = findStaves(bw, w, h);
-  // A page with no staff still returns a result the visitor can download and retry.
-  // Failing the whole run here is what left a third of conversions with nothing.
+  const { staves } = findStaves(bw, w, h);
+  // No staff at all is an error the page already names. A staff with no heads
+  // is still a result (empty staff, downloads, retry), never a silent failure.
   if (staves.length === 0) {
-    onStage("notes");
-    onStage("render");
-    return {
-      notes: [],
-      staves: [],
-      keyName: KEY_NAMES[0],
-      timeSig: "4/4",
-      noteCount: 0,
-      draw: { headXs: [], headYs: [], wholeFlags: [] },
-    };
+    throw new OmrError("no_staff");
   }
-  const spacing = staves[0].spacing;
-  removeStaffLines(bw, w, h, lineBands, spacing);
-  removeStems(bw, w, h, spacing);
   onStage("notes");
+  // Match heads on the binary image before any line or stem removal: those
+  // passes join a note sitting on a staff line into one page-wide blob.
   const { blobs, staffOf } = findNoteheads(bw, w, h, staves);
 
   const notes: OmrNote[] = blobs.map((b, i) => {

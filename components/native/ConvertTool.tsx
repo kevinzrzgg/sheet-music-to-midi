@@ -76,13 +76,15 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   // An upgrade prompt (a limit just hit) is brought to where the visitor is
   // looking on a phone, where the result's own card can sit below the fold.
   useEffect(() => {
-    if (!prompt) return;
+    // Scroll only when the meter itself refused a free page. A quiet offer
+    // under a real result, and a batch or library prompt, stay put.
+    if (prompt !== "pages" || !limitHit) return;
     const t = window.setTimeout(() => {
       const links = document.querySelectorAll('a[href*="/api/pay/checkout?plan=pro"]');
       links[links.length - 1]?.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 150);
     return () => window.clearTimeout(t);
-  }, [prompt]);
+  }, [prompt, limitHit]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
@@ -240,7 +242,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
       // buyer's /api/quota/spend succeeds because their limit is higher.
-      let spent: { pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
+      let spent: { ok?: boolean; pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
       try {
         const spend = await fetch("/api/quota/spend", {
           method: "POST",
@@ -248,16 +250,20 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           body: JSON.stringify({ pages: 1 }),
         });
         spent = await spend.json().catch(() => null);
-        // Only a real metered refusal stops the page; an unreachable or
-        // throttled meter never takes the visitor's result away.
-        if ((spend.status === 403 || spend.status === 402) && spent?.limit_reached) {
+        // Only a real metered refusal (402/403 + limit_reached) stops the page.
+        // A 200 that also sets limit_reached, a 400, a 429 or a 500 is not a
+        // paywall: the visitor keeps the result they just got.
+        const refused =
+          (spend.status === 403 || spend.status === 402) &&
+          spent?.limit_reached === true &&
+          spent.ok !== true;
+        if (refused) {
           const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (q) setQuota(q);
+          // The page was already read. Keep the result (downloads, staff, retry)
+          // and only then show the quiet limit offer. Never swap a success for
+          // the pages prompt, and never treat a non-limit response as a refusal.
           setLimitHit(true);
-          setPrompt("pages");
-          setPhase("error");
-          setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
-          return null;
         }
       } catch {
         spent = null; // metering is best-effort
@@ -371,21 +377,34 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     return () => { alive = false; };
   }, []);
 
+  const startSample = (file: File) => {
+    sampleRef.current = file;
+    pickFile(file);
+    void convert({ file, name: file.name });
+  };
+
   const loadSample = () => {
-    const sample = sampleRef.current;
-    if (sample) {
-      pickFile(sample);
-      void convert({ file: sample, name: sample.name });
+    const cached = sampleRef.current;
+    if (cached && cached.size > 0) {
+      startSample(cached);
       return;
     }
+    // Prefetch missed (404, slow network). Retry once; the generic error
+    // shows only after that retry fails. A good response always converts.
+    setError(null);
     fetch("/examples/sample-page.png")
-      .then((r) => r.blob())
-      .then((b) => {
-        const file = new File([b], "sample-page.png", { type: "image/png" });
-        pickFile(file);
-        void convert({ file, name: file.name });
+      .then((r) => {
+        if (!r.ok) throw new Error("sample");
+        return r.blob();
       })
-      .catch(() => setError(t.toolErrorGeneric));
+      .then((b) => {
+        if (!b || b.size < 32) throw new Error("sample");
+        startSample(new File([b], "sample-page.png", { type: "image/png" }));
+      })
+      .catch(() => {
+        setPhase("error");
+        setError(t.toolErrorGeneric);
+      });
   };
 
   const ready = Boolean(fileState);
@@ -434,7 +453,10 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             aria-disabled={!ready || working}
             onClick={() => {
               if (!ready) { inputRef.current?.click(); return; }
-              if (working || phase === "done") return;
+              // A second press on an already converted file reconverts. It never
+              // returns early (that left the result offer as the only thing a
+              // second click could show) and never opens the pages prompt.
+              if (working) return;
               void convert();
             }}
           >
