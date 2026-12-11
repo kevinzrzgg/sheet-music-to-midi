@@ -94,12 +94,9 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((q) => {
         setQuota(q);
-        // A visitor who already spent this month's free pages meets the
-        // upgrade card at once, where they are, instead of only after another try.
-        if (q && q.tier === "free" && q.pages_remaining === 0 && typeof q.pages_limit === "number") {
-          setLimitHit(true);
-          setPrompt("pages");
-        }
+        // The converter stays usable on first paint. The pages upgrade card
+        // appears only after a convert the meter refuses (limit_reached), and
+        // never for a paid tier.
       })
       .catch(() => setQuota(null));
     return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));

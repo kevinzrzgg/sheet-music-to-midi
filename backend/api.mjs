@@ -145,8 +145,8 @@ export async function handleApi(request, env) {
         headers: {
           location: redirect.toString(),
           "Set-Cookie": [
-            `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure HttpOnly`,
-            `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure HttpOnly`,
+            `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
+            `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
           ],
         },
       });
@@ -197,10 +197,10 @@ export async function handleApi(request, env) {
         headers: {
           location: next,
           "Set-Cookie": [
-            `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure HttpOnly`,
+            `smt_session=${sid}; Path=/; Max-Age=2592000; SameSite=Lax; Secure; HttpOnly`,
             // Readable by the page, so the header can show the account.
             "shipsite_session_hint=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure",
-            "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure HttpOnly",
+            "smt_oauth_return=; Path=/; Max-Age=0; SameSite=Lax; Secure; HttpOnly",
           ],
         },
       });
