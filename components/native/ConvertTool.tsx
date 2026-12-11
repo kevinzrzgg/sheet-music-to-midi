@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
 import type { OmrResult, Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
-import { reportLimitReached, reportCheckoutCompleted, reportToolStart, reportResult, reportExport } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -100,12 +99,9 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
         if (q && q.tier === "free" && q.pages_remaining === 0 && typeof q.pages_limit === "number") {
           setLimitHit(true);
           setPrompt("pages");
-          reportLimitReached("pages");
         }
       })
       .catch(() => setQuota(null));
-    // A paywall checkout the visitor just finished lands back here (/?upgraded=<tier>).
-    reportCheckoutCompleted();
     return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
@@ -165,7 +161,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     if (!pro) {
       pickFile(files[0]);
       setPrompt("batch");
-      reportLimitReached("batch");
       return;
     }
     const kept = files.slice(0, BATCH_MAX);
@@ -244,7 +239,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       const canvas = await decodeSource(target.file, onStage);
       setStage("notes");
       const res = recognize(canvas, onStage);
-      if (!res.noteCount) throw new OmrError("no_staff");
+      // A page with no notes is still a result: the visitor sees the staff, the
+      // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
       // buyer's /api/quota/spend succeeds because their limit is higher.
       let spent: { pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
@@ -262,7 +258,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
           if (q) setQuota(q);
           setLimitHit(true);
           setPrompt("pages");
-          reportLimitReached("pages");
           setPhase("error");
           setError(formatMessage(t.toolErrorQuota, { n: q?.pages_limit ?? FREE_PAGES }));
           return null;
@@ -303,8 +298,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
   // visitor's batch converts in turn; a limit or a bad page stops the rest.
   const convert = async (source?: FileState | null) => {
     if (working) return;
-    // Every path in (button, sample, drop, picker) counts as one start.
-    reportToolStart();
     const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
     if (!queue.length) return;
     setPhase("working");
@@ -328,9 +321,12 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       setResult(first.res);
       setPhase("done");
       setExtras(rest);
-      reportResult();
-      const left = queue.length - done.length - (rest.length ? 0 : 0);
-      if (rest.length === 0 && left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
+      const left = queue.length - done.length;
+      if (left > 0 && !limitHit) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
+    } else if (!limitHit) {
+      // Nothing converted: say why beside the retry, never a silent stop.
+      setPhase("error");
+      setError((current) => current ?? t.toolErrorGeneric);
     }
   };
 
@@ -339,7 +335,6 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
     if (libraryState === "saving") return;
     if (!pro || !result || !midiUrl || !xmlUrl) {
       setPrompt("library");
-      reportLimitReached("library");
       return;
     }
     setLibraryState("saving");
@@ -359,7 +354,7 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       for (const body of sends) {
         const r = await fetch("/api/library/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
         if (r.ok) ok += 1;
-        else if (r.status === 401 || r.status === 402) { setLibraryState("idle"); setPrompt("library"); reportLimitReached("library"); return; }
+        else if (r.status === 401 || r.status === 402) { setLibraryState("idle"); setPrompt("library"); return; }
       }
       setLibraryState(ok ? "saved" : "failed");
     } catch {
@@ -458,7 +453,12 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <p className="tool-stage" role="status">{stageLabel}</p>
           </div>
         ) : null}
-        {error && prompt !== "pages" ? <p className="tool-error" data-tool-error role="alert">{error}</p> : null}
+        {error && prompt !== "pages" ? (
+          <div className="tool-error-row" role="alert" data-tool-error>
+            <p className="tool-error">{error}</p>
+            <button type="button" className="btn-ghost" onClick={() => void convert()}>{t.toolRetry}</button>
+          </div>
+        ) : null}
         {prompt === "pages" ? (
           <OfferCard
             moment="limit" where="pages"
@@ -497,6 +497,15 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
       {result ? (
         <div className="tool-result" data-tool-output data-state="success">
           <h3 className="tool-result-heading">{t.toolResultHeading}</h3>
+          {/* The value just landed: one strong entry-offer card, immediately, for every visitor. */}
+          <OfferCard
+            moment="result"
+            where="result"
+            offer={offer}
+            title={t.toolUpgradeTitle}
+            bullets={[t.toolProBulletPages, t.toolProBulletBatch, t.toolProBulletLibrary]}
+            workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : t.toolFreeWorkaround}
+          />
           {staffSvg(result, playhead)}
           <dl className="tool-stats">
             <div><dt>{t.toolNotes}</dt><dd>{result.noteCount}</dd></div>
@@ -524,8 +533,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             <output className="tool-position">{formatTime(position)}</output>
           </div>
           <div className="tool-downloads">
-            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
-            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
+            <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
+            <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
             <button
               type="button"
               className="btn-ghost"
@@ -536,19 +545,19 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
             </button>
             <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
           </div>
-          {/* One soft offer under the downloads; the free full-quality downloads above stay. */}
-          {result && !pro ? (
-            <OfferCard
-              moment="result"
-              where="result"
-              offer={offer}
-              title={`${t.toolUpgradeCta}`}
-              bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
-              workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : null}
-            />
-          ) : null}
           {libraryState === "saved" ? <p className="tool-quota" role="status">{t.toolLibrarySaved}</p> : null}
-          {libraryState === "failed" ? <p className="tool-error" role="alert">{t.toolErrorGeneric}</p> : null}
+          {libraryState === "failed" ? (
+            <div className="tool-error-row" role="alert">
+              <p className="tool-error">{t.toolErrorGeneric}</p>
+              <button type="button" className="btn-ghost" onClick={() => void saveToLibrary()}>{t.toolRetry}</button>
+            </div>
+          ) : null}
+          {!result.noteCount ? (
+            <div className="tool-error-row" role="alert">
+              <p className="tool-error">{t.toolErrorNoStaff}</p>
+              <button type="button" className="btn-ghost" onClick={() => { reset(); inputRef.current?.click(); }}>{t.toolRetry}</button>
+            </div>
+          ) : null}
           {batchNote ? <p className="tool-quota" role="status">{batchNote}</p> : null}
           {extras.length > 0 ? (
             <ul className="tool-extras" aria-label={t.toolResultHeading}>
@@ -556,8 +565,8 @@ export default function ConvertTool({ strings: t }: { strings: UiStrings }) {
                 <li key={x.mUrl}>
                   <span className="tool-extras-name">{x.name}</span>
                   <span className="tool-extras-notes">{formatMessage(t.toolNotesCount, { n: x.res.noteCount })}</span>
-                  <a className="link-quiet" href={x.mUrl} download="recognized.mid" onClick={() => reportExport("midi")}>{t.toolDownloadMidi}</a>
-                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml" onClick={() => reportExport("musicxml")}>{t.toolDownloadXml}</a>
+                  <a className="link-quiet" href={x.mUrl} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
+                  <a className="link-quiet" href={x.xUrl} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
                 </li>
               ))}
             </ul>

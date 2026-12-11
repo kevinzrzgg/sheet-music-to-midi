@@ -362,6 +362,8 @@ a { color: var(--accent); }
 }
 .tool-result { animation: enter 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
 
+.tool-error-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.tool-error-row .btn-ghost { min-height: 44px; }
 .tool-error {
   border: 2px solid #a3452c;
   background: #f9ece7;
