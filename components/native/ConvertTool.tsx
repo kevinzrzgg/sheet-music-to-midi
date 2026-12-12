@@ -284,7 +284,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       const midi = writeMidi(res, 100);
       const xml = writeMusicXml(res, 100);
       const midiBlob = new Blob([midi as unknown as BlobPart], { type: "audio/midi" });
-      const xmlBlob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml" });
+      const xmlBlob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=UTF-8" });
       const mUrl = URL.createObjectURL(midiBlob);
       const xUrl = URL.createObjectURL(xmlBlob);
       urlsRef.current.push(mUrl, xUrl);

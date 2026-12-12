@@ -403,10 +403,9 @@ export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
   const track: number[] = [];
   const push = (...bytes: number[]) => track.push(...bytes);
   const text = (kind: number, s: string) => {
-    push(0xff, kind, s.length);
-    for (const ch of s) push(ch.charCodeAt(0));
+    const bytes = new TextEncoder().encode(s);
+    push(0, 0xff, kind, ...varlen(bytes.length), ...bytes);
   };
-  push(0, 0xff, 0x03);
   text(0x03, "Sheet Music to MIDI");
   const mpqn = Math.round(60_000_000 / tempo);
   push(0, 0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff);
