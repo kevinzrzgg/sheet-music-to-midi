@@ -8,7 +8,7 @@
     {
       "id": "pdf-to-midi-tool",
       "title": "The PDF converter on this page",
-      "body": "Drop a printed-score PDF below. Recognition runs in your browser, you can play the result on this page, then download the MIDI. Nothing else to set."
+      "body": "Drop a printed-score PDF below. Recognition runs in your browser, then you play the result and download the MIDI."
     },
     {
       "id": "how-it-works",
@@ -81,8 +81,8 @@
     },
     {
       "id": "back-to-the-tool",
-      "title": "Drop your PDF in the converter above",
-      "body": "Scroll back up and drop your printed-score PDF into the tool to hear it, then download the MIDI."
+      "title": "Choose a page of music",
+      "body": "PNG · JPG · HEIC · TIFF · WebP · PDF"
     }
   ],
   "faq": [

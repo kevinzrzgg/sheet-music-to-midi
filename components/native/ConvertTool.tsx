@@ -489,7 +489,6 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   return (
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
       <div className="tool-input">
-        <p className="tool-choose-hint">{t.toolChooseHint}</p>
         <label
           className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}`}
           htmlFor="smt-file"

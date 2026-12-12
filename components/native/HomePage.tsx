@@ -11,7 +11,6 @@ export default function HomePage({ content, config }: NativeRouteProps) {
   const differs = byId.get("how-this-differs");
   const playback = byId.get("same-page-playback");
   const questions = byId.get("questions");
-  const another = byId.get("convert-another");
   const howSection = byId.get("how-it-works");
   const sampleSection = byId.get("sample-output");
   const closing = byId.get("closing");
@@ -25,7 +24,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
         <HeroTool
           id="tool"
           title={content.h1}
-          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+          lead={<p className="hero-lede">{strings.toolUnderHint}</p>}
         >
           <ConvertTool strings={strings} />
         </HeroTool>
@@ -51,11 +50,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           </div>
         </Section>
 
-        {another ? (
-          <Section id={another.id} title={another.title} lead={Md({ text: another.body })} />
-        ) : null}
-
-        {/* Existing how-it-works, sample and closing stay after the required four. */}
+        {/* Existing how-it-works, sample and one closing stay after the required sections. */}
         {howSection ? (
           <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })}>
             <Points
@@ -86,9 +81,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             title={closing.title}
             line={Md({ text: closing.body })}
             action={
-              <a className="ss-closing-link" href="#convert">
-                Convert a page of music
-              </a>
+              <a className="ss-closing-link" href="#convert">Choose a page of music</a>
             }
           />
         ) : null}

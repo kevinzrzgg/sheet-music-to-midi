@@ -28,7 +28,7 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         <HeroTool
           id="tool"
           title={content.h1}
-          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+          lead={<p className="hero-lede">{strings.toolUnderHint}</p>}
         >
           <div id="converter" className="tool-slot">
             <ConvertTool strings={strings} primaryDownload="musicxml" />
@@ -84,9 +84,9 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
 
         <Closing
           id="closing"
-          title="Convert your PDF"
-          line="Drop the printed-score PDF into the tool above."
-          action={<a className="ss-closing-link" href="#convert">Convert a PDF to MusicXML</a>}
+          title="Choose a page of music"
+          line="PNG · JPG · HEIC · TIFF · WebP · PDF"
+          action={<a className="ss-closing-link" href="#convert">Choose a page of music</a>}
         />
       </main>
       <SiteFooter config={config} />

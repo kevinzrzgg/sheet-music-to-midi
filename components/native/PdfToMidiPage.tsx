@@ -15,12 +15,12 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
   const byId = new Map(sections.map((s) => [s.id, s]));
   const toolSection = byId.get("pdf-to-midi-tool");
   const howSection = byId.get("how-it-works");
-  const sampleSection = byId.get("sample-output");
   const closing = byId.get("back-to-the-tool");
-  const otherSections = sections.filter(
-    (s) => s !== toolSection && s !== howSection && s !== sampleSection && s !== closing,
-  );
+  // The page ends on the closing, so a convinced visitor starts from here.
+  // how-it-works is drawn once below, not again in this list.
+  const otherSections = sections.filter((s) => s !== toolSection && s !== howSection && s !== closing);
   const faq = content.faq ?? [];
+  const strings = uiStringsFor(config.language ?? "en");
   const sampleAside = (
     <figure className="ss-sample-figure">
       <a href="#convert" aria-label="Open the sample page in the converter">
@@ -51,7 +51,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
       <main id="main">
         <HeroTool
           title={content.h1}
-          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+          lead={<p className="hero-lede">{strings.toolUnderHint}</p>}
         >
           <ConvertTool strings={uiStringsFor(config.language ?? "en")} />
         </HeroTool>
@@ -62,20 +62,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
 
         {howSection ? (
           <Section id={howSection.id} title={howSection.title} lead={leadOf(howSection.body)}>
-            <Points
-              ordered
-              items={howItems}
-            />
-          </Section>
-        ) : null}
-
-        {sampleSection ? (
-          <Section
-            id={sampleSection.id}
-            title={sampleSection.title}
-            lead={leadOf(sampleSection.body)}
-            aside={sampleAside}
-          >
+            <Points ordered items={howItems} />
           </Section>
         ) : null}
 
@@ -85,6 +72,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
             id={section.id}
             title={section.title}
             lead={leadOf(section.body)}
+            aside={section.id === "sample-output" ? sampleAside : undefined}
           >
             {section.items?.length ? (
               <Cards>
@@ -110,15 +98,15 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
         ) : null}
 
         {closing ? (
-          <Closing
-            id={closing.id}
-            title={closing.title}
-            line={<Md text={closing.body} />}
-            action={
-              <a className="ss-closing-link" href="#convert">Convert a PDF to MIDI</a>
-            }
-          />
-        ) : null}
+	          <Closing
+	            id={closing.id}
+	            title={closing.title}
+	            line={<Md text={closing.body} />}
+	            action={
+	              <a className="ss-closing-link" href="#convert">Choose a page of music</a>
+	            }
+	          />
+	        ) : null}
       </main>
       <SiteFooter config={config} />
     </div>
