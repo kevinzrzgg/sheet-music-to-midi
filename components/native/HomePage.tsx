@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Container, Section, Points, Cards, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -22,26 +22,13 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     <>
       <SiteHeader config={config} currentPath="/" />
       <main id="main">
-        <div className="hero-band">
-          <Container>
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <h1>{content.h1}</h1>
-                <p className="hero-lede">
-                  <Md text={content.heroText} />
-                </p>
-                <nav className="toc page-anchors" aria-label="On this page">
-                  <a className="toc-link" href="#tool">
-                    Tool
-                  </a>
-                </nav>
-              </div>
-              <div className="tool-card" id="tool">
-                <ConvertTool strings={strings} />
-              </div>
-            </div>
-          </Container>
-        </div>
+        <HeroTool
+          id="tool"
+          title={content.h1}
+          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+        >
+          <ConvertTool strings={strings} />
+        </HeroTool>
 
         {differs ? (
           <Section id={differs.id} title={differs.title} lead={Md({ text: differs.body })} />
@@ -65,16 +52,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
         </Section>
 
         {another ? (
-          <Closing
-            id={another.id}
-            title={another.title}
-            line={Md({ text: another.body })}
-            action={
-              <a className="ss-closing-link" href="#converter">
-                Choose a page of music
-              </a>
-            }
-          />
+          <Section id={another.id} title={another.title} lead={Md({ text: another.body })} />
         ) : null}
 
         {/* Existing how-it-works, sample and closing stay after the required four. */}
@@ -108,8 +86,8 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             title={closing.title}
             line={Md({ text: closing.body })}
             action={
-              <a className="ss-closing-link" href="#converter">
-                Choose a page of music
+              <a className="ss-closing-link" href="#convert">
+                Convert a page of music
               </a>
             }
           />

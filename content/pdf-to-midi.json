@@ -2,7 +2,7 @@
   "title": "PDF to MIDI — Convert a PDF Score Free Online",
   "description": "Turn a PDF of sheet music into a playable MIDI file in your browser. Free, no signup, recognition on your own device, with real sample output as proof.",
   "h1": "PDF to MIDI",
-  "heroText": "Upload a PDF of sheet music and get a playable MIDI file back — free, no sign-up, and the optical music recognition runs right here in your browser on your own device.",
+  "heroText": "PDF of printed music. Nothing leaves your device ([privacy](/privacy/)).",
   "ctas": [],
   "sections": [
     {
@@ -88,7 +88,7 @@
   "faq": [
     {
       "question": "Can a PDF be converted directly to MIDI?",
-      "answer": "Yes. Upload the PDF of sheet music, the tool reads the notation with optical music recognition, and you get a playable MIDI file."
+      "answer": "Yes, when the PDF is not password-locked. A locked file is refused until you remove the password and upload it again."
     },
     {
       "question": "Can I download from the free tier?",

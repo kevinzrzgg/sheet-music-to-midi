@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Container, Section, Points, Cards } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
 import { Md } from "./Md";
 import ConvertTool from "./ConvertTool";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -25,21 +25,15 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
     <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        <div className="hero-band">
-          <Container>
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <h1>{content.h1}</h1>
-                <p className="hero-lede">
-                  <Md text={content.heroText} />
-                </p>
-              </div>
-            </div>
-            <div id="converter" className="tool-slot">
-              <ConvertTool strings={strings} primaryDownload="musicxml" />
-            </div>
-          </Container>
-        </div>
+        <HeroTool
+          id="tool"
+          title={content.h1}
+          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+        >
+          <div id="converter" className="tool-slot">
+            <ConvertTool strings={strings} primaryDownload="musicxml" />
+          </div>
+        </HeroTool>
 
         {converter ? (
           <Section id={converter.id === "how-to-convert" ? converter.id : "how-to-convert"} title={converter.title} lead={leadOf(converter.body)}>
@@ -87,6 +81,13 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         {rest.map((section) => (
           <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
         ))}
+
+        <Closing
+          id="closing"
+          title="Convert your PDF"
+          line="Drop the printed-score PDF into the tool above."
+          action={<a className="ss-closing-link" href="#convert">Convert a PDF to MusicXML</a>}
+        />
       </main>
       <SiteFooter config={config} />
     </div>

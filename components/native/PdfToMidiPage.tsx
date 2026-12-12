@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Container, Section, Points, Cards, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -49,21 +49,12 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
     <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        <div className="hero-band">
-          <Container>
-            <div className="hero-grid">
-              <div className="hero-copy">
-                <h1>{content.h1}</h1>
-                <p className="hero-lede">
-                  <Md text={content.heroText} />
-                </p>
-              </div>
-              <div className="tool-card">
-                <ConvertTool strings={uiStringsFor(config.language ?? "en")} />
-              </div>
-            </div>
-          </Container>
-        </div>
+        <HeroTool
+          title={content.h1}
+          intro={<p className="hero-lede"><Md text={content.heroText} /></p>}
+        >
+          <ConvertTool strings={uiStringsFor(config.language ?? "en")} />
+        </HeroTool>
 
         {toolSection ? (
           <Section id={toolSection.id} title={toolSection.title} lead={leadOf(toolSection.body)} />
@@ -124,10 +115,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
             title={closing.title}
             line={<Md text={closing.body} />}
             action={
-              <div className="ss-closing-actions">
-                <a className="ss-closing-link" href="#convert">Convert a PDF to MIDI</a>
-                <a className="ss-closing-link" href="/pricing/">See plans and pricing</a>
-              </div>
+              <a className="ss-closing-link" href="#convert">Convert a PDF to MIDI</a>
             }
           />
         ) : null}

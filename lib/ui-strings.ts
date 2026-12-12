@@ -19,7 +19,7 @@ const primary = {
 
   // Tool: input
   toolChooseLabel: "Choose a page of music",
-  toolChooseHint: "Photo, scan or PDF — printed music. It never leaves your device.",
+  toolChooseHint: "Photo, scan or PDF.",
   toolFormats: "PNG · JPG · HEIC · TIFF · PDF",
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
