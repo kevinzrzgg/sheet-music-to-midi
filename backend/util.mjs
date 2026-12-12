@@ -82,10 +82,13 @@ export function anonSetCookie(value) {
 }
 
 // Signed-in caller (Google session cookie smt_session -> sessions/users).
-// A funnel event the Worker itself saw (checkout, checkout_completed,
-// checkout_cancelled, limit_reached): one row in shipsite_events, the table
-// the page's beacons write to, so a step is recorded even when the browser's
-// marker or beacon was lost. Never throws into the caller's response.
+// A funnel event the Worker itself saw (checkout_opened, checkout_error,
+// signin_required, checkout_recovery, checkout_completed, limit_reached):
+// one row in shipsite_events, the table the page's beacons write to, so a
+// step is recorded even when the browser's marker or beacon was lost.
+// Payment names the contract reserves (purchase, refund, checkout_started,
+// checkout_completed) are written with an evs_ id; everything else is evt_.
+// Never throws into the caller's response.
 export async function storeEvent(db, request, name, props = {}) {
   if (!db || !/^[a-z][a-z0-9_]{0,49}$/.test(name)) return false;
   try {
@@ -93,9 +96,11 @@ export async function storeEvent(db, request, name, props = {}) {
     try { path = new URL(request.url).pathname.slice(0, 200); } catch { path = "/"; }
     const cookieToSet = { value: null };
     const sid = anonSubject(request, cookieToSet);
+    const reserved = name === "purchase" || name === "refund" || name === "checkout_started" || name === "checkout_completed";
+    const id = (reserved ? "evs_" : "evt_") + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     await db
       .prepare(`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)`)
-      .bind(crypto.randomUUID(), name, path, JSON.stringify(props).slice(0, 2000), new Date().toISOString(), sid)
+      .bind(id, name, path, JSON.stringify(props).slice(0, 2000), new Date().toISOString(), sid)
       .run();
     return true;
   } catch {

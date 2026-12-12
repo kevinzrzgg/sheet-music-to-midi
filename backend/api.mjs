@@ -224,9 +224,13 @@ export async function handleApi(request, env) {
         const user = { id: row.id, email: info.email ?? null, name: info.name ?? null };
         const checkout = await createCheckoutSession(env, url.origin, pendingPlan, user);
         if (checkout.ok) {
+          await storeEvent(db, request, "checkout_opened", { plan: pendingPlan, source: "google_callback" });
           await storeEvent(db, request, "checkout", { plan: pendingPlan, source: "google_callback" });
-          return finishGoogleSignIn(sid, checkout.url);
+          const response = finishGoogleSignIn(sid, checkout.url);
+          if (checkout.recoveryCookie) response.headers.append("Set-Cookie", checkout.recoveryCookie);
+          return response;
         }
+        await storeEvent(db, request, "checkout_error", { plan: pendingPlan, reason: checkout.reason, source: "google_callback" });
         return finishGoogleSignIn(sid, `/pricing/?checkout=${checkout.reason}`);
       }
       return finishGoogleSignIn(sid, next);

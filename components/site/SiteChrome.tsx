@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { AccountArea } from "@/components/AccountArea";
+import { ResumeCheckout } from "@/components/native/ResumeCheckout";
 import { reportPageView } from "@/lib/events";
 
 /** The brand's staff mark: five staff lines, a clef curve and two noteheads. */
@@ -82,6 +83,7 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
         </nav>
         <AccountArea planName={(planId) => (planId === "pro" ? "Pro" : planId === "studio" ? "Studio" : planId === "free" ? "Free" : planId.charAt(0).toUpperCase() + planId.slice(1))} />
       </div>
+      <ResumeCheckout />
     </header>
   );
 }
