@@ -193,7 +193,7 @@
       "description": "Turn a PDF of sheet music into a playable MIDI file in your browser. Free, no signup, recognition on your own device, with real sample output as proof.",
       "index": true,
       "navLabel": "PDF to MIDI",
-      "lastModified": "2026-12-08",
+      "lastModified": "2026-12-12",
       "canonical": "/pdf-to-midi/"
     },
     {

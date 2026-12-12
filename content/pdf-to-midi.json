@@ -7,57 +7,82 @@
   "sections": [
     {
       "id": "pdf-to-midi-tool",
-      "title": "The sheet music scanner",
-      "body": "Drop your PDF score below. The tool is preset for PDF input, so there is nothing to configure — recognition runs locally on your device and the MIDI file never leaves it until you download it."
+      "title": "The PDF converter on this page",
+      "body": "Drop a printed-score PDF below. Recognition runs in your browser, you can play the result on this page, then download the MIDI. Nothing else to set."
     },
     {
       "id": "how-it-works",
-      "title": "Three steps from pdf sheet music to a midi file",
-      "body": "If it is editable notation you need rather than a sound file, our [guide to turning a PDF score into editable MusicXML](/pdf-to-musicxml/) covers that export.",
+      "title": "From a PDF file to a MIDI download",
+      "body": "A PDF of printed sheet music is the input this page is built for. If you need editable notation instead of a sound file, the [PDF to MusicXML page](/pdf-to-musicxml/) covers that export.",
       "items": [
         {
-          "title": "Upload your PDF score",
-          "body": "Select the PDF file of your sheet music. No account is needed."
+          "title": "Choose the PDF",
+          "body": "Select the PDF of your sheet music. No account is needed."
         },
         {
-          "title": "Recognition runs on your device",
-          "body": "The optical music recognition engine works in your browser — your file is not uploaded to a server."
+          "title": "Recognition stays on your device",
+          "body": "The optical music recognition engine works in your browser. The PDF is not uploaded to a server."
         },
         {
-          "title": "Play and download",
-          "body": "Listen to the recognized result, then download the MIDI file or the MusicXML export, free."
+          "title": "Play, then download",
+          "body": "Listen to the recognized result on this page, then download the MIDI file."
         }
       ]
     },
     {
+      "id": "scanned-vs-exported",
+      "title": "Scanned PDFs and exported PDFs",
+      "body": "A scanned PDF is a picture of the page, so the converter reads the staff lines the way it reads a photo. An exported PDF from notation software is usually cleaner: straight staves, even contrast, and fewer smudges. Both can become MIDI here. A text-only PDF with no music on the page cannot, because there is no notation to read."
+    },
+    {
+      "id": "parts-to-tracks",
+      "title": "How several parts become several tracks",
+      "body": "When the PDF shows more than one staff, each part is kept as its own MIDI track: right hand and left hand, or a choir of voices, stay separate so you can mute one in a DAW. A single-staff lead stays one track. The page plays all of them together before you download, so you can hear whether a part was split the way the score shows."
+    },
+    {
+      "id": "blurry-or-locked",
+      "title": "Blurry or locked PDFs",
+      "body": "A blurry scan, a crooked photo saved as PDF, or faint gray staves leave spots the converter marks as uncertain. Check those bars against the page before you rely on the MIDI. A password-locked or encrypted PDF cannot be read in the browser until you unlock it and save a normal PDF. The file still never leaves your device."
+    },
+    {
+      "id": "listen-before-download",
+      "title": "Listen on this page before you download",
+      "body": "After the PDF is read, this page plays the notes against the score. Hear the line first, then download the MIDI. That playback is the check for a pdf sheet music to midi conversion: you do not have to open another app to know what you got."
+    },
+    {
+      "id": "edit-in-musicxml",
+      "title": "When you need to edit the notes, use MusicXML",
+      "body": "MIDI is the playable file. If a note should be changed in a score editor, download the MusicXML from the same result and open it in MuseScore or another notation program. The [PDF to MusicXML page](/pdf-to-musicxml/) is the longer note on that export. This page stays the place to turn a printed PDF into MIDI."
+    },
+    {
       "id": "sample-output",
-      "title": "Real before-and-after: a PDF score and what we got from it",
-      "body": "Proof beats promises. Below is a public-domain pdf sheet music original alongside the midi file our own tool produced from it — play both and compare. This comparison is marked “pending field test” until our recognition accuracy testing passes its usability threshold; until then we show the output exactly as it comes out, not cherry-picked."
+      "title": "A real PDF score and the MIDI it made",
+      "body": "Below is a public-domain pdf sheet music page alongside the MIDI this converter produced from it. Play both and compare. The comparison stays marked pending field test until recognition testing passes its usability threshold; until then the output is shown as it comes out, not cherry-picked."
     },
     {
       "id": "pdf-input-quality",
-      "title": "What to know about PDF input",
-      "body": "Recognition accuracy depends heavily on the file you give the sheet music scanner.",
+      "title": "What changes the MIDI you get from a PDF",
+      "body": "Recognition follows the file you give it.",
       "items": [
         {
           "title": "Scan quality",
-          "body": "Clean, high-contrast scans with straight staff lines recognize far better than skewed photos or faint copies."
+          "body": "Clean, high-contrast scans with straight staff lines recognize far better than skewed photos or faint copies saved as PDF."
         },
         {
           "title": "Clarity and page count",
-          "body": "Dense pages and many pages at once give the engine more to get wrong. Where the recognition is uncertain, the tool marks the spots so you can check them against the original before downloading."
+          "body": "Dense pages and many pages at once give the engine more to get wrong. Uncertain spots are marked so you can check them against the original before downloading."
         }
       ]
     },
     {
       "id": "free-tier-limits",
-      "title": "When you outgrow the free allowance",
-      "body": "The free tier converts a monthly page allowance, one file at a time. When you reach that limit, upgrading unlocks batch conversions, an autosaved library and more pages — see the [plans and pricing](/pricing/)."
+      "title": "When a long PDF outgrows the free allowance",
+      "body": "The free tier converts a monthly page allowance, one file at a time. A long PDF spends one page of that allowance per page of music. When you reach the limit, a paid plan adds more pages, batch conversions and an autosaved library. Tiers are on [plans and pricing](/pricing/)."
     },
     {
       "id": "back-to-the-tool",
-      "title": "Ready to convert your own PDF?",
-      "body": "Scroll back up and drop your PDF score into the tool to convert it to MIDI now."
+      "title": "Drop your PDF in the converter above",
+      "body": "Scroll back up and drop your printed-score PDF into the tool to hear it, then download the MIDI."
     }
   ],
   "faq": [
