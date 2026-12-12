@@ -49,7 +49,13 @@ const primary = {
   toolDownloadXml: "Download MusicXML",
   toolReset: "Convert another page",
   toolQuotaLeft: "{n} of {m} free pages left this month",
-  toolPlaybackHint: "Compare this playback against your sheet before you download.",
+  toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
+  toolCheckHeading: "Check the notes",
+  toolCheckHint: "Each row is one recognized note, in the order it plays. Click a row to hear that note before you download.",
+  toolCheckNote: "Note",
+  toolCheckPitch: "Pitch",
+  toolCheckBeat: "Beat",
+  toolCheckLength: "Length",
 
   // Tool: errors
   toolErrorNoStaff: "No readable staff lines. A clean, evenly lit page of printed music works best — handwriting and heavy shadows are outside what the engine reads.",

@@ -269,6 +269,12 @@ a { color: var(--accent); }
 .btn-play:hover { background: #0a4234; }
 .tool-playback { display: grid; gap: 8px; }
 .tool-playback-hint { margin: 0; font-size: var(--type-small); color: var(--muted); }
+.note-check { display: grid; gap: 6px; }
+.note-check-title { margin: 0; font-size: var(--type-body-s); }
+.note-check-table { width: 100%; border-collapse: collapse; font-size: var(--type-small); font-variant-numeric: tabular-nums; }
+.note-check-table th, .note-check-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.note-check-play { min-height: 36px; min-width: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.page-anchors { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .tool-seek {
   appearance: none;
   width: 100%;

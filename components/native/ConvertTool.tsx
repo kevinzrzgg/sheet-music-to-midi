@@ -219,6 +219,28 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     if (playing) { stopAudio(); } else { play(position); }
   };
 
+  const previewNote = (midi: number) => {
+    stopAudio();
+    const AudioCtor: typeof AudioContext | undefined =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) return;
+    const ctx = new AudioCtor();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const when = ctx.currentTime + 0.02;
+    osc.type = "triangle";
+    osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(0.22, when + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.45);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(when);
+    osc.stop(when + 0.5);
+    const stop = () => { try { osc.stop(); } catch { /* already stopped */ } void ctx.close(); };
+    audioRef.current = { ctx, stop, length: 0.5 };
+    window.setTimeout(() => { if (audioRef.current?.ctx === ctx) stopAudio(); }, 520);
+  };
+
   const seekTo = (fraction: number) => {
     const res = result;
     if (!res) return;
@@ -584,6 +606,47 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
             />
             <output className="tool-position">{formatTime(position)}</output>
           </div>
+          {result && result.notes.length > 0 ? (
+            <div className="note-check" role="region" aria-label={t.toolCheckHeading}>
+              <h4 className="note-check-title">{t.toolCheckHeading}</h4>
+              <p className="tool-playback-hint">{t.toolCheckHint}</p>
+              <div className="ss-scroll">
+                <table className="note-check-table">
+                  <thead>
+                    <tr>
+                      <th>{t.toolCheckNote}</th>
+                      <th>{t.toolCheckPitch}</th>
+                      <th>{t.toolCheckBeat}</th>
+                      <th>{t.toolCheckLength}</th>
+                      <th>{t.toolPlay}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(() => {
+                      let beat = 1;
+                      return result.notes.map((note, i) => {
+                        const start = beat;
+                        beat += note.duration;
+                        return (
+                      <tr key={`${note.midi}-${note.x}-${i}`} onClick={() => previewNote(note.midi)} style={{ cursor: "pointer" }}>
+                        <td>{i + 1}</td>
+                        <td>{pitchName(note.midi)}</td>
+                        <td>{start.toFixed(1)}</td>
+                        <td>{note.duration.toFixed(1)}</td>
+                        <td>
+                          <button type="button" className="note-check-play" aria-label={`${t.toolPlay} ${pitchName(note.midi)}`} onClick={() => previewNote(note.midi)}>
+                            {t.toolPlay}
+                          </button>
+                        </td>
+                      </tr>
+                        );
+                      });
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
           <div className="tool-downloads">
             {primaryDownload === "musicxml" ? (
               <>
@@ -647,6 +710,13 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       ) : null}
     </div>
   );
+}
+
+function pitchName(midi: number): string {
+  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const n = Math.round(midi);
+  const octave = Math.floor(n / 12) - 1;
+  return `${names[((n % 12) + 12) % 12]}${octave}`;
 }
 
 function formatTime(seconds: number): string {

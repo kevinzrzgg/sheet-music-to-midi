@@ -30,9 +30,13 @@ export default function HomePage({ content, config }: NativeRouteProps) {
                 <p className="hero-lede">
                   <Md text={content.heroText} />
                 </p>
+                <nav className="toc page-anchors" aria-label="On this page">
+                  <a className="toc-link" href="#tool">
+                    Tool
+                  </a>
+                </nav>
               </div>
-              <div className="tool-card" id="converter">
-                <span id="tool" className="anchor" />
+              <div className="tool-card" id="tool">
                 <ConvertTool strings={strings} />
               </div>
             </div>
