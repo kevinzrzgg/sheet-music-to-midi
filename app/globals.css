@@ -475,8 +475,20 @@ a { color: var(--accent); }
 .cycle-btn[aria-pressed="true"] { background: var(--accent); color: #f5f8f4; }
 .cycle-btn:not([aria-pressed="true"]):hover { background: var(--surface-hover, #ece8dc); }
 .cycle-btn:active { background: #0b463a; }
-.plans-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.plans-grid { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* A 3-column point list sits on the same tracks as the plan cards. The kit
+   reserves 1.25em for the bullet inside each cell, which starts column 3
+   about 14px right of the card. Pull the marker out so the text starts on
+   the card's column line. */
+.ss-section.ss-lines .ss-points[data-columns="3"] > li {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ss-section.ss-lines .ss-points[data-columns="3"] > li::before {
+  position: absolute;
+  inset-inline-start: -1.25em;
+}
 .plan-card {
   background: var(--surface); border-radius: var(--radius-card, 12px);
   padding: 20px; display: flex; flex-direction: column; gap: 10px;
