@@ -30,10 +30,56 @@ export type OmrResult = {
 
 export class OmrError extends Error {
   kind: "no_staff" | "decode" | "too_large";
-  constructor(kind: OmrError["kind"], message?: string) {
+  /** MIME or extension label for a file the browser could not decode, when known. */
+  fileKind?: string;
+  constructor(kind: OmrError["kind"], message?: string, fileKind?: string) {
     super(message ?? kind);
     this.kind = kind;
+    this.fileKind = fileKind;
   }
+}
+
+const RASTER_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "image/bmp", "image/x-ms-bmp"]);
+const RASTER_EXT = /\.(jpe?g|png|webp|gif|bmp)$/i;
+const HEIC_EXT = /\.(heic|heif)$/i;
+const TIFF_EXT = /\.(tiff?)$/i;
+
+/** Label a file from its MIME, then its extension, so an error can name the type. */
+export function fileKindLabel(file: File): string | undefined {
+  const type = (file.type || "").toLowerCase();
+  const name = file.name || "";
+  if (type === "application/pdf" || /\.pdf$/i.test(name)) return "PDF";
+  if (type === "image/heic" || type === "image/heif" || HEIC_EXT.test(name)) return "HEIC";
+  if (type === "image/tiff" || type === "image/tif" || TIFF_EXT.test(name)) return "TIFF";
+  if (type === "image/jpeg" || type === "image/jpg" || /\.jpe?g$/i.test(name)) return "JPEG";
+  if (type === "image/png" || /\.png$/i.test(name)) return "PNG";
+  if (type === "image/webp" || /\.webp$/i.test(name)) return "WEBP";
+  if (type === "image/gif" || /\.gif$/i.test(name)) return "GIF";
+  if (type === "image/bmp" || type === "image/x-ms-bmp" || /\.bmp$/i.test(name)) return "BMP";
+  if (type.startsWith("image/")) return type.slice(6).toUpperCase();
+  const ext = name.match(/\.([a-z0-9]{1,8})$/i);
+  return ext ? ext[1].toUpperCase() : undefined;
+}
+
+function isHeic(file: File): boolean {
+  const type = (file.type || "").toLowerCase();
+  return type === "image/heic" || type === "image/heif" || HEIC_EXT.test(file.name || "");
+}
+
+function isTiff(file: File): boolean {
+  const type = (file.type || "").toLowerCase();
+  return type === "image/tiff" || type === "image/tif" || TIFF_EXT.test(file.name || "");
+}
+
+function isKnownRaster(file: File): boolean {
+  const type = (file.type || "").toLowerCase();
+  return RASTER_TYPES.has(type) || RASTER_EXT.test(file.name || "");
+}
+
+function decodeFailure(file: File): OmrError {
+  const kind = fileKindLabel(file);
+  console.warn(`omr decode failed: type=${file.type || "empty"} ext=${kind ?? "unknown"}`);
+  return new OmrError("decode", undefined, kind);
 }
 
 export const MAX_IMAGE_WIDTH = 1600;
@@ -50,28 +96,169 @@ function drawToCanvas(source: ImageBitmap | HTMLCanvasElement, maxWidth: number)
   return canvas;
 }
 
+/** Try the browser's own decoder. Returns null when the type is not decodable here. */
+async function bitmapFromFile(file: File): Promise<ImageBitmap | null> {
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    return null;
+  }
+}
+
+type HeicConverter = (opts: { blob: Blob; toType: string; quality?: number }) => Promise<Blob | Blob[]>;
+
+/**
+ * heic2any ships as a UMD bundle with no ESM default export. Load it as a
+ * classic script so the browser gets the same global the decode test uses.
+ */
+function loadHeic2any(): Promise<HeicConverter> {
+  const existing = (globalThis as { heic2any?: HeicConverter }).heic2any;
+  if (existing) return Promise.resolve(existing);
+  return new Promise((resolve, reject) => {
+    const prior = document.querySelector<HTMLScriptElement>("script[data-heic2any]");
+    const script = prior ?? document.createElement("script");
+    const finish = () => {
+      const fn = (globalThis as { heic2any?: HeicConverter }).heic2any;
+      if (fn) resolve(fn);
+      else reject(new Error("heic2any missing"));
+    };
+    script.addEventListener("load", finish, { once: true });
+    script.addEventListener("error", () => reject(new Error("heic2any load failed")), { once: true });
+    if (!prior) {
+      script.src = "/vendor/heic2any.js";
+      script.async = true;
+      script.dataset.heic2any = "1";
+      document.head.appendChild(script);
+    } else if ((globalThis as { heic2any?: HeicConverter }).heic2any) {
+      finish();
+    }
+  });
+}
+
+/** HEIC/HEIF the browser cannot decode: convert to JPEG on the device, then bitmap it. */
+async function bitmapFromHeic(file: File): Promise<ImageBitmap | null> {
+  const native = await bitmapFromFile(file);
+  if (native) return native;
+  try {
+    const heic2any = await loadHeic2any();
+    const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
+    const blob = Array.isArray(converted) ? converted[0] : converted;
+    return await bitmapFromFile(new File([blob], "page.jpg", { type: "image/jpeg" }));
+  } catch {
+    return null;
+  }
+}
+
+type UtifApi = {
+  decode: (buff: ArrayBuffer) => { width?: number; height?: number }[];
+  decodeImage: (buff: ArrayBuffer, img: { width?: number; height?: number }) => void;
+  toRGBA8: (img: { width?: number; height?: number }) => Uint8Array;
+};
+
+/**
+ * UTIF is a UMD script: `module.exports` when webpack bundles it, `self.UTIF`
+ * when the browser loads the file as a classic script. The bundled export has
+ * no decode(), so load the script (and pako, which it needs for compressed
+ * pages) the same way as heic2any.
+ */
+function loadUtif(): Promise<UtifApi> {
+  const existing = (globalThis as { UTIF?: UtifApi }).UTIF;
+  if (existing && typeof existing.decode === "function") return Promise.resolve(existing);
+  const load = (src: string, mark: string) =>
+    new Promise<void>((resolve, reject) => {
+      const prior = document.querySelector<HTMLScriptElement>(`script[data-${mark}]`);
+      if (prior && (prior.dataset.ready === "1" || (globalThis as { UTIF?: UtifApi }).UTIF?.decode)) {
+        resolve();
+        return;
+      }
+      const script = prior ?? document.createElement("script");
+      script.addEventListener("load", () => {
+        script.dataset.ready = "1";
+        resolve();
+      }, { once: true });
+      script.addEventListener("error", () => reject(new Error(`${mark} load failed`)), { once: true });
+      if (!prior) {
+        script.src = src;
+        script.async = false;
+        script.dataset[mark] = "1";
+        document.head.appendChild(script);
+      }
+    });
+  return load("/vendor/pako.min.js", "pako")
+    .then(() => load("/vendor/UTIF.js", "utif"))
+    .then(() => {
+      const api = (globalThis as { UTIF?: UtifApi }).UTIF;
+      if (!api || typeof api.decode !== "function") throw new Error("UTIF missing");
+      return api;
+    });
+}
+
+/** TIFF the browser cannot decode: read the first page with UTIF on the device. */
+async function bitmapFromTiff(file: File): Promise<ImageBitmap | null> {
+  const native = await bitmapFromFile(file);
+  if (native) return native;
+  try {
+    const UTIF = await loadUtif();
+    const buffer = await file.arrayBuffer();
+    const pages = UTIF.decode(buffer);
+    if (!pages.length) return null;
+    const page = pages[0];
+    UTIF.decodeImage(buffer, page);
+    const rgba = UTIF.toRGBA8(page);
+    if (!page.width || !page.height) return null;
+    const raw = document.createElement("canvas");
+    raw.width = page.width;
+    raw.height = page.height;
+    const ctx = raw.getContext("2d");
+    if (!ctx) return null;
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba), page.width, page.height), 0, 0);
+    return await createImageBitmap(raw);
+  } catch {
+    return null;
+  }
+}
+
+function canvasFromBitmap(bitmap: ImageBitmap): HTMLCanvasElement {
+  if (bitmap.width * bitmap.height > 40_000_000) {
+    bitmap.close?.();
+    throw new OmrError("too_large");
+  }
+  const canvas = drawToCanvas(bitmap, MAX_IMAGE_WIDTH);
+  bitmap.close?.();
+  return canvas;
+}
+
 /** Decode any image file, or the first page of a PDF, at working resolution. */
 export async function decodeSource(file: File, onStage: (s: Stage) => void): Promise<HTMLCanvasElement> {
   onStage("load");
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-    const pdfjs = await import("pdfjs-dist");
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
-    const data = new Uint8Array(await file.arrayBuffer());
-    const doc = await pdfjs.getDocument({ data }).promise;
-    const page = await doc.getPage(1);
-    const base = page.getViewport({ scale: 1 });
-    const scale = Math.min(3, MAX_IMAGE_WIDTH / base.width);
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
-    await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport } as never).promise;
-    await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
-    return canvas;
+    try {
+      const pdfjs = await import("pdfjs-dist");
+      pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+      const data = new Uint8Array(await file.arrayBuffer());
+      const doc = await pdfjs.getDocument({ data }).promise;
+      const page = await doc.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const scale = Math.min(3, MAX_IMAGE_WIDTH / base.width);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport } as never).promise;
+      await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
+      return canvas;
+    } catch (error) {
+      if (error instanceof OmrError) throw error;
+      throw decodeFailure(file);
+    }
   }
-  const bitmap = await createImageBitmap(file);
-  if (bitmap.width * bitmap.height > 40_000_000) throw new OmrError("too_large");
-  return drawToCanvas(bitmap, MAX_IMAGE_WIDTH);
+  let bitmap: ImageBitmap | null = null;
+  if (isHeic(file)) bitmap = await bitmapFromHeic(file);
+  else if (isTiff(file)) bitmap = await bitmapFromTiff(file);
+  else if (isKnownRaster(file) || !(file.type || file.name)) bitmap = await bitmapFromFile(file);
+  else bitmap = await bitmapFromFile(file);
+  if (!bitmap) throw decodeFailure(file);
+  return canvasFromBitmap(bitmap);
 }
 
 function grayscale(canvas: HTMLCanvasElement): { w: number; h: number; gray: Uint8Array } {
@@ -244,7 +431,7 @@ function diatonicToMidi(d: number): number {
   return 64 + octave * 12 + DIATONIC_SEMITONES[step];
 }
 
-type Blob = { x0: number; y0: number; x1: number; y1: number; size: number };
+type NoteBlob = { x0: number; y0: number; x1: number; y1: number; size: number };
 
 /**
  * Filled quarter-note template, slightly oval, about one staff space wide.
@@ -274,8 +461,8 @@ function noteheadTemplate(spacing: number): { tw: number; th: number; mask: Uint
  * stay in the picture, so a head sitting on a line still scores; the clef and
  * barlines do not match a filled oval closely enough to pass the cutoff.
  */
-function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[]): { blobs: Blob[]; staffOf: number[] } {
-  const blobs: Blob[] = [];
+function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[]): { blobs: NoteBlob[]; staffOf: number[] } {
+  const blobs: NoteBlob[] = [];
   const staffOf: number[] = [];
   const CUTOFF = 0.62;
   for (const [si, staff] of staves.entries()) {

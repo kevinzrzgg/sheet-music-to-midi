@@ -5,8 +5,7 @@
 // meters the free pages a month.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { decodeSource, OmrError, recognize, writeMidi, writeMusicXml } from "@/lib/omr";
-import type { OmrResult, Stage } from "@/lib/omr";
+import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
@@ -24,6 +23,18 @@ type FileState = { file: File; name: string };
 const MAX_FILE_MB = 25;
 const FREE_PAGES = 3;
 const BATCH_MAX = 10;
+
+function messageFor(error: unknown, file: File, t: UiStrings): string {
+  if (error instanceof OmrError && error.kind === "no_staff") return t.toolErrorNoStaff;
+  if (error instanceof OmrError && error.kind === "too_large") {
+    return formatMessage(t.toolErrorTooLarge, { limit: `${MAX_FILE_MB} MB` });
+  }
+  if (error instanceof OmrError && error.kind === "decode") {
+    const type = error.fileKind || fileKindLabel(file) || "this";
+    return formatMessage(t.toolErrorDecode, { type, limit: `${MAX_FILE_MB} MB` });
+  }
+  return t.toolErrorGeneric;
+}
 
 // The entry offer, straight from the pricing contract (Pro, first month $1).
 const OFFER = {
@@ -58,6 +69,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [decodeFailed, setDecodeFailed] = useState(false);
   const [limitHit, setLimitHit] = useState(false);
   // Which upgrade prompt is on screen: the pages/month, batch or library limit.
   const [prompt, setPrompt] = useState<"pages" | "batch" | "library" | null>(null);
@@ -129,6 +141,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     setExtras([]);
     setBatchNote(null);
     setLibraryState("idle");
+    setDecodeFailed(false);
     setPhase("idle");
     setStage(null);
     setPosition(0);
@@ -147,6 +160,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     setExtras([]);
     setBatchNote(null);
     setLibraryState("idle");
+    setDecodeFailed(false);
     setPhase("idle");
     setPosition(0);
     setFileState({ file, name: file.name });
@@ -317,8 +331,21 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       setPosition(0);
       return { res, mUrl, xUrl };
     } catch (e) {
-      // A page with no notes, or a failed read, still shows the result area:
-      // heading, stats, staff message, playback, both downloads and a retry.
+      const failedDecode = e instanceof OmrError && e.kind === "decode";
+      setError(messageFor(e, target.file, t));
+      setDecodeFailed(failedDecode);
+      if (failedDecode) {
+        // An unreadable file is not a recognized page. Stay in the error state
+        // so the visitor sees the file type and can load the sample in one tap.
+        setResult(null);
+        setMidiUrl(null);
+        setXmlUrl(null);
+        setPhase("error");
+        setPosition(0);
+        return null;
+      }
+      // A page with no notes still shows the result area: heading, stats, staff
+      // message, playback, both downloads and a retry.
       const empty: OmrResult = {
         noteCount: 0,
         keyName: "—",
@@ -332,13 +359,6 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       setXmlUrl("");
       setPhase("done");
       setPosition(0);
-      if (e instanceof OmrError) {
-        if (e.kind === "no_staff") setError(t.toolErrorNoStaff);
-        else if (e.kind === "too_large") setError(formatMessage(t.toolErrorTooLarge, { limit: `${MAX_FILE_MB} MB` }));
-        else setError(t.toolErrorGeneric);
-      } else {
-        setError(t.toolErrorGeneric);
-      }
       return { res: empty, mUrl: "", xUrl: "" };
     }
   };
@@ -372,19 +392,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       setExtras(rest);
       const left = queue.length - done.length;
       if (left > 0) setBatchNote(formatMessage(t.toolBatchSkipped, { n: left }));
-    } else {
-      // Nothing converted: keep the result area, the no-staff message and a retry.
-      setResult((current) => current ?? {
-        noteCount: 0,
-        keyName: "—",
-        timeSig: "—",
-        notes: [],
-        staves: [],
-        draw: { headXs: [], headYs: [], wholeFlags: [] },
-      });
-      setPhase("done");
-      setError((current) => current ?? t.toolErrorGeneric);
     }
+    // A failed decode already set the typed error and cleared the result.
+    // Do not replace that with a blank recognized page or the generic string.
   };
 
   // The library is a Pro entitlement: a free visitor who taps Save gets the prompt.
@@ -495,14 +505,14 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
             type="file"
             multiple
             data-tool-input="source"
-            accept="image/*,application/pdf"
+            accept="image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp"
             onChange={(e) => pickFiles(e.target.files)}
           />
           <span className="tool-choose-title">{t.toolChooseLabel}</span>
           <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : "PNG · JPG · PDF"}</span>
+          <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
           <button type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
             {t.toolChooseButton}
           </button>
@@ -539,7 +549,12 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
         {error && prompt !== "pages" ? (
           <div className="tool-error-row" role="alert" data-tool-error>
             <p className="tool-error">{error}</p>
-            <button type="button" className="btn-ghost" onClick={() => void convert()}>{t.toolRetry}</button>
+            <button type="button" className="btn-ghost" onClick={loadSample}>{t.toolSample}</button>
+            {decodeFailed ? (
+              <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
+            ) : (
+              <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+            )}
           </div>
         ) : null}
         {prompt === "pages" ? (
@@ -679,7 +694,12 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
           {error || (result && !result.noteCount) ? (
             <div className="tool-error-row" role="alert">
               <p className="tool-error">{error ?? t.toolErrorNoStaff}</p>
-              <button type="button" className="btn-ghost" onClick={() => void convert()}>{t.toolRetry}</button>
+              <button type="button" className="btn-ghost" onClick={loadSample}>{t.toolSample}</button>
+              {decodeFailed ? (
+                <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
+              ) : (
+                <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+              )}
             </div>
           ) : null}
           {/* The value just landed: one inline entry-offer card under the result, never a dialog. */}

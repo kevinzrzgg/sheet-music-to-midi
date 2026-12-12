@@ -20,6 +20,7 @@ const primary = {
   // Tool: input
   toolChooseLabel: "Choose a page of music",
   toolChooseHint: "Photo, scan or PDF — printed music. It never leaves your device.",
+  toolFormats: "PNG · JPG · HEIC · TIFF · PDF",
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
   toolSample: "Load the sample page",
@@ -60,6 +61,7 @@ const primary = {
   // Tool: errors
   toolErrorNoStaff: "No readable staff lines. A clean, evenly lit page of printed music works best — handwriting and heavy shadows are outside what the engine reads.",
   toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
+  toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
   toolErrorQuota: "You have used all {n} free pages this month.",
   toolUpgradeCta: "Get Pro — $1 first month, then $6/month",
