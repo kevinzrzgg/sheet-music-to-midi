@@ -10,6 +10,7 @@ import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { AccountArea } from "@/components/AccountArea";
 import { ResumeCheckout } from "@/components/native/ResumeCheckout";
+import { SiteEvents } from "@/components/SiteEvents";
 import { reportPageView } from "@/lib/events";
 
 /** The brand's staff mark: five staff lines, a clef curve and two noteheads. */
@@ -64,6 +65,7 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
   }));
   return (
     <header className="site-header">
+      <SiteEvents />
       <a className="skip-link" href="#main">{t.skipToContent}</a>
       <div className="ss-container header-row">
         <Link href="/" className="brand-link" aria-label="Sheet Music to MIDI — home">

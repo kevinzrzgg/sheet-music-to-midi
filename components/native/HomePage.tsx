@@ -32,6 +32,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
                 </p>
               </div>
               <div className="tool-card" id="converter">
+                <span id="tool" className="anchor" />
                 <ConvertTool strings={strings} />
               </div>
             </div>

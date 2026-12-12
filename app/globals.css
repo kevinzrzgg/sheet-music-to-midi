@@ -51,6 +51,32 @@ body { font-size: var(--type-body); }
   margin: 0 auto;
   padding-inline: var(--space-3);
 }
+/* The page's own .ss-container caps a kit Section's child at 1180px and
+   recentres it, so the heading starts 27px left of the feature line the
+   hero and the comparison already share. Keep the kit's placement: the
+   container fills the feature column and only pads inside it. */
+.ss-section.ss-lines > .ss-container {
+  box-sizing: border-box;
+  grid-column: feature;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+/* The kit's .ss-plans is a card grid. On a Section it would replace the
+   named line tracks, so the heading starts at the window instead of the
+   feature line the other blocks share. Keep the line grid; the cards
+   already grid themselves inside the container. */
+.ss-section.ss-lines.ss-plans {
+  grid-template-columns: var(--ss-lines);
+  gap: 0;
+}
+/* A plans section inside main is itself a line grid, so main places it on
+   the full track. Without that, the section's own feature line starts at
+   the window and the heading sits left of the edge the other blocks share. */
+:where(main) > .ss-section.ss-lines.ss-plans {
+  grid-column: full;
+}
 
 h1 { font-size: var(--type-display); line-height: 1.15; margin: 0 0 var(--space-2); }
 h2 { font-size: var(--type-heading); line-height: 1.25; margin: 0 0 var(--space-2); }

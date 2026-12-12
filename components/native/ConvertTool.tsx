@@ -455,7 +455,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const playhead = playheadX !== null && result ? (result.draw.headXs.length ? Math.max(0, Math.min(1, playheadX)) : null) : null;
 
   return (
-    <div className="tool-card" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
+    <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
       <div className="tool-input">
         <p className="tool-choose-hint">{t.toolChooseHint}</p>
         <label

@@ -123,7 +123,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             <p className="lead">{Md({ text: content.heroText })}</p>
           </section>
         </Container>
-        <Section id="plans" title={plans?.title}>
+        <Section id="plans" className="ss-plans" title={plans?.title}>
           {plans ? (
             <PlanCycle monthly={cycleCards(plans.items ?? [], "monthly")} annual={cycleCards(plans.items ?? [], "annual")} />
           ) : null}

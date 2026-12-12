@@ -42,7 +42,7 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         </div>
 
         {converter ? (
-          <Section id={converter.id} title={converter.title} lead={leadOf(converter.body)}>
+          <Section id={converter.id === "how-to-convert" ? converter.id : "how-to-convert"} title={converter.title} lead={leadOf(converter.body)}>
             <Points
               ordered
               items={(converter.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }))}
@@ -51,11 +51,11 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         ) : null}
 
         {edit ? (
-          <Section id={edit.id} title={edit.title} lead={leadOf(edit.body)} />
+          <Section id={edit.id === "what-is-musicxml" ? edit.id : "what-is-musicxml"} title={edit.title} lead={leadOf(edit.body)} />
         ) : null}
 
         {poor ? (
-          <Section id={poor.id} title={poor.title} lead={leadOf(poor.body)}>
+          <Section id={poor.id === "accuracy-tips" ? poor.id : "accuracy-tips"} title={poor.title} lead={leadOf(poor.body)}>
             <Cards>
               {(poor.items ?? []).map((item) => (
                 <article key={item.title}>

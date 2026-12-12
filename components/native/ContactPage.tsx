@@ -26,6 +26,9 @@ export default function ContactPage({
           <section className="page-hero">
             <h1>{content.h1}</h1>
             <p className="lead"><Md text={content.heroText} /></p>
+            <p className="page-updated">
+              Last updated <time dateTime="2026-12-07">7 December 2026</time>
+            </p>
           </section>
         </Container>
         <Section
