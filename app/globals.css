@@ -530,3 +530,8 @@ a { color: var(--accent); }
 /* One line beside the offers: refund and cancel terms, this week's real results */
 .offer-note { max-width: 62ch; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .offer-note a { color: var(--accent); }
+
+.recovery-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--line, #d8d4c8); border-radius: 10px; background: var(--paper, #f4f2eb); }
+.offer-dismiss { background: transparent; border: 1px solid var(--line, #d8d4c8); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }
+.recovery-banner p { margin: 0; flex: 1 1 16rem; }
+.recovery-banner form { margin: 0; }

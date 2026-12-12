@@ -123,14 +123,34 @@ export async function entitlement(db, request, user) {
   return { tier: "free", customerId: null, userId: null };
 }
 
-/** Create a Stripe Checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
-export async function createCheckoutSession(env, origin, planId, user) {
-  if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
-  const plan = PLANS[planId];
-  if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
-  if (!user?.id) return { ok: false, reason: "signin_required" };
-  const priceId = env[PRICE_VAR[plan.id]];
-  if (!priceId) return { ok: false, reason: "price_missing" };
+// Stripe requires expires_at for after_expiration.recovery. Two hours is the
+// contract window (Stripe's least is 30 minutes). A country that still rejects
+// recovery is retried without it so the paid button never dies on that field.
+const CHECKOUT_TTL_SECONDS = 2 * 60 * 60;
+
+function recoveryCookie(planId) {
+  const exp = Date.now() + CHECKOUT_TTL_SECONDS * 1000;
+  return `smt_recovery=${encodeURIComponent(planId)}:${exp}; Path=/; Max-Age=${CHECKOUT_TTL_SECONDS}; SameSite=Lax; Secure`;
+}
+
+export function clearRecoveryCookie() {
+  return "smt_recovery=; Path=/; Max-Age=0; SameSite=Lax; Secure";
+}
+
+/** { plan, exp } from the recovery cookie, or null when missing, unknown or past its real expiry. */
+export function readRecovery(request) {
+  const raw = getCookie(request, "smt_recovery");
+  if (!raw) return null;
+  const decoded = decodeURIComponent(raw);
+  const cut = decoded.lastIndexOf(":");
+  if (cut < 1) return null;
+  const plan = decoded.slice(0, cut);
+  const exp = Number(decoded.slice(cut + 1));
+  if (!PLANS[plan] || plan === "free" || !Number.isFinite(exp) || exp <= Date.now()) return null;
+  return { plan, exp };
+}
+
+function sessionParams(origin, plan, user, priceId, { recovery, consent }) {
   const params = {
     mode: "subscription",
     "line_items[0][price]": priceId,
@@ -139,28 +159,63 @@ export async function createCheckoutSession(env, origin, planId, user) {
     cancel_url: `${origin}/api/pay/cancel?session_id={CHECKOUT_SESSION_ID}`,
     "metadata[shipsite_tier_id]": plan.id,
     "subscription_data[metadata][shipsite_tier_id]": plan.id,
-    "after_expiration[recovery][enabled]": "true",
     client_reference_id: user.id,
+    expires_at: String(Math.floor(Date.now() / 1000) + CHECKOUT_TTL_SECONDS),
   };
+  if (recovery) params["after_expiration[recovery][enabled]"] = "true";
+  // "auto" asks the buyer once whether a reminder may be sent. A country that
+  // rejects the field is retried without it so the paid button still opens.
+  if (consent) params["consent_collection[promotions]"] = "auto";
   if (user.email) params.customer_email = user.email;
+  return params;
+}
+
+/** Create a Stripe Checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
+export async function createCheckoutSession(env, origin, planId, user) {
+  if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
+  const plan = PLANS[planId];
+  if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
+  if (!user?.id) return { ok: false, reason: "signin_required" };
+  const priceId = env[PRICE_VAR[plan.id]];
+  if (!priceId) return { ok: false, reason: "price_missing" };
   // The intro price ($1 first month) rides a promotion code on a first-period
   // coupon; the code is restricted to a customer's first transaction. A rejected
   // code must not strand the visitor: Stripe's page still offers the code field.
+  // Recovery is asked for first; a country that rejects it still gets a session.
   const promo = plan.intro_price_usd ? env.STRIPE_PROMO_FIRST_MONTH : "";
-  const attempts = promo
-    ? [{ ...params, "discounts[0][promotion_code]": promo }, { ...params, allow_promotion_codes: "true" }]
-    : [{ ...params, allow_promotion_codes: "true" }];
+  // consent_collection.promotions is not available in this account's country
+  // (Stripe 400). Sending it first is what made the paid button fail, so it is
+  // never the first attempt. Recovery stays on; a rejected recovery is retried off.
+  const bases = [
+    sessionParams(origin, plan, user, priceId, { recovery: true, consent: false }),
+    sessionParams(origin, plan, user, priceId, { recovery: false, consent: false }),
+  ];
+  const attempts = [];
+  for (const base of bases) {
+    if (promo) attempts.push({ ...base, "discounts[0][promotion_code]": promo });
+    attempts.push({ ...base, allow_promotion_codes: "true" });
+  }
   let last = null;
   for (const attempt of attempts) {
     try {
       const session = await stripe(env, "checkout/sessions", attempt);
-      if (session?.url) return { ok: true, url: session.url, plan: plan.id, discount: attempt["discounts[0][promotion_code]"] ?? null };
+      if (session?.url) {
+        return {
+          ok: true,
+          url: session.url,
+          plan: plan.id,
+          sessionId: session.id ?? null,
+          expiresAt: Number(session.expires_at) || Number(attempt.expires_at),
+          recovery: attempt["after_expiration[recovery][enabled]"] === "true",
+          discount: attempt["discounts[0][promotion_code]"] ?? null,
+        };
+      }
     } catch (e) {
       last = e;
       if (e?.message === "payment_not_connected") return { ok: false, reason: "unavailable" };
     }
   }
-  return { ok: false, reason: last?.message === "payment_not_connected" ? "unavailable" : "unavailable" };
+  return { ok: false, reason: last?.message && last.message !== "stripe_error" ? last.message : "unavailable" };
 }
 
 export async function handlePay(path, request, env, db, user) {
@@ -199,22 +254,72 @@ export async function handlePay(path, request, env, db, user) {
     // (Google's page names the account) and is taken on to this same checkout.
     if (!user) {
       const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}`)}`;
+      await storeEvent(db, request, "signin_required", { plan: plan.id, source: "pay_checkout" });
       const accept = request.headers.get("accept") || "";
       // A link pressed in a browser goes on to Google's page whatever its
-      // Accept header; only an explicit JSON caller gets the 401.
-      if (!accept.includes("application/json") || accept.includes("text/html")) return Response.redirect(`${url.origin}${again}`, 302);
-      return err("signin_required", 401, { sign_in_url: again });
+      // Accept header; only an explicit JSON caller gets the 401. The plan they
+      // left is stored either way, so a return visit still sees that offer.
+      const headers = new Headers();
+      headers.append("Set-Cookie", recoveryCookie(plan.id));
+      if (!accept.includes("application/json") || accept.includes("text/html")) {
+        headers.set("location", `${url.origin}${again}`);
+        return new Response(null, { status: 302, headers });
+      }
+      headers.set("content-type", "application/json; charset=utf-8");
+      return new Response(JSON.stringify({ error: "signin_required", sign_in_url: again }), { status: 401, headers });
     }
     const priceId = env[PRICE_VAR[plan.id]];
-    if (!priceId) return err("price_missing", 500, { detail: plan.id });
+    if (!priceId) {
+      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: "price_missing" });
+      return err("price_missing", 500, { detail: plan.id });
+    }
     const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
-    if (!checkout.ok) return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
-    // "Buy" pressed and the hosted page reached: the step is written here, so
-    // it is counted even when the browser's beacon did not go out.
-    await storeEvent(db, request, "checkout", { plan: plan.id, source: "pay_checkout" });
-    // Every entry is a link (header, plan card, paywall): the browser goes on
-    // to the hosted checkout page, never to a JSON body.
-    return Response.redirect(checkout.url, 303);
+    if (!checkout.ok) {
+      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: checkout.reason });
+      return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
+    }
+    // Hosted page opened: counted here so a lost browser beacon still records it.
+    await storeEvent(db, request, "checkout_opened", {
+      plan: plan.id,
+      session_id: checkout.sessionId,
+      expires_at: checkout.expiresAt,
+      recovery: checkout.recovery,
+      source: "pay_checkout",
+    });
+    await storeEvent(db, request, "checkout_started", { plan: plan.id, source: "pay_checkout" });
+    const headers = new Headers({ location: checkout.url });
+    headers.append("Set-Cookie", recoveryCookie(plan.id));
+    return new Response(null, { status: 303, headers });
+  }
+
+  if (path === "/pay/recovery") {
+    const offer = readRecovery(request);
+    if (request.method === "POST") {
+      if (offer) {
+        await storeEvent(db, request, "checkout_recovery_dismissed", { plan: offer.plan, source: "recovery_banner" });
+      }
+      const headers = new Headers({ "content-type": "application/json; charset=utf-8" });
+      headers.append("Set-Cookie", clearRecoveryCookie());
+      return new Response(JSON.stringify({ ok: true, offer: null }), { status: 200, headers });
+    }
+    if (!offer) return json({ offer: null });
+    const plan = PLANS[offer.plan];
+    if (!plan || plan.id === "free") return json({ offer: null });
+    // The banner reads this shape: the plan they left, its real expiry, and the
+    // same checkout link. Nothing here invents a price or a second discount.
+    return json({
+      offer: {
+        plan: plan.id,
+        label: plan.name,
+        exp: offer.exp,
+        href: `/api/pay/checkout?plan=${plan.id}`,
+        name: plan.name,
+        price_usd: plan.price_usd,
+        period: plan.period,
+        intro_price_usd: plan.intro_price_usd ?? null,
+        expires_at: offer.exp,
+      },
+    });
   }
 
   if (path === "/pay/return") {
@@ -403,8 +508,27 @@ async function handleWebhook(request, env, db) {
   }
 
   if (type === "checkout.session.expired") {
-    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id;
-    await storeEvent(db, request, "checkout_cancelled", { plan: planId ?? null, source: "webhook" });
+    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id ?? null;
+    const recoveryUrl = obj.after_expiration?.recovery?.url ?? null;
+    const consented = Boolean(recoveryUrl);
+    // One recovery record per abandoned session. The URL exists only when the
+    // buyer consented to promotions on Stripe's page; we never email it.
+    await storeEvent(db, request, "checkout_abandoned", {
+      plan: planId,
+      session_id: obj.id ?? null,
+      recovery_url: recoveryUrl,
+      consented,
+      expires_at: obj.expires_at ?? null,
+      source: "webhook",
+    });
+    if (consented) {
+      await storeEvent(db, request, "checkout_recovery", {
+        plan: planId,
+        session_id: obj.id ?? null,
+        recovery_url: recoveryUrl,
+        source: "webhook",
+      });
+    }
   }
 
   if (type === "customer.subscription.deleted") {
