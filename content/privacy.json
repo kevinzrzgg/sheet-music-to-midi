@@ -23,7 +23,7 @@
     {
       "id": "payments",
       "title": "Payments",
-      "body": "Subscriptions are billed through Stripe. Stripe handles your card details; this site receives only the billing status of your subscription, not card numbers."
+      "body": "Subscriptions are billed through Waffo. Waffo handles your card details; this site receives only the billing status of your subscription, not card numbers."
     },
     {
       "id": "analytics",

@@ -4,7 +4,7 @@ import { reportCheckoutStarted, reportCtaClick } from "@/lib/events";
 
 // A paid plan's checkout link. The click records "clicked buy" (cta_click) and
 // checkout_started, tagged with the paywall moment. The entry offer is named first.
-// The pending plan is also stored so Google's callback can open Stripe even when
+// The pending plan is also stored so Google's callback can open checkout even when
 // the return path is only the pricing page (account picker, then hosted checkout).
 export function CheckoutLink({ plan, className, children, moment = "page", offer, label }: { plan: string; className: string; children: React.ReactNode; moment?: string; offer?: string; label?: string }) {
   const offerId = offer ?? (plan === "pro" ? "pro-intro" : plan);
