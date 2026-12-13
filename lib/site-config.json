@@ -206,6 +206,17 @@
       "navLabel": "PDF to MusicXML",
       "lastModified": "2026-12-10",
       "canonical": "/pdf-to-musicxml/"
+    },
+    {
+      "path": "/sheet-music-to-sound/",
+      "contentKey": "sheet-music-to-sound",
+      "role": "landing_variant",
+      "title": "Sheet Music to Sound — Hear It Play Free Online",
+      "description": "Upload a page of sheet music and hear it play in your browser. The recognised notes sound on the page, then download MIDI and MusicXML free, no signup.",
+      "index": true,
+      "navLabel": "Sheet music to sound",
+      "lastModified": "2026-12-13",
+      "canonical": "/sheet-music-to-sound/"
     }
   ],
   "nav": [
@@ -224,6 +235,10 @@
     {
       "label": "PDF to MusicXML",
       "href": "/pdf-to-musicxml/"
+    },
+    {
+      "label": "Sheet music to sound",
+      "href": "/sheet-music-to-sound/"
     }
   ],
   "navGroups": [],
@@ -979,6 +994,10 @@
         {
           "label": "Convert a page",
           "href": "/"
+        },
+        {
+          "label": "Sheet music to sound",
+          "href": "/sheet-music-to-sound/"
         },
         {
           "label": "PDF to MIDI",

@@ -10,6 +10,7 @@ import PricingPage from "./PricingPage";
 import PdfToMidiPage from "./PdfToMidiPage";
 import PdfToMusicXmlPage from "./PdfToMusicXmlPage";
 import PrivacyPage from "./PrivacyPage";
+import SheetMusicToSoundPage from "./SheetMusicToSoundPage";
 import RefundPolicyPage from "./RefundPolicyPage";
 import TermsPage from "./TermsPage";
 
@@ -30,6 +31,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pdf-to-musicxml/": PdfToMusicXmlPage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
+  "/sheet-music-to-sound/": SheetMusicToSoundPage,
   "/refund-policy/": RefundPolicyPage,
   "/terms/": TermsPage,
 };

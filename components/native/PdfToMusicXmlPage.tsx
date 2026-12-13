@@ -82,6 +82,13 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
           <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
         ))}
 
+        <div className="ss-container">
+          <p className="related-pages">
+            After the MusicXML, want to hear the score too?{" "}
+            <a href="/sheet-music-to-sound/">Sheet music to sound</a> plays the recognised notes on the page, before the same downloads.
+          </p>
+        </div>
+
         <Closing
           id="closing"
           title="Choose a page of music"

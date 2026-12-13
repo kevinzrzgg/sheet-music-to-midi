@@ -47,7 +47,7 @@
     {
       "id": "listen-before-download",
       "title": "Listen on this page before you download",
-      "body": "After the PDF is read, this page plays the notes against the score. Hear the line first, then download the MIDI. That playback is the check for a pdf sheet music to midi conversion: you do not have to open another app to know what you got."
+      "body": "After the PDF is read, this page plays the notes against the score. Hear the line first, then download the MIDI. That playback is the check for a pdf sheet music to midi conversion: you do not have to open another app to know what you got. If hearing is the whole job, [Sheet music to sound](/sheet-music-to-sound/) is the page built around exactly that step."
     },
     {
       "id": "edit-in-musicxml",
