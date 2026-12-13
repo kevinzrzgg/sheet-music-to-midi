@@ -295,7 +295,14 @@ a { color: var(--accent); }
 .tool-position { font-size: var(--type-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-quota { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .tool-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; }
-.omr-staff { display: grid; gap: 6px; }
+/* The recognized-staff drawing: strokes were invisible because the svg had
+   no stroke rules; these keep line, stem, notehead and playhead consistent. */
+.omr-staff-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.omr-staff { display: block; width: 100%; height: auto; }
+.omr-staff-line { stroke: currentColor; }
+.omr-stem { stroke: currentColor; stroke-linecap: round; }
+.omr-notehead { fill: currentColor; }
+.omr-playhead { stroke: var(--accent); stroke-linecap: round; }
 .small-note { font-size: var(--type-small); color: var(--muted); }
 .contact-send {
   display: inline-flex;

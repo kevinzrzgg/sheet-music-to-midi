@@ -46,21 +46,52 @@ const OFFER = {
 } as const;
 
 function staffSvg(result: OmrResult, playhead: number | null) {
-  // The recognized first system, drawn from the result itself: staff lines in
-  // spacing units, a notehead per recognized note, an amber playhead.
-  const lineYs = [-2, -1, 0, 1, 2];
+  // The recognized first system, drawn from the result itself in ONE
+  // coordinate system — staff spaces everywhere (1 unit = the distance
+  // between two staff lines). The recognized horizontal fractions (0..1 of
+  // the staff's width) are mapped onto a width in spaces that keeps
+  // noteheads apart, so a dense page becomes a locally scrollable staff
+  // instead of squeezing into unreadable slivers.
+  const WIDTH = Math.max(16, Math.ceil(result.draw.headXs.length * 1.7));
+  const NOTE_RX = 0.62;
+  const NOTE_RY = 0.42;
+  const STEM = 3.1;
+  const lineYs = [4, 3, 2, 1, 0].map((i) => 2 - i); // bottom line at y=2; up is up
+  const yFor = (headY: number) => 2 - headY;
+  const ys = result.draw.headYs.map(yFor);
+  const yMin = Math.min(-2.7, ...ys) - 0.4;
+  const yMax = Math.max(2.7, ...ys) + 0.4;
   return (
-    <svg className="omr-staff" viewBox="-0.03 -3.6 1.06 7.2" role="img"
-      aria-label={`${result.noteCount} recognized notes, ${result.keyName}, ${result.timeSig}`}>
-      {lineYs.map((y) => (
-        <line key={y} x1="0" y1={y} x2="1" y2={y} className="omr-staff-line" />
-      ))}
-      {result.draw.headXs.map((x, i) => (
-        <ellipse key={i} className="omr-notehead" cx={x} cy={result.draw.headYs[i]}
-          rx="0.016" ry="0.28" />
-      ))}
-      {playhead !== null ? <line className="omr-playhead" x1={playhead} y1={-3.2} x2={playhead} y2={3.2} /> : null}
-    </svg>
+    <div className="omr-staff-scroll">
+      <svg className="omr-staff" role="img"
+        style={{ minWidth: `${WIDTH * 15}px` }}
+        viewBox={`-1 ${yMin} ${WIDTH + 2} ${yMax - yMin}`}
+        aria-label={`${result.noteCount} recognized notes, ${result.keyName}, ${result.timeSig}`}>
+        {lineYs.map((y) => (
+          <line key={y} className="omr-staff-line" x1="0" y1={y} x2={WIDTH} y2={y} strokeWidth="0.09" />
+        ))}
+        {result.draw.headXs.map((fx, i) => {
+          const cx = fx * WIDTH;
+          const cy = ys[i];
+          const down = result.draw.headYs[i] >= 2; // on or above the middle line: stem down
+          const stemX = cx + (down ? NOTE_RX * 0.85 : -NOTE_RX * 0.85);
+          return (
+            <g key={i}>
+              {result.draw.wholeFlags[i] ? null : (
+                <line className="omr-stem" x1={stemX} y1={cy}
+                  x2={stemX} y2={down ? cy + STEM : cy - STEM} strokeWidth="0.13" />
+              )}
+              <ellipse className="omr-notehead" cx={cx} cy={cy} rx={NOTE_RX} ry={NOTE_RY}
+                transform={`rotate(-18 ${cx} ${cy})`} />
+            </g>
+          );
+        })}
+        {playhead !== null ? (
+          <line className="omr-playhead" x1={playhead * WIDTH} y1={yMin + 0.2}
+            x2={playhead * WIDTH} y2={yMax - 0.2} strokeWidth="0.14" />
+        ) : null}
+      </svg>
+    </div>
   );
 }
 

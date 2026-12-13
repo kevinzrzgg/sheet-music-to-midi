@@ -105,7 +105,7 @@
       "path": "/refund-policy/",
       "contentKey": "refund-policy",
       "title": "Refund Policy — Sheet Music to MIDI",
-      "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Stripe.",
+      "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Waffo.",
       "index": false,
       "canonical": "/refund-policy/",
       "navLabel": "Refund Policy",

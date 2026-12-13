@@ -92,7 +92,7 @@ export function refreshAccount(): Promise<void> {
   return pending;
 }
 
-/** After Stripe checkout: re-read the account and the pages-left line so the header shows the purchased plan, not free. */
+/** After checkout: re-read the account and the pages-left line so the header shows the purchased plan, not free. */
 export function refreshAfterCheckout(): Promise<void> {
   pending = null;
   return Promise.all([

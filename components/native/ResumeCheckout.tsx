@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Recovery = { plan: string; label: string; exp: number; href: string };
 
 // A return visit after an abandoned checkout sees the plan they left, once,
-// until that session's real expiry. Accepting opens Stripe; declining clears
+// until that session's real expiry. Accepting opens checkout; declining clears
 // the cookie so the offer is not shown again.
 export function ResumeCheckout() {
   const [offer, setOffer] = useState<Recovery | null>(null);
