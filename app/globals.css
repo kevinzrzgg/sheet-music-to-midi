@@ -576,7 +576,8 @@ a { color: var(--accent); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .cards { grid-template-columns: 1fr; }
   h1 { font-size: var(--type-heading); }
-  .header-row { min-height: 56px; }
+  .header-row { min-height: 56px; flex-wrap: wrap; }
+  .site-nav { flex-wrap: wrap; }
   .brand { font-size: 15px; gap: 8px; }
   .nav-link { padding: 10px 8px; }
 }

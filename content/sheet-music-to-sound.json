@@ -1,0 +1,73 @@
+{
+  "title": "Sheet Music to Sound — Hear It Play Free Online",
+  "description": "Upload a page of sheet music and hear it play in your browser. The recognised notes sound on the page, then download MIDI and MusicXML free, no signup.",
+  "h1": "Sheet music to sound: hear the page you scanned",
+  "heroText": "Upload a page of sheet music and hear the recognised notes play right here — before you download anything.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "hear-it-first",
+      "title": "Hear it before you download",
+      "body": "Most pages for this search describe a converter. This one hands you the converter: upload a page of music below and the recognised notes sound on this page, on the spot. That's a check no ranking page for this search lets you make — you don't have to trust a screenshot, you judge the result with your own ears."
+    },
+    {
+      "id": "converter",
+      "title": "Choose a page of music",
+      "body": "The converter sits right below this text. Drop in a PDF of printed music or a photo of a page from a score book. Recognition runs in your browser — no account, no sign-up, no install. When it finishes, the result is ready to play and ready to download, and nothing has left your device."
+    },
+    {
+      "id": "what-you-hear",
+      "title": "What you hear: the recognised notes, played back",
+      "body": "After conversion, the page plays the recognised result directly — the notes the engine found, sounded through your device. This is the honest check of the conversion: if the playback sounds like the piece you scanned, the recognition is good; if a passage sounds off, you know where to look before you commit to a file."
+    },
+    {
+      "id": "from-sound-to-files",
+      "title": "From sound to files: MIDI and MusicXML",
+      "body": "When the playback sounds right, download the same recognition as a MIDI file and a MusicXML export — both downloads are free and included. MIDI takes the notes to your DAW or player; MusicXML carries the notation itself into MuseScore, Sibelius, Finale, Dorico and the rest. If your source is a PDF and notation is the goal, [PDF to MusicXML](/pdf-to-musicxml/) covers that job directly; if a playable MIDI file is all you're after, the [PDF to MIDI guide](/pdf-to-midi/) walks through it.",
+      "items": [
+        {
+          "title": "MIDI",
+          "body": "Note and timing data your DAW, player or practice app can use as-is."
+        },
+        {
+          "title": "MusicXML",
+          "body": "Staves, clefs, rests and beaming, so the score arrives in your notation software as editable notation."
+        }
+      ]
+    },
+    {
+      "id": "clean-scores",
+      "title": "Clean printed scores sound best",
+      "body": "Honest expectation-setting, before you upload:",
+      "items": [
+        {
+          "title": "Clean printed pages play back truest",
+          "body": "A straight, well-lit scan or photo of printed music — even page, clear noteheads — is what the recognition handles best."
+        },
+        {
+          "title": "Crumpled, handwritten or dim pages are harder",
+          "body": "Wrinkled paper, handwriting and poor lighting confuse recognition. The playback is where you find out: it sounds exactly as good as the read was."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Questions",
+      "body": "Still deciding? [Hear a page of yours](#converter) — upload it above and press play."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the sound play before I download anything?",
+      "answer": "Yes. A play button appears with the recognised result, so listening comes before saving, not after."
+    },
+    {
+      "question": "What file types can I upload?",
+      "answer": "A PDF of printed music, or a photo or scan of a printed page as a JPG or PNG."
+    },
+    {
+      "question": "Where does the sound come from?",
+      "answer": "Your browser generates it from the notes the recognition found — there's no recording of your page and no audio file, just the recognised notation sounded on your device."
+    }
+  ]
+}

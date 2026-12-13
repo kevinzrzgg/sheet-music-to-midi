@@ -111,6 +111,12 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
         <p className="page-updated">
           Last updated <time dateTime="2026-12-08">8 December 2026</time>
         </p>
+        <div className="ss-container">
+          <p className="related-pages">
+            Want to hear a page of music played before you save anything?{" "}
+            <a href="/sheet-music-to-sound/">Sheet music to sound</a> runs the same converter here and plays the recognised notes on the page.
+          </p>
+        </div>
       </main>
       <SiteFooter config={config} />
     </div>

@@ -297,24 +297,15 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     if (wasPlaying) setTimeout(() => play(next), 0);
   };
 
-  // One page in, MIDI + MusicXML out. A no-staff page is still a result
-  // (empty staff, downloads, the no-staff message and a retry). Resolves null
-  // only when the file itself could not be read.
+  // One page in, MIDI + MusicXML out. An unreadable file or a page with no
+  // readable staff is an error state, never a result. Resolves null when the
+  // page could not be converted.
   const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
       const canvas = await decodeSource(target.file, onStage);
       setStage("notes");
-      let res: OmrResult;
-      try {
-        res = recognize(canvas, onStage);
-      } catch (e) {
-        if (e instanceof OmrError && e.kind === "no_staff") {
-          res = { notes: [], staves: [], keyName: "C major", timeSig: "4/4", noteCount: 0, draw: { headXs: [], headYs: [], wholeFlags: [] } };
-        } else {
-          throw e;
-        }
-      }
+      const res: OmrResult = recognize(canvas, onStage);
       // A page with no notes is still a result: the visitor sees the staff, the
       // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
@@ -365,32 +356,14 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       const failedDecode = e instanceof OmrError && e.kind === "decode";
       setError(messageFor(e, target.file, t));
       setDecodeFailed(failedDecode);
-      if (failedDecode) {
-        // An unreadable file is not a recognized page. Stay in the error state
-        // so the visitor sees the file type and can load the sample in one tap.
-        setResult(null);
-        setMidiUrl(null);
-        setXmlUrl(null);
-        setPhase("error");
-        setPosition(0);
-        return null;
-      }
-      // A page with no notes still shows the result area: heading, stats, staff
-      // message, playback, both downloads and a retry.
-      const empty: OmrResult = {
-        noteCount: 0,
-        keyName: "—",
-        timeSig: "—",
-        notes: [],
-        staves: [],
-        draw: { headXs: [], headYs: [], wholeFlags: [] },
-      };
-      setResult(empty);
-      setMidiUrl("");
-      setXmlUrl("");
-      setPhase("done");
+      // An unreadable file or a page with no readable staff is not a result.
+      // Stay in the error state so the visitor sees why and can retry.
+      setResult(null);
+      setMidiUrl(null);
+      setXmlUrl(null);
+      setPhase("error");
       setPosition(0);
-      return { res: empty, mUrl: "", xUrl: "" };
+      return null;
     }
   };
 
