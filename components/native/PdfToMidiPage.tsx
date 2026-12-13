@@ -107,6 +107,10 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
 	            }
 	          />
 	        ) : null}
+
+        <p className="page-updated">
+          Last updated <time dateTime="2026-12-08">8 December 2026</time>
+        </p>
       </main>
       <SiteFooter config={config} />
     </div>

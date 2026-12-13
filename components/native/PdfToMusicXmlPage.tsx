@@ -85,7 +85,7 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
         <Closing
           id="closing"
           title="Choose a page of music"
-          line="PNG · JPG · HEIC · TIFF · WebP · PDF"
+          line="Downloaded? In MuseScore, File → Open reads the .musicxml file straight in."
           action={<a className="ss-closing-link" href="#convert">Choose a page of music</a>}
         />
       </main>

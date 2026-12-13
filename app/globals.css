@@ -63,6 +63,14 @@ body { font-size: var(--type-body); }
   margin-inline: 0;
   padding-inline: 0;
 }
+/* Leads wrap between phrases, like the headings: balance stops a two-line
+   lead ending on a short orphan line under its widest line. */
+.ss-lead,
+.hero-lede,
+.page-hero .lead {
+  text-wrap: balance;
+}
+
 /* The kit's .ss-plans is a card grid. On a Section it would replace the
    named line tracks, so the heading starts at the window instead of the
    feature line the other blocks share. Keep the line grid; the cards
@@ -71,6 +79,13 @@ body { font-size: var(--type-body); }
   grid-template-columns: var(--ss-lines);
   gap: 0;
 }
+/* Containers that sit directly on main's feature line: the kit lets a
+   .ss-lines parent size its container to the track (frame 79), but main has
+   no .ss-lines class, so its direct .ss-container children kept frame 78's
+   min(feature, 100%-2*gutter) against a 1200px track — 1128px, centred,
+   36px+ in from the edge every other block shares. Fill the track like the
+   kit does. */
+main > .ss-container { inline-size: auto; margin-inline: 0; }
 /* A plans section inside main is itself a line grid, so main places it on
    the full track. Without that, the section's own feature line starts at
    the window and the heading sits left of the edge the other blocks share. */
@@ -441,6 +456,11 @@ a { color: var(--accent); }
   border-radius: 12px;
   padding: var(--space-1);
 }
+/* Code-drawn diagrams: same card treatment as the sample figure, so the
+   page's own result sits beside the text that explains it. */
+.ss-diagram-figure { margin: 0; max-inline-size: 360px; }
+.ss-diagram-figure svg { width: 100%; height: auto; display: block; background: #f4f2eb; border-radius: 8px; border: 1px solid var(--line, #ddd); }
+.ss-diagram-figure figcaption { font-size: var(--type-small); color: var(--muted); margin-top: 8px; }
 .ss-sample-figure { margin: 0; }
 .ss-sample-figure img { width: 100%; height: auto; border-radius: 8px; display: block; border: 1px solid var(--line, #ddd); }
 .ss-sample-figure figcaption { font-size: var(--type-small); color: var(--muted); margin-top: 8px; }

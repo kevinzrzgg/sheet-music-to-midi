@@ -66,7 +66,7 @@
     {
       "id": "closing",
       "title": "Choose a page of music",
-      "body": "PNG · JPG · HEIC · TIFF · WebP · PDF"
+      "body": "Not sure it will read your score? Run the built-in sample page first — it converts in seconds and shows what a clean scan returns."
     },
     {
       "id": "how-this-differs",
@@ -76,7 +76,7 @@
     {
       "id": "same-page-playback",
       "title": "The same page, played back",
-      "body": "After you convert sheet music to MIDI, the page plays the recognized notes before either download. Hear the line against the printed page, then take the MIDI file or the MusicXML file. That is the whole sheet music to MIDI conversion: the converter stays on this page, and how to convert sheet music to MIDI is choose the file, convert, listen, then download."
+      "body": "After the conversion, the page plays the recognized notes before either download. Hear the line against the printed page, then take the MIDI file or the MusicXML file. The whole conversion stays on this page: choose the file, convert, listen, then download."
     },
     {
       "id": "questions",
