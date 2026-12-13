@@ -45,6 +45,16 @@ const OFFER = {
   href: "/api/pay/checkout?plan=pro",
 } as const;
 
+/** Total musical length of a recognized result in seconds (beats at 100 BPM). */
+function musicalLength(res: OmrResult): number {
+  // The latest end over all notes, not the last in array order: notes are
+  // sorted by staff then x, so the final element can end earlier in time
+  // than a lower staff's last note does.
+  if (!res.notes.length) return 0;
+  const lastBeat = Math.max(...res.notes.map((n) => n.beat + n.duration));
+  return lastBeat * (60 / 100);
+}
+
 function staffSvg(result: OmrResult, playhead: number | null) {
   // The recognized first system, drawn from the result itself in ONE
   // coordinate system — staff spaces everywhere (1 unit = the distance
@@ -220,17 +230,21 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return;
     const ctx = new AudioCtor();
+    // A context Chrome started suspended would hold ctx.currentTime still and
+    // freeze the position with it.
+    if (ctx.state === "suspended") void ctx.resume();
     const tempo = 100;
     const beat = 60 / tempo;
-    const length = res.notes.length * beat;
+    // Musical time: each note sounds at its own beat offset from the note's
+    // data — exactly the timeline the MIDI export writes — not its pixel x.
+    const length = musicalLength(res);
     const t0 = ctx.currentTime + 0.05;
-    const xs = res.notes.map((n) => n.x);
-    const maxX = xs.length ? xs[xs.length - 1] : 1;
     const start = Math.max(0, startAt);
-    const startX = length > 0 ? (start / length) * maxX : 0;
+    const startBeat = start / beat;
     const oscs: OscillatorNode[] = [];
     for (const note of res.notes) {
-      const when = t0 + ((note.x - startX) / maxX) * length;
+      if (note.beat + note.duration <= startBeat) continue;
+      const when = t0 + (note.beat - startBeat) * beat;
       if (when < ctx.currentTime) continue;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -289,7 +303,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const seekTo = (fraction: number) => {
     const res = result;
     if (!res) return;
-    const length = res.notes.length * (60 / 100);
+    const length = musicalLength(res);
     const next = Math.max(0, Math.min(length * 0.999, fraction * length));
     const wasPlaying = playing;
     stopAudio();
@@ -487,8 +501,26 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const ready = Boolean(fileState);
   const working = phase === "working";
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
-  const playheadX = result && playing ? Math.min(1, position / (result.notes.length * (60 / 100))) : null;
-  const playhead = playheadX !== null && result ? (result.draw.headXs.length ? Math.max(0, Math.min(1, playheadX)) : null) : null;
+  // The playhead follows musical time: map the current beat onto the staff-0
+  // notes (draw.headXs is indexed in the same order) and interpolate between
+  // neighboring notes' headXs fractions.
+  const playheadX = (() => {
+    if (!result || !playing || position <= 0) return null;
+    const xs = result.draw.headXs;
+    if (!xs.length) return null;
+    const staffNotes = result.notes.filter((n) => n.staff === 0).slice(0, xs.length);
+    if (!staffNotes.length) return null;
+    const beatNow = position / (60 / 100);
+    const last = staffNotes[staffNotes.length - 1];
+    if (beatNow >= last.beat + last.duration) return xs[xs.length - 1];
+    const i = staffNotes.findIndex((n) => beatNow < n.beat + n.duration);
+    if (i === -1) return xs[xs.length - 1];
+    const next = staffNotes[i + 1];
+    if (!next || next.beat <= staffNotes[i].beat) return xs[i];
+    const f = Math.max(0, Math.min(1, (beatNow - staffNotes[i].beat) / (next.beat - staffNotes[i].beat)));
+    return xs[i] + (xs[i + 1] - xs[i]) * f;
+  })();
+  const playhead = playheadX !== null && result ? Math.max(0, Math.min(1, playheadX)) : null;
 
   return (
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
@@ -618,7 +650,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
               className="tool-seek"
               min={0}
               max={1000}
-              value={result ? Math.round(1000 * (position / Math.max(0.001, result.notes.length * (60 / 100)))) : 0}
+              value={result ? Math.round(1000 * (position / Math.max(0.001, musicalLength(result)))) : 0}
               aria-label={t.toolSeek}
               onChange={(e) => seekTo(Number(e.target.value) / 1000)}
             />
@@ -641,10 +673,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
                   </thead>
                   <tbody>
                     {(() => {
-                      let beat = 1;
                       return result.notes.map((note, i) => {
-                        const start = beat;
-                        beat += note.duration;
+                        const start = note.beat + 1;
                         return (
                       <tr key={`${note.midi}-${note.x}-${i}`} onClick={() => previewNote(note.midi)} style={{ cursor: "pointer" }}>
                         <td>{i + 1}</td>

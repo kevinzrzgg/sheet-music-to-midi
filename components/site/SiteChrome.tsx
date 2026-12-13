@@ -4,7 +4,7 @@
 // the words come from the site's design and lib/site-config.json.
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -51,7 +51,11 @@ function BrandLockup({ compact, brandLogo }: { compact?: boolean; brandLogo?: st
   );
 }
 
-/** The site header: brand left, the nav grouped close together, account right. */
+/** The site header: brand left, primary links (Convert, Pricing) plus a Tools
+ * dropdown, the account right — all one row at every width. The other tool
+ * pages live in the Tools dropdown on desktop and in the Menu panel on small
+ * screens (disclosure pattern: aria-expanded, Escape closes, outside click
+ * closes); every inner page also sits in the footer. (Owner, orq_rdcvtr91f8.) */
 export function SiteHeader({ config }: { config: SiteConfig; currentPath?: string }) {
   useEffect(() => { reportPageView(); }, []);
   const t = uiStringsFor(config.language);
@@ -63,6 +67,37 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
     label: labels[item.href] ?? item.label,
     href: item.href,
   }));
+  const toolItems = (config.navGroups ?? []).flatMap((group) =>
+    group.items.map((item) => ({ label: item.label, href: item.href })),
+  );
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const toolsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const toolsMenuId = useId();
+  const mobileMenuId = useId();
+  // Escape closes whichever menu is open and refocuses its toggle; a click
+  // outside the nav closes both.
+  useEffect(() => {
+    if (!toolsOpen && !menuOpen) return;
+    const away = (event: MouseEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) { setToolsOpen(false); setMenuOpen(false); }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setToolsOpen(false);
+      setMenuOpen(false);
+      if (toolsOpen) toolsButtonRef.current?.focus();
+      else if (menuOpen) menuButtonRef.current?.focus();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [toolsOpen, menuOpen]);
   return (
     <header className="site-header">
       <SiteEvents />
@@ -71,19 +106,64 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
         <Link href="/" className="brand-link" aria-label="Sheet Music to MIDI — home">
           <BrandLockup brandLogo={config.brandLogo} />
         </Link>
-        <nav className="site-nav" aria-label="Site">
+        <nav className="site-nav" aria-label="Site" ref={navRef}>
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="nav-link"
+              className={`nav-link${link.href === "/pricing/" ? " nav-pricing" : ""}`}
               aria-current={here === link.href ? "page" : undefined}
             >
               {link.label}
             </Link>
           ))}
+          {toolItems.length > 0 ? (
+            <div className="nav-group">
+              <button
+                type="button"
+                ref={toolsButtonRef}
+                className="nav-link nav-tools"
+                aria-expanded={toolsOpen}
+                aria-controls={toolsMenuId}
+                onClick={() => setToolsOpen((open) => !open)}
+              >
+                Tools
+                <span className="nav-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id={toolsMenuId} className="nav-menu" hidden={!toolsOpen}>
+                {toolItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => setToolsOpen(false)}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <button
+            type="button"
+            ref={menuButtonRef}
+            className="nav-link nav-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls={mobileMenuId}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            Menu
+          </button>
+          <ul id={mobileMenuId} className="nav-mobile-menu" hidden={!menuOpen}>
+            {/* Pricing stays visible inline, so the panel lists the rest. */}
+            {[
+              ...links.filter((item) => item.href !== "/pricing/"),
+              ...toolItems,
+            ].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <AccountArea planName={(planId) => (planId === "pro" ? "Pro" : planId === "studio" ? "Studio" : planId === "free" ? "Free" : planId.charAt(0).toUpperCase() + planId.slice(1))} />
+        <div className="header-account">
+          <AccountArea planName={(planId) => (planId === "pro" ? "Pro" : planId === "studio" ? "Studio" : planId === "free" ? "Free" : planId.charAt(0).toUpperCase() + planId.slice(1))} />
+        </div>
       </div>
       <ResumeCheckout />
     </header>

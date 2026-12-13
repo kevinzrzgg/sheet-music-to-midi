@@ -227,21 +227,27 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
-    {
-      "label": "PDF to MIDI",
-      "href": "/pdf-to-midi/"
-    },
-    {
-      "label": "PDF to MusicXML",
-      "href": "/pdf-to-musicxml/"
-    },
-    {
-      "label": "Sheet music to sound",
-      "href": "/sheet-music-to-sound/"
     }
   ],
-  "navGroups": [],
+  "navGroups": [
+    {
+      "label": "Tools",
+      "items": [
+        {
+          "label": "PDF to MIDI",
+          "href": "/pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MusicXML",
+          "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Sheet music to sound",
+          "href": "/sheet-music-to-sound/"
+        }
+      ]
+    }
+  ],
   "navMore": [],
   "design": {
     "background": "#f4f2eb",
@@ -1002,6 +1008,10 @@
         {
           "label": "PDF to MIDI",
           "href": "/pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MusicXML",
+          "href": "/pdf-to-musicxml/"
         },
         {
           "label": "Pricing",

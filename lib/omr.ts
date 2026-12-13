@@ -6,7 +6,7 @@
 // result. Everything runs on the visitor's device; nothing uploads.
 
 export type OmrNote = {
-  /** Horizontal position in source pixels (for the drawn staff and playback). */
+  /** Horizontal position in source pixels (for the drawn staff). */
   x: number;
   /** MIDI note number. */
   midi: number;
@@ -14,6 +14,8 @@ export type OmrNote = {
   duration: number;
   /** Which staff system the note sits on. */
   staff: number;
+  /** Musical position in quarter-note beats from the start of the page. */
+  beat: number;
 };
 
 export type OmrStaff = { top: number; bottom: number; left: number; right: number; spacing: number };
@@ -541,9 +543,18 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
     const half = staff.spacing / 2;
     const d = Math.round((staff.bottom - cy) / half) - 1;
     const whole = (b.x1 - b.x0 + 1) / (b.y1 - b.y0 + 1) > 1.5;
-    return { x: cx, midi: Math.max(21, Math.min(108, diatonicToMidi(d))), duration: whole ? 4 : 1, staff: staffOf[i] };
+    return { x: cx, midi: Math.max(21, Math.min(108, diatonicToMidi(d))), duration: whole ? 4 : 1, staff: staffOf[i], beat: 0 };
   });
   notes.sort((a, b) => a.staff - b.staff || a.x - b.x);
+
+  // Musical time: each note's beat is the cumulative sum of durations in the
+  // same sorted order the MIDI and MusicXML writers pack notes in, so
+  // playback, exports and the note table share one timeline.
+  let beat = 0;
+  for (const note of notes) {
+    note.beat = beat;
+    beat += note.duration;
+  }
 
   // Draw data: the first staff's heads normalized into staff-spacing units.
   const first = staves[0];
