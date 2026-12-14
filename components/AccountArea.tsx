@@ -163,7 +163,8 @@ const look: Record<string, CSSProperties> = {
   /** The one sign-in control: never wider than its column on a phone (globals.css narrows it further). */
   signInWrap: { minWidth: 0, maxWidth: "100%", display: "inline-flex", justifyContent: "flex-end" },
   list: { display: "grid", gap: "8px", width: "100%" },
-  signIn: { display: "inline-flex", alignItems: "center", minHeight: "40px", padding: "8px 16px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", font: "inherit", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
+  /** Padding lives in .account-signin (globals.css) so a narrow header can shrink it. */
+  signIn: { display: "inline-flex", alignItems: "center", minHeight: "40px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
   disabled: { opacity: 0.6, cursor: "not-allowed" },
   trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "40px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", cursor: "pointer", maxWidth: "220px" },
   avatar: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "999px", overflow: "hidden", background: "var(--accent, CanvasText)", color: "var(--on-accent, Canvas)", fontWeight: 700, fontSize: "0.875rem" },
@@ -223,8 +224,8 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         <span style={look.signInWrap}>
         {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+          ? <a className="account-signin" href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+          : <button type="button" className="account-signin" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
         </span>
       </div>
     );

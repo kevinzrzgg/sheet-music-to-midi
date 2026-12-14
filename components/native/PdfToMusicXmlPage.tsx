@@ -82,12 +82,9 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
           <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
         ))}
 
-        <div className="ss-container">
-          <p className="related-pages">
-            After the MusicXML, want to hear the score too?{" "}
-            <a href="/sheet-music-to-sound/">Sheet music to sound</a> plays the recognised notes on the page, before the same downloads.
-          </p>
-        </div>
+        <p className="page-updated">
+          Last updated <time dateTime="2026-12-08">8 December 2026</time>
+        </p>
 
         <Closing
           id="closing"
