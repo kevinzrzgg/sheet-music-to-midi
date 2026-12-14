@@ -125,6 +125,14 @@ a { color: var(--accent); }
 .nav-link:hover { background: rgba(255, 255, 255, 0.14); }
 .nav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .header-account { display: flex; align-items: center; }
+/* font: inherit here (not inline) so the narrow-header media rules below can
+   shrink this control's font-size; an inline `font` shorthand would reset it. */
+.account-signin { font: inherit; padding: 8px 16px; }
+/* On a narrow header the brand yields space before anything overlaps:
+   shrink to fit, then ellipsis. At roomy widths nothing is cut. */
+.header-row > .brand { min-width: 0; }
+.brand-words { min-width: 0; }
+.brand-name { overflow: hidden; text-overflow: ellipsis; }
 /* The Tools dropdown and the small-screen Menu panel: disclosure cards that
    keep the header on one row (the account never drops below the nav). */
 .nav-group { position: relative; display: inline-flex; }
@@ -408,11 +416,10 @@ a { color: var(--accent); }
 @media (max-width: 640px) {
   .brand { gap: 8px; }
   .brand-name { font-size: 15px; }
-  .header-row { gap: var(--space-2); }
+  .header-row { gap: 4px; }
   /* One row, no wrap: brand · Pricing · Menu · account. The rest of the nav
      collapses into the Menu panel before the header ever wraps. */
   .site-nav { gap: 2px; position: relative; }
-  .nav-link { padding: 10px 6px; }
   .site-nav > .nav-link:not(.nav-pricing):not(.nav-menu-toggle) { display: none; }
   .nav-group { display: none; }
   .nav-menu-toggle { display: inline-flex; }
@@ -629,6 +636,22 @@ a { color: var(--accent); }
   .header-row { min-height: 56px; }
   .brand { font-size: 15px; gap: 8px; }
   .nav-link { padding: 10px 8px; }
+}
+/* Narrow header (overrides the ≤900px paddings above, so it comes after them):
+   the Menu toggle only shows here, and the row must fit brand · Pricing · Menu
+ · account on one line without the account control covering the Menu text. */
+@media (max-width: 640px) {
+  .nav-link { padding: 10px 4px; }
+  .account-signin { padding: 6px 10px; font-size: 0.875rem; }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 12px; }
+  .nav-link { padding: 10px 3px; }
+  .header-row { gap: 2px; }
+  /* Let the account control keep its natural width so the deficit lands on the
+     brand (which shrinks to an ellipsis), never on the Menu text. */
+  .header-account { min-width: max-content; }
+  .account-signin { padding: 5px 6px; font-size: 0.8125rem; }
 }
 @media (max-width: 480px) {
   .footer-grid { grid-template-columns: 1fr; }
