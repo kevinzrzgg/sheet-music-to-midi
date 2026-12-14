@@ -55,51 +55,88 @@ function musicalLength(res: OmrResult): number {
   return lastBeat * (60 / 100);
 }
 
-function staffSvg(result: OmrResult, playhead: number | null) {
-  // The recognized first system, drawn from the result itself in ONE
-  // coordinate system — staff spaces everywhere (1 unit = the distance
-  // between two staff lines). The recognized horizontal fractions (0..1 of
-  // the staff's width) are mapped onto a width in spaces that keeps
-  // noteheads apart, so a dense page becomes a locally scrollable staff
-  // instead of squeezing into unreadable slivers.
-  const WIDTH = Math.max(16, Math.ceil(result.draw.headXs.length * 1.7));
+/** Interpolate a horizontal playhead position (0..1) within one system's staff from the notes' beats. */
+function headXFor(xs: number[], sysNotes: { beat: number }[], beatNow: number, endBeat: number): number {
+  const first = sysNotes[0];
+  const last = sysNotes[sysNotes.length - 1];
+  const lastX = xs[xs.length - 1];
+  if (beatNow <= first.beat) {
+    if (first.beat <= 0) return xs[0];
+    return (xs[0] * beatNow) / first.beat; // lead-in sweep up to the first head
+  }
+  if (beatNow >= last.beat) {
+    const prevX = xs.length > 1 ? xs[xs.length - 2] : xs[0] - 1;
+    const endX = Math.min(1, lastX + (lastX - prevX));
+    const tailBeats = Math.max(0.001, endBeat - last.beat);
+    const f = Math.min(1, (beatNow - last.beat) / tailBeats);
+    return lastX + (endX - lastX) * f; // sweep past the last head over the rest's time
+  }
+  let i = 0;
+  for (let k = 0; k < sysNotes.length; k++) {
+    if (sysNotes[k].beat <= beatNow) i = k;
+    else break;
+  }
+  const next = sysNotes[i + 1];
+  if (!next || next.beat <= sysNotes[i].beat) return xs[i];
+  const f = Math.min(1, (beatNow - sysNotes[i].beat) / (next.beat - sysNotes[i].beat));
+  return xs[i] + (xs[i + 1] - xs[i]) * f;
+}
+
+function staffSvg(result: OmrResult, playhead: { system: number; x: number } | null) {
+  // Every recognized system, drawn from the result itself in ONE coordinate
+  // system — staff spaces everywhere (1 unit = the distance between two staff
+  // lines) — stacked in the order the audio plays them, so the playhead walks
+  // system 1, then system 2, … and reaches the end exactly when playback does.
+  const systems = result.draw.systems;
   const NOTE_RX = 0.62;
   const NOTE_RY = 0.42;
   const STEM = 3.1;
   const lineYs = [4, 3, 2, 1, 0].map((i) => 2 - i); // bottom line at y=2; up is up
   const yFor = (headY: number) => 2 - headY;
-  const ys = result.draw.headYs.map(yFor);
-  const yMin = Math.min(-2.7, ...ys) - 0.4;
-  const yMax = Math.max(2.7, ...ys) + 0.4;
+  const allYs = systems.flatMap((sys) => sys.headYs.map(yFor));
+  const yMin = Math.min(-2.7, ...allYs) - 0.4;
+  const yMax = Math.max(2.7, ...allYs) + 0.4;
+  const BAND = yMax - yMin;
+  const GAP = 1.6;
+  const WIDTH = Math.max(16, Math.ceil(Math.max(...systems.map((sys) => sys.headXs.length)) * 1.7));
+  const totalHeight = systems.length * BAND + (systems.length - 1) * GAP;
   return (
     <div className="omr-staff-scroll">
       <svg className="omr-staff" role="img"
         style={{ minWidth: `${WIDTH * 15}px` }}
-        viewBox={`-1 ${yMin} ${WIDTH + 2} ${yMax - yMin}`}
-        aria-label={`${result.noteCount} recognized notes, ${result.keyName}, ${result.timeSig}`}>
-        {lineYs.map((y) => (
-          <line key={y} className="omr-staff-line" x1="0" y1={y} x2={WIDTH} y2={y} strokeWidth="0.09" />
-        ))}
-        {result.draw.headXs.map((fx, i) => {
-          const cx = fx * WIDTH;
-          const cy = ys[i];
-          const down = result.draw.headYs[i] >= 2; // on or above the middle line: stem down
-          const stemX = cx + (down ? NOTE_RX * 0.85 : -NOTE_RX * 0.85);
+        viewBox={`-1 ${yMin} ${WIDTH + 2} ${totalHeight}`}
+        aria-label={`${result.noteCount} recognized notes on ${systems.length} staff ${systems.length === 1 ? "system" : "systems"}, ${result.keyName}, ${result.timeSig}`}>
+        {systems.map((sys, s) => {
+          const off = s * (BAND + GAP);
+          const ys = sys.headYs.map(yFor);
           return (
-            <g key={i}>
-              {result.draw.wholeFlags[i] ? null : (
-                <line className="omr-stem" x1={stemX} y1={cy}
-                  x2={stemX} y2={down ? cy + STEM : cy - STEM} strokeWidth="0.13" />
-              )}
-              <ellipse className="omr-notehead" cx={cx} cy={cy} rx={NOTE_RX} ry={NOTE_RY}
-                transform={`rotate(-18 ${cx} ${cy})`} />
+            <g key={s}>
+              {lineYs.map((y) => (
+                <line key={y} className="omr-staff-line" x1="0" y1={off + y} x2={WIDTH} y2={off + y} strokeWidth="0.09" />
+              ))}
+              {sys.headXs.map((fx, i) => {
+                const cx = fx * WIDTH;
+                const cy = off + ys[i];
+                const down = sys.headYs[i] >= 2; // on or above the middle line: stem down
+                const stemX = cx + (down ? NOTE_RX * 0.85 : -NOTE_RX * 0.85);
+                return (
+                  <g key={i}>
+                    {sys.wholeFlags[i] ? null : (
+                      <line className="omr-stem" x1={stemX} y1={cy}
+                        x2={stemX} y2={down ? cy + STEM : cy - STEM} strokeWidth="0.13" />
+                    )}
+                    <ellipse className="omr-notehead" cx={cx} cy={cy} rx={NOTE_RX} ry={NOTE_RY}
+                      transform={`rotate(-18 ${cx} ${cy})`} />
+                  </g>
+                );
+              })}
+              {playhead !== null && playhead.system === s ? (
+                <line className="omr-playhead" x1={playhead.x * WIDTH} y1={off + yMin + 0.2}
+                  x2={playhead.x * WIDTH} y2={off + yMax - 0.2} strokeWidth="0.14" />
+              ) : null}
             </g>
           );
         })}
-        {playhead !== null ? (
-          <line className="omr-playhead" x1={playhead * WIDTH} y1={yMin + 0.2}
-            x2={playhead * WIDTH} y2={yMax - 0.2} strokeWidth="0.14" />
-        ) : null}
       </svg>
     </div>
   );
@@ -504,44 +541,35 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   // ONE timeline: the playhead, the seek slider and the time label are all
   // functions of the same `position` seconds and the same musicalLength — the
   // length play()'s tick stops at — so they finish together exactly when
-  // playback stops. The playhead maps elapsed musical time (beats at 100 BPM)
-  // onto the staff by interpolating the notes' beat→headX pairs; before the
-  // first note it sweeps the lead-in region up to the first head, and after
-  // the last note starts it keeps advancing over the rest of the track (up to
-  // the last note's end x) instead of freezing at the last head.
+  // playback stops. The beats the MIDI export writes run through the staff
+  // systems in order (system 1's notes, then system 2's, …), so the playhead
+  // walks the drawn systems in that same order: within a system it
+  // interpolates that system's beat→headX pairs, sweeps the lead-in before
+  // its first note and the tail after its last one, then moves to the next.
   const trackLength = result ? musicalLength(result) : 0;
-  const playheadX = (() => {
+  const playhead = (() => {
     if (!result || !playing || position <= 0 || trackLength <= 0) return null;
-    const xs = result.draw.headXs;
-    if (!xs.length) return null;
-    const staffNotes = result.notes.filter((n) => n.staff === 0).slice(0, xs.length);
-    if (!staffNotes.length) return null;
+    const systems = result.draw.systems;
+    if (!systems.length) return null;
     const beatNow = position / (60 / 100);
-    const first = staffNotes[0];
-    const last = staffNotes[staffNotes.length - 1];
-    const lastX = xs[xs.length - 1];
-    if (beatNow <= first.beat) {
-      if (first.beat <= 0) return xs[0];
-      return (xs[0] * beatNow) / first.beat;
+    const trackBeats = trackLength / (60 / 100);
+    for (let s = 0; s < systems.length; s++) {
+      const xs = systems[s].headXs;
+      if (!xs.length) continue;
+      const sysNotes = result.notes.filter((n) => n.staff === s).slice(0, xs.length);
+      if (!sysNotes.length) continue;
+      // This system plays until the next system's first note sounds; the
+      // last one plays until the track's musical length.
+      const nextNotes = s + 1 < systems.length ? result.notes.filter((n) => n.staff === s + 1) : [];
+      const endBeat = nextNotes.length ? nextNotes[0].beat : trackBeats;
+      if (beatNow >= endBeat) continue;
+      return { system: s, x: Math.max(0, Math.min(1, headXFor(xs, sysNotes, beatNow, endBeat))) };
     }
-    if (beatNow >= last.beat) {
-      const prevX = xs.length > 1 ? xs[xs.length - 2] : xs[0] - 1;
-      const endX = Math.min(1, lastX + (lastX - prevX));
-      const tailBeats = Math.max(0.001, trackLength / (60 / 100) - last.beat);
-      const f = Math.min(1, (beatNow - last.beat) / tailBeats);
-      return lastX + (endX - lastX) * f;
-    }
-    let i = 0;
-    for (let k = 0; k < staffNotes.length; k++) {
-      if (staffNotes[k].beat <= beatNow) i = k;
-      else break;
-    }
-    const next = staffNotes[i + 1];
-    if (!next || next.beat <= staffNotes[i].beat) return xs[i];
-    const f = Math.min(1, (beatNow - staffNotes[i].beat) / (next.beat - staffNotes[i].beat));
-    return xs[i] + (xs[i + 1] - xs[i]) * f;
+    // Past every system's notes (a rest-only ending): park at the last end.
+    const s = systems.length - 1;
+    const xs = systems[s].headXs;
+    return xs.length ? { system: s, x: xs[xs.length - 1] } : null;
   })();
-  const playhead = playheadX !== null && result ? Math.max(0, Math.min(1, playheadX)) : null;
 
   return (
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
