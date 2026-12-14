@@ -26,8 +26,13 @@ export type OmrResult = {
   keyName: string;
   timeSig: string;
   noteCount: number;
-  /** First staff, normalized for drawing: x from 0..1, y in staff-spacing units. */
-  draw: { headXs: number[]; headYs: number[]; wholeFlags: boolean[] };
+  /** Every staff system's heads, normalized for drawing: x from 0..1, y in staff-spacing units. systems[0] mirrors the flat fields. */
+  draw: {
+    headXs: number[];
+    headYs: number[];
+    wholeFlags: boolean[];
+    systems: { headXs: number[]; headYs: number[]; wholeFlags: boolean[] }[];
+  };
 };
 
 export class OmrError extends Error {
@@ -556,21 +561,29 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
     beat += note.duration;
   }
 
-  // Draw data: the first staff's heads normalized into staff-spacing units.
-  const first = staves[0];
-  const firstNotes = notes.filter((n) => n.staff === 0);
+  // Draw data: every staff system's heads normalized into staff-spacing units.
+  // The audio timeline runs through the systems in order, so the drawn staff
+  // shows all of them and the playhead can walk them in the same order.
   const draw = {
-    headXs: firstNotes.map((n) => (n.x - first.left) / Math.max(1, first.right - first.left)),
-    headYs: firstNotes.map((n) => (first.bottom - n.x * 0) / first.spacing), // replaced below
-    wholeFlags: firstNotes.map((n) => n.duration >= 4),
+    headXs: [] as number[],
+    headYs: [] as number[],
+    wholeFlags: [] as boolean[],
+    systems: staves.map((staff, si) => {
+      const sysHeads = blobs
+        .map((b, i) => ({ b, i }))
+        .filter(({ i }) => staffOf[i] === si)
+        .sort((a, b) => (a.b.x0 + a.b.x1) / 2 - (b.b.x0 + b.b.x1) / 2);
+      return {
+        headXs: sysHeads.map(({ b }) => ((b.x0 + b.x1) / 2 - staff.left) / Math.max(1, staff.right - staff.left)),
+        headYs: sysHeads.map(({ b }) => (staff.bottom - (b.y0 + b.y1) / 2) / staff.spacing),
+        wholeFlags: sysHeads.map(({ b }) => (b.x1 - b.x0 + 1) / (b.y1 - b.y0 + 1) > 1.5),
+      };
+    }),
   };
-  // Recompute y positions from blobs directly (keeps ledger positions honest).
-  const heads = blobs
-    .map((b, i) => ({ b, i }))
-    .filter(({ i }) => staffOf[i] === 0)
-    .sort((a, b) => (a.b.x0 + a.b.x1) / 2 - (b.b.x0 + b.b.x1) / 2);
-  draw.headYs = heads.map(({ b }) => (first.bottom - (b.y0 + b.y1) / 2) / first.spacing);
-  draw.headXs = heads.map(({ b }) => ((b.x0 + b.x1) / 2 - first.left) / Math.max(1, first.right - first.left));
+  // Back-compat: the flat fields stay the first system's heads.
+  draw.headXs = draw.systems[0].headXs;
+  draw.headYs = draw.systems[0].headYs;
+  draw.wholeFlags = draw.systems[0].wholeFlags;
 
   onStage("render");
   return {
