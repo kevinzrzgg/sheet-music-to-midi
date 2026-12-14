@@ -501,23 +501,44 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const ready = Boolean(fileState);
   const working = phase === "working";
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
-  // The playhead follows musical time: map the current beat onto the staff-0
-  // notes (draw.headXs is indexed in the same order) and interpolate between
-  // neighboring notes' headXs fractions.
+  // ONE timeline: the playhead, the seek slider and the time label are all
+  // functions of the same `position` seconds and the same musicalLength — the
+  // length play()'s tick stops at — so they finish together exactly when
+  // playback stops. The playhead maps elapsed musical time (beats at 100 BPM)
+  // onto the staff by interpolating the notes' beat→headX pairs; before the
+  // first note it sweeps the lead-in region up to the first head, and after
+  // the last note starts it keeps advancing over the rest of the track (up to
+  // the last note's end x) instead of freezing at the last head.
+  const trackLength = result ? musicalLength(result) : 0;
   const playheadX = (() => {
-    if (!result || !playing || position <= 0) return null;
+    if (!result || !playing || position <= 0 || trackLength <= 0) return null;
     const xs = result.draw.headXs;
     if (!xs.length) return null;
     const staffNotes = result.notes.filter((n) => n.staff === 0).slice(0, xs.length);
     if (!staffNotes.length) return null;
     const beatNow = position / (60 / 100);
+    const first = staffNotes[0];
     const last = staffNotes[staffNotes.length - 1];
-    if (beatNow >= last.beat + last.duration) return xs[xs.length - 1];
-    const i = staffNotes.findIndex((n) => beatNow < n.beat + n.duration);
-    if (i === -1) return xs[xs.length - 1];
+    const lastX = xs[xs.length - 1];
+    if (beatNow <= first.beat) {
+      if (first.beat <= 0) return xs[0];
+      return (xs[0] * beatNow) / first.beat;
+    }
+    if (beatNow >= last.beat) {
+      const prevX = xs.length > 1 ? xs[xs.length - 2] : xs[0] - 1;
+      const endX = Math.min(1, lastX + (lastX - prevX));
+      const tailBeats = Math.max(0.001, trackLength / (60 / 100) - last.beat);
+      const f = Math.min(1, (beatNow - last.beat) / tailBeats);
+      return lastX + (endX - lastX) * f;
+    }
+    let i = 0;
+    for (let k = 0; k < staffNotes.length; k++) {
+      if (staffNotes[k].beat <= beatNow) i = k;
+      else break;
+    }
     const next = staffNotes[i + 1];
     if (!next || next.beat <= staffNotes[i].beat) return xs[i];
-    const f = Math.max(0, Math.min(1, (beatNow - staffNotes[i].beat) / (next.beat - staffNotes[i].beat)));
+    const f = Math.min(1, (beatNow - staffNotes[i].beat) / (next.beat - staffNotes[i].beat));
     return xs[i] + (xs[i + 1] - xs[i]) * f;
   })();
   const playhead = playheadX !== null && result ? Math.max(0, Math.min(1, playheadX)) : null;
@@ -650,7 +671,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
               className="tool-seek"
               min={0}
               max={1000}
-              value={result ? Math.round(1000 * (position / Math.max(0.001, musicalLength(result)))) : 0}
+              value={result ? Math.round(1000 * (position / Math.max(0.001, trackLength))) : 0}
               aria-label={t.toolSeek}
               onChange={(e) => seekTo(Number(e.target.value) / 1000)}
             />
