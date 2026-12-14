@@ -656,3 +656,49 @@ a { color: var(--accent); }
 .offer-dismiss { background: transparent; border: 1px solid var(--line, #d8d4c8); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }
 .recovery-banner p { margin: 0; flex: 1 1 16rem; }
 .recovery-banner form { margin: 0; }
+
+/* ---- Post-launch rhythm: one spacing token, one measure, the tool's screen ---- */
+
+/* Every pair of same-level sections spaces from the kit's one token
+   (--ss-section on each side), so a pair reads the same room whether the next
+   section is a band or not; the kit's 0 here gave half the room. */
+.ss-section:not(.ss-band) + .ss-section:not(.ss-band) { padding-block-start: var(--ss-section); }
+
+/* The billing-portal line on pricing sits between sections like a section:
+   the same token above and below it, its one-off 8px padding off. */
+.manage-sub { padding-block: var(--ss-section); }
+
+/* Reading text takes the kit's lead measure page-wide and headings the same
+   width: one right edge for prose and headings across every page. */
+:root { --ss-measure: var(--ss-lead); }
+.page-hero .lead { max-width: var(--ss-measure); }
+.page-hero h1 { max-inline-size: var(--ss-lead); }
+.doc-narrow { max-width: var(--ss-measure); }
+.offer-note { max-width: var(--ss-measure); }
+
+/* HeroTool's first-screen contract, met by this site's converter card (the
+   kit gives its own drop markup the same first-screen block-size): the card
+   fills the screen directly under its one-line headline, the drop zone grows
+   with it, and the lead, badges and pictures stay below (the hero intro is
+   order 3 in the kit's hero grid). */
+.ss-hero-tool .tool-card.ss-tool {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: calc(100vh - var(--ss-first-screen-top, 11rem));
+  min-block-size: calc(100svh - var(--ss-first-screen-top, 11rem));
+}
+.ss-hero-tool .tool-card.ss-tool > .tool-input {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.ss-hero-tool .tool-card.ss-tool > .tool-input > .drop-zone {
+  flex-grow: 1;
+  min-block-size: clamp(12rem, 32svh, 22rem);
+}
+
+/* The hero headline is one line at desktop widths (HeroTool's contract). */
+.ss-hero-head > :is(h1, :has(h1)) { max-inline-size: var(--ss-feature); }
