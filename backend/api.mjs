@@ -161,19 +161,21 @@ export async function handleApi(request, env) {
       redirect.searchParams.set("scope", "openid email profile");
       redirect.searchParams.set("state", state);
       redirect.searchParams.set("prompt", "select_account");
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: redirect.toString(),
-          "Set-Cookie": [
-            `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
-            `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`,
-            pendingPlan
-              ? `smt_pending_checkout=${pendingPlan}; Path=/; Max-Age=600; SameSite=Lax; Secure`
-              : "smt_pending_checkout=; Path=/; Max-Age=0; SameSite=Lax; Secure",
-          ],
-        },
-      });
+      // Each Set-Cookie must leave as its own wire header. A plain-object
+      // array is collapsed into one comma-joined header, which a browser
+      // stores as a single cookie: smt_oauth_return and smt_pending_checkout
+      // were lost, so after Google sign-in the callback had no plan and
+      // bounced the visitor to the homepage instead of the hosted checkout.
+      const headers = new Headers({ location: redirect.toString() });
+      headers.append("Set-Cookie", `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`);
+      headers.append("Set-Cookie", `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`);
+      headers.append(
+        "Set-Cookie",
+        pendingPlan
+          ? `smt_pending_checkout=${pendingPlan}; Path=/; Max-Age=600; SameSite=Lax; Secure`
+          : "smt_pending_checkout=; Path=/; Max-Age=0; SameSite=Lax; Secure",
+      );
+      return new Response(null, { status: 302, headers });
     }
     if (path === "/api/auth/google/callback") {
       const code = url.searchParams.get("code");
@@ -231,7 +233,7 @@ export async function handleApi(request, env) {
           return response;
         }
         await storeEvent(db, request, "checkout_error", { plan: pendingPlan, reason: checkout.reason, source: "google_callback" });
-        return finishGoogleSignIn(sid, `/pricing/?checkout=${checkout.reason}`);
+        return finishGoogleSignIn(sid, `/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(pendingPlan)}`);
       }
       return finishGoogleSignIn(sid, next);
     }

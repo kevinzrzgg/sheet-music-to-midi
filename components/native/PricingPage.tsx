@@ -7,6 +7,7 @@ import type { NativeRouteProps } from "./registry";
 import PlanCycle from "./PlanCycle";
 import { CheckoutLink } from "./CheckoutLink";
 import { ResumeCheckout } from "./ResumeCheckout";
+import { CheckoutNotice } from "./CheckoutNotice";
 
 type PlanItem = { title: string; body: string };
 type TableRow = { cells: string[]; observedAt?: string };
@@ -212,6 +213,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
     <>
       <SiteHeader config={config as never} currentPath="/pricing/" />
       <ResumeCheckout />
+      <CheckoutNotice />
       <main id="main"><PricingBody content={content} /></main>
       <SiteFooter config={config as never} />
     </>

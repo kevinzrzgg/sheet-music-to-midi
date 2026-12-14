@@ -13,7 +13,7 @@ export function ResumeCheckout() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("upgraded") === "1" || params.get("checkout") === "cancelled" || params.get("canceled") === "1") return;
+    if (params.get("upgraded") === "1" || params.get("checkout") || params.get("canceled") === "1") return;
     let cancelled = false;
     fetch("/api/pay/recovery", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
