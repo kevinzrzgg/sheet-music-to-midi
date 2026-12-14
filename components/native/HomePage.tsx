@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -89,10 +89,14 @@ export default function HomePage({ content, config }: NativeRouteProps) {
   const sections = content.sections;
   const byId = new Map(sections.map((s) => [s.id, s]));
   const differs = byId.get("how-this-differs");
+  const players = byId.get("differs-players");
+  const midiTable = byId.get("midi-vs-musicxml");
+  const localSection = byId.get("local-recognition");
   const playback = byId.get("same-page-playback");
   const questions = byId.get("questions");
   const howSection = byId.get("how-it-works");
   const sampleSection = byId.get("sample-output");
+  const another = byId.get("convert-another");
   const closing = byId.get("closing");
   const faq = content.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
@@ -109,35 +113,13 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           <ConvertTool strings={strings} />
         </HeroTool>
 
-        {differs ? (
-          <Section id={differs.id} title={differs.title} lead={Md({ text: differs.body })} />
-        ) : null}
-
-        {playback ? (
-          <Section id={playback.id} title={playback.title} lead={Md({ text: playback.body })} aside={<PlaybackDiagram />}>
-          </Section>
-        ) : null}
-
-        <Section id="questions" title={questions?.title ?? "Questions"} lead={questions?.body ? Md({ text: questions.body }) : undefined}>
-          <div className="faq-list">
-            {faq.map((entry) => (
-              <details key={entry.question}>
-                <summary>{entry.question}</summary>
-                <p>
-                  <Md text={entry.answer} />
-                </p>
-              </details>
-            ))}
-          </div>
-        </Section>
-
-        {/* Existing how-it-works, sample and one closing stay after the required sections. */}
         {howSection ? (
-          <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })} aside={<HowDiagram />}>
+          <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })}>
             <Points
               ordered
               items={(howSection.steps ?? []).map((s) => ({ title: s.title, text: Md({ text: s.body }) }))}
             />
+            <HowDiagram />
           </Section>
         ) : null}
 
@@ -155,6 +137,50 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             </Cards>
           </Section>
         ) : null}
+
+        {playback ? (
+          <Section id={playback.id} title={playback.title} lead={Md({ text: playback.body })} aside={<PlaybackDiagram />}>
+          </Section>
+        ) : null}
+
+        {localSection ? <Section id={localSection.id} title={localSection.title} lead={Md({ text: localSection.body })} /> : null}
+
+        {differs ? (
+          <Section id={differs.id} title={differs.title} lead={Md({ text: differs.body })} />
+        ) : null}
+
+        {players ? (
+          <Section id={players.id} title={players.title} lead={Md({ text: players.body })} />
+        ) : null}
+
+        {midiTable?.table ? (
+          <Section id={midiTable.id} title={midiTable.title} lead={Md({ text: midiTable.body })}>
+            <table>
+              <thead>
+                <tr>
+                  {midiTable.table.columns.map((column) => (
+                    <th key={column} scope="col">{column}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {midiTable.table.rows.map((row, index) => (
+                  <tr key={index}>
+                    {row.cells.map((cell, cellIndex) => (
+                      <td key={cellIndex}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+        ) : null}
+
+        {another ? <Section id={another.id} title={another.title} lead={Md({ text: another.body })} /> : null}
+
+        <Section id="questions" title={questions?.title ?? "Questions"} lead={questions?.body ? Md({ text: questions.body }) : undefined}>
+          <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
+        </Section>
 
         {closing ? (
           <Closing
