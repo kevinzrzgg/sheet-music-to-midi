@@ -21,9 +21,9 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 
 // A landing_variant in the /pdf-to-musicxml/ family: same header, footer,
 // type and section components, and the site's own converter (no new tool).
-// The copy places the converter below its own section text ("The converter
-// sits right below this text"), so unlike the sibling tool pages the tool
-// renders inside that section rather than in the hero.
+// Like every sibling tool page, the converter sits in the hero so the whole
+// tool loop fits the first screen at 1440x900; the "converter" section below
+// keeps its explaining copy and the #converter anchor.
 export default function SheetMusicToSoundPage({ content, config, route }: NativeRouteProps) {
   const strings = uiStringsFor(config.language ?? "en");
   const faq = content.faq ?? [];
@@ -35,16 +35,12 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
         <HeroTool title={content.h1} intro={content.heroText}>
-          {null}
+          <ConvertTool strings={strings} primaryDownload="midi" />
         </HeroTool>
 
         {content.sections.map((section) =>
           section.id === "converter" ? (
-            <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)}>
-              <div className="tool-slot">
-                <ConvertTool strings={strings} primaryDownload="midi" />
-              </div>
-            </Section>
+            <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
           ) : (
             <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)}>
               {section.items?.length ? (

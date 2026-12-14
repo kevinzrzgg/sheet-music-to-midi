@@ -8,12 +8,12 @@
     {
       "id": "hear-it-first",
       "title": "Hear it before you download",
-      "body": "Most pages for this search describe a converter. This one hands you the converter: upload a page of music below and the recognised notes sound on this page, on the spot. That's a check no ranking page for this search lets you make — you don't have to trust a screenshot, you judge the result with your own ears."
+      "body": "Most pages for this search describe a converter. This one hands you the converter: upload a page of music above and the recognised notes sound on this page, on the spot. That's a check no ranking page for this search lets you make — you don't have to trust a screenshot, you judge the result with your own ears."
     },
     {
       "id": "converter",
       "title": "Choose a page of music",
-      "body": "The converter sits right below this text. Drop in a PDF of printed music or a photo of a page from a score book. Recognition runs in your browser — no account, no sign-up, no install. When it finishes, the result is ready to play and ready to download, and nothing has left your device."
+      "body": "The converter sits right above this text. Drop in a PDF of printed music or a photo of a page from a score book. Recognition runs in your browser — no account, no sign-up, no install. When it finishes, the result is ready to play and ready to download, and nothing has left your device."
     },
     {
       "id": "what-you-hear",
