@@ -271,11 +271,21 @@ export async function handlePay(path, request, env, db, user) {
     const priceId = env[PRICE_VAR[plan.id]];
     if (!priceId) {
       await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: "price_missing" });
+      const accept = request.headers.get("accept") || "";
+      // A browser press lands on a clear pricing state with the reason, never
+      // a raw JSON error page; JSON callers keep the error body.
+      if (!accept.includes("application/json") || accept.includes("text/html")) {
+        return Response.redirect(`${url.origin}/pricing/?checkout=price_missing&plan=${encodeURIComponent(plan.id)}`, 302);
+      }
       return err("price_missing", 500, { detail: plan.id });
     }
     const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
     if (!checkout.ok) {
       await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: checkout.reason });
+      const accept = request.headers.get("accept") || "";
+      if (!accept.includes("application/json") || accept.includes("text/html")) {
+        return Response.redirect(`${url.origin}/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(plan.id)}`, 302);
+      }
       return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
     }
     // Hosted page opened: counted here so a lost browser beacon still records it.
