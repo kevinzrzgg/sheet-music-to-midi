@@ -7,49 +7,6 @@ import { uiStringsFor } from "@/lib/ui-strings";
 
 /* Code-drawn diagrams: every screen of the page's long text run gets a
    picture the eye can land on, drawn from what the tool itself shows. */
-function PlaybackDiagram() {
-  return (
-    <figure className="ss-diagram-figure">
-      <svg
-        viewBox="0 0 320 168"
-        role="img"
-        aria-label="The result the tool draws: five staff lines with recognised note heads, and play and download controls beside them"
-      >
-        <rect x="1" y="1" width="318" height="166" rx="10" fill="#fdfcf8" stroke="#ddd8c8" />
-        {[52, 66, 80, 94, 108].map((y) => (
-          <line key={y} x1="26" y1={y} x2="192" y2={y} stroke="#b9b29a" strokeWidth="1" />
-        ))}
-        {/* recognised note heads with stems */}
-        <g stroke="#0e5a48" strokeWidth="1.5">
-          <line x1="46" y1="80" x2="46" y2="46" />
-          <line x1="74" y1="66" x2="74" y2="32" />
-          <line x1="102" y1="94" x2="102" y2="60" />
-          <line x1="130" y1="80" x2="130" y2="46" />
-          <line x1="158" y1="108" x2="158" y2="74" />
-        </g>
-        <g fill="#0e5a48">
-          <ellipse cx="44" cy="80" rx="6.5" ry="5" />
-          <ellipse cx="72" cy="66" rx="6.5" ry="5" />
-          <ellipse cx="100" cy="94" rx="6.5" ry="5" />
-          <ellipse cx="128" cy="80" rx="6.5" ry="5" />
-          <ellipse cx="156" cy="108" rx="6.5" ry="5" />
-        </g>
-        {/* play control */}
-        <circle cx="236" cy="56" r="18" fill="#0e5a48" />
-        <path d="M231 47 L247 56 L231 65 Z" fill="#f4f2eb" />
-        {/* download chips */}
-        <g fontFamily="inherit" fontSize="12" fontWeight="600">
-          <rect x="216" y="90" width="42" height="22" rx="6" fill="none" stroke="#0e5a48" />
-          <text x="237" y="105" textAnchor="middle" fill="#0e5a48">MIDI</text>
-          <rect x="216" y="120" width="42" height="22" rx="6" fill="none" stroke="#0e5a48" />
-          <text x="237" y="135" textAnchor="middle" fill="#0e5a48">XML</text>
-        </g>
-      </svg>
-      <figcaption>The result as the tool draws it back, with its play and download controls beside it.</figcaption>
-    </figure>
-  );
-}
-
 function HowDiagram() {
   const steps = [
     { label: "Photo · Scan · PDF", sub: "in" },
@@ -88,15 +45,11 @@ function HowDiagram() {
 export default function HomePage({ content, config }: NativeRouteProps) {
   const sections = content.sections;
   const byId = new Map(sections.map((s) => [s.id, s]));
-  const differs = byId.get("how-this-differs");
-  const players = byId.get("differs-players");
   const midiTable = byId.get("midi-vs-musicxml");
   const localSection = byId.get("local-recognition");
-  const playback = byId.get("same-page-playback");
   const questions = byId.get("questions");
   const howSection = byId.get("how-it-works");
   const sampleSection = byId.get("sample-output");
-  const another = byId.get("convert-another");
   const closing = byId.get("closing");
   const faq = content.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
@@ -138,20 +91,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           </Section>
         ) : null}
 
-        {playback ? (
-          <Section id={playback.id} title={playback.title} lead={Md({ text: playback.body })} aside={<PlaybackDiagram />}>
-          </Section>
-        ) : null}
-
         {localSection ? <Section id={localSection.id} title={localSection.title} lead={Md({ text: localSection.body })} /> : null}
-
-        {differs ? (
-          <Section id={differs.id} title={differs.title} lead={Md({ text: differs.body })} />
-        ) : null}
-
-        {players ? (
-          <Section id={players.id} title={players.title} lead={Md({ text: players.body })} />
-        ) : null}
 
         {midiTable?.table ? (
           <Section id={midiTable.id} title={midiTable.title} lead={Md({ text: midiTable.body })}>
@@ -175,8 +115,6 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             </table>
           </Section>
         ) : null}
-
-        {another ? <Section id={another.id} title={another.title} lead={Md({ text: another.body })} /> : null}
 
         <Section id="questions" title={questions?.title ?? "Questions"} lead={questions?.body ? Md({ text: questions.body }) : undefined}>
           <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
