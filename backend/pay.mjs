@@ -31,11 +31,6 @@ export const PLANS = {
     pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
-  "credit-pack": {
-    id: "credit-pack", tier: "credit-pack", name: "Credit pack", price_usd: 9, period: "one-time",
-    pages_limit: 25, batch_max: 1, library_autosave: false, priority_support: false, midi_download: true,
-    musicxml_download: true, credits_expire: false,
-  },
 };
 
 const PRICE_VAR = {
@@ -43,7 +38,6 @@ const PRICE_VAR = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
-  "credit-pack": "WAFFO_PRICE_CREDIT_PACK",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The

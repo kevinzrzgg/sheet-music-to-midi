@@ -1,8 +1,8 @@
 {
-  "title": "Pricing — Sheet Music to MIDI",
+  "title": "Sheet music to MIDI converter pricing — Free, Pro and Studio plans",
   "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
   "h1": "Plans and pricing",
-  "heroText": "Four ways to pay for printed scores turned into MIDI and MusicXML: use it free, subscribe to Pro or Studio (monthly or annual), or buy a one-time credit pack. Every option runs the same recognition engine — the difference is how much you convert and what the site keeps for you.",
+  "heroText": "Three ways to pay for printed scores turned into MIDI and MusicXML: use it free, or subscribe to Pro or Studio (monthly or annual). Every option runs the same recognition engine — the difference is how much you convert and what the site keeps for you.",
   "ctas": [
     {
       "label": "Convert free",
@@ -23,14 +23,6 @@
       "primary": false,
       "action": "checkout",
       "product": "studio",
-      "provider": "waffo"
-    },
-    {
-      "label": "Get the credit pack — $9",
-      "href": "/api/pay/checkout?plan=credit-pack",
-      "primary": false,
-      "action": "checkout",
-      "product": "credit-pack",
       "provider": "waffo"
     }
   ],
@@ -54,7 +46,7 @@
         },
         {
           "title": "Credit pack — pay once, no subscription",
-          "body": "25 pages that never expire, one file at a time, full MIDI and MusicXML downloads."
+          "body": "25 pages that never expire — a one-time purchase for visitors who only convert occasionally, with no subscription to manage."
         }
       ]
     },
@@ -213,14 +205,6 @@
             "price": "150.00",
             "priceCurrency": "USD",
             "description": "Billed $150 yearly ($12.50/mo equivalent, 2 months free).",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Credit pack",
-            "price": "9.00",
-            "priceCurrency": "USD",
-            "description": "One-time purchase: 25 pages that never expire, one file at a time, full MIDI and MusicXML downloads.",
             "url": "https://site.example/pricing/"
           }
         ]

@@ -22,7 +22,9 @@ function cookieHeader(setCookie) {
   return setCookie.value ? { "Set-Cookie": anonSetCookie(setCookie.value) } : {};
 }
 
-const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual", "credit-pack"]);
+// The contract's sellable tiers only: pricing.md decisions omit the credit
+// pack from selling, so checkout must not resolve it.
+const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual"]);
 
 function pendingCheckoutPlan(request, returnTo) {
   const fromPath = String(returnTo || "").match(/[?&]plan=([a-z0-9-]+)/i);
