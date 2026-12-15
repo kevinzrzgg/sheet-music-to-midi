@@ -2,9 +2,9 @@
 
 // The four plan cards (Free, Pro, Studio, Credit pack). Pro and Studio carry
 // their own Monthly | Annual switch in the card's top-right corner: toggling
-// swaps that card's price, terms and checkout button between the monthly and
-// the annual plan (backend/pay.mjs PLANS — pro ↔ pro-annual, studio ↔
-// studio-annual). Annual is reachable only through the card's switch.
+// swaps which of that card's two rendered variants is visible (backend/pay.mjs
+// PLANS — pro ↔ pro-annual, studio ↔ studio-annual); both variants stay in the
+// markup, so annual is reachable only through the card's switch.
 import { useEffect, useState } from "react";
 import { Md } from "./Md";
 import { CheckoutLink } from "./CheckoutLink";
@@ -67,38 +67,66 @@ function PlanCard({ item }: { item: PlanItem }) {
   const key = planKeyFor(item);
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const isFree = key === null;
-  const price = key ? CARD_PRICING[key][key === "credit-pack" ? "monthly" : cycle] : null;
+  // Pro and Studio carry both billing variants in the markup at all times; the
+  // card's switch only hides the one that is not selected, so every variant's
+  // price paragraph and checkout link stays in the served HTML. Free and the
+  // credit pack have a single variant and render exactly as before.
+  const switchable = key === "pro" || key === "studio";
+  const variants: Cycle[] = switchable ? ["monthly", "annual"] : ["monthly"];
 
   return (
     <article className="plan-card" data-featured={key === "pro" ? "" : undefined}>
       <div className="plan-head">
         <h3 className="plan-name">{name}</h3>
-        {key === "pro" || key === "studio" ? (
+        {switchable ? (
           <CycleSwitch value={cycle} onChange={setCycle} planName={name} />
         ) : null}
       </div>
-      {price ? (
-        <p className="plan-price" data-shipsite-plan-option="" data-product={price.plan}>
-          {price.now}
-          {price.old ? <span className="plan-old">{price.old}</span> : null}
-          <span className="plan-terms">{price.terms}</span>
-        </p>
-      ) : (
+      {isFree ? (
         <p className="plan-price" data-shipsite-plan-option="" data-product="free">
           $0
           <span className="plan-terms">free forever</span>
         </p>
+      ) : (
+        variants.map((variant) => {
+          const price = CARD_PRICING[key as string][variant];
+          return (
+            <p
+              key={price.plan}
+              className="plan-price plan-variant"
+              hidden={switchable && cycle !== variant ? true : undefined}
+              data-shipsite-plan-option=""
+              data-product={price.plan}
+            >
+              {price.now}
+              {price.old ? <span className="plan-old">{price.old}</span> : null}
+              <span className="plan-terms">{price.terms}</span>
+            </p>
+          );
+        })
       )}
       {rest.length ? <p className="plan-body">{rest.join(" · ")}</p> : null}
       <p className="plan-body"><Md text={item.body} /></p>
       <div className="plan-cta">
         {isFree ? (
           <a className="btn-ghost" href="/">Convert free</a>
-        ) : price ? (
-          <CheckoutLink plan={price.plan} className={price.className} moment="page" offer={price.plan === "pro" ? "pro-intro" : price.plan}>
-            {price.cta}
-          </CheckoutLink>
-        ) : null}
+        ) : (
+          variants.map((variant) => {
+            const price = CARD_PRICING[key as string][variant];
+            return (
+              <CheckoutLink
+                key={price.plan}
+                plan={price.plan}
+                className={price.className}
+                moment="page"
+                offer={price.plan === "pro" ? "pro-intro" : price.plan}
+                hidden={switchable && cycle !== variant}
+              >
+                {price.cta}
+              </CheckoutLink>
+            );
+          })
+        )}
       </div>
     </article>
   );

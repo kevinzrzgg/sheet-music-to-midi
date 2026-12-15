@@ -615,6 +615,9 @@ a { color: var(--accent); }
 .plan-body { font-size: 15px; line-height: 1.5; margin: 0; }
 .plan-cta { margin-top: auto; }
 .plan-cta .btn-primary, .plan-cta .btn-ghost { width: 100%; }
+/* Pro and Studio keep both billing variants in the markup; the card's switch
+   hides the unselected one. [hidden] must beat the buttons' display:inline-flex. */
+.plan-variant[hidden] { display: none; }
 
 /* Comparison table */
 .price-table { width: 100%; border-collapse: collapse; font-size: 15px; }

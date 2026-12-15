@@ -6,11 +6,12 @@ import { reportCheckoutStarted, reportCtaClick } from "@/lib/events";
 // checkout_started, tagged with the paywall moment. The entry offer is named first.
 // The pending plan is also stored so Google's callback can open checkout even when
 // the return path is only the pricing page (account picker, then hosted checkout).
-export function CheckoutLink({ plan, className, children, moment = "page", offer, label }: { plan: string; className: string; children: React.ReactNode; moment?: string; offer?: string; label?: string }) {
+export function CheckoutLink({ plan, className, children, moment = "page", offer, label, hidden }: { plan: string; className: string; children: React.ReactNode; moment?: string; offer?: string; label?: string; hidden?: boolean }) {
   const offerId = offer ?? (plan === "pro" ? "pro-intro" : plan);
   return (
     <a
       className={className}
+      hidden={hidden || undefined}
       href={`/api/pay/checkout?plan=${plan}`}
       data-shipsite-paywall=""
       data-shipsite-moment={moment}

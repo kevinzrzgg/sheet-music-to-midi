@@ -11,7 +11,7 @@
     },
     {
       "label": "Start Pro — $1 first month",
-      "href": "/pricing/",
+      "href": "/api/pay/checkout?plan=pro",
       "primary": true,
       "action": "checkout",
       "product": "pro",
@@ -19,7 +19,7 @@
     },
     {
       "label": "Get Studio",
-      "href": "/pricing/",
+      "href": "/api/pay/checkout?plan=studio",
       "primary": false,
       "action": "checkout",
       "product": "studio",
@@ -27,7 +27,7 @@
     },
     {
       "label": "Get the credit pack — $9",
-      "href": "/pricing/",
+      "href": "/api/pay/checkout?plan=credit-pack",
       "primary": false,
       "action": "checkout",
       "product": "credit-pack",
