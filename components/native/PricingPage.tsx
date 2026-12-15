@@ -1,6 +1,6 @@
 import { ManageSubscription } from "@/components/ManageSubscription";
 import { WeeklyResults } from "@/components/WeeklyResults";
-import { Container, Section, Points, Closing } from "@/components/Layout";
+import { Container, Section, Points, Closing, Faq } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Md } from "./Md";
 import type { NativeRouteProps } from "./registry";
@@ -169,16 +169,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
         ))}
         {content.faq?.length ? (
           <Section id="faq" title="Questions about plans">
-            <div className="faq-list">
-              {content.faq.map((item) => (
-                <details key={item.question}>
-                  <summary>{item.question}</summary>
-                  <p>
-                    <Md text={item.answer} />
-                  </p>
-                </details>
-              ))}
-            </div>
+            <Faq items={content.faq.map((item) => ({ key: item.question, question: item.question, answer: item.answer }))} />
           </Section>
         ) : null}
         {trust ? (

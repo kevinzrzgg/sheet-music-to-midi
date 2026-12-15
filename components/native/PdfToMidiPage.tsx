@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -42,7 +42,6 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
     </figure>
   );
   const howItems = (howSection?.items ?? []).map((s) => ({ title: s.title, text: <Md text={s.body} /> }));
-  const faqItems = faq.map((entry) => ({ key: entry.question, title: entry.question, text: entry.answer }));
   const leadOf = (text?: string) => (text ? <Md text={text} /> : undefined);
 
   return (
@@ -91,9 +90,7 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
 
         {faq.length ? (
           <Section id="questions" title="Questions about PDF to MIDI">
-            <Points
-              items={faqItems}
-            />
+            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
 
