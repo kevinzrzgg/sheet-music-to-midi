@@ -168,14 +168,6 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
           </Section>
         ))}
 
-        {faq.length ? (
-          <Section id="questions" title="Questions about piano to MIDI">
-            <Faq
-              items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
-            />
-          </Section>
-        ) : null}
-
         <div className="ss-container">
           <p className="related-pages">
             Related pages: <a href="/pdf-to-midi/">PDF to MIDI</a> goes deeper on scan quality and locked files,{" "}
@@ -183,6 +175,14 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
             <a href="/sheet-music-to-sound/">sheet music to sound</a> plays a page of music before anything is saved.
           </p>
         </div>
+
+        {faq.length ? (
+          <Section id="questions" title="Questions about piano to MIDI">
+            <Faq
+              items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
+            />
+          </Section>
+        ) : null}
 
         {updated ? (
           <p className="page-updated">

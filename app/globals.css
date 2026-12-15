@@ -85,7 +85,7 @@ body { font-size: var(--type-body); }
    min(feature, 100%-2*gutter) against a 1200px track — 1128px, centred,
    36px+ in from the edge every other block shares. Fill the track like the
    kit does. */
-main > .ss-container { inline-size: auto; margin-inline: 0; }
+main > .ss-container { inline-size: auto; margin-inline: 0; padding-inline: 0; }
 /* A plans section inside main is itself a line grid, so main places it on
    the full track. Without that, the section's own feature line starts at
    the window and the heading sits left of the edge the other blocks share. */

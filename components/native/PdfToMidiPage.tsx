@@ -88,6 +88,17 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
           </Section>
         ))}
 
+        <div className="ss-container">
+          <p className="related-pages">
+            Want to hear a page of music played before you save anything?{" "}
+            <a href="/sheet-music-to-sound/">Sheet music to sound</a> runs the same converter here and plays the recognised notes on the page.
+          </p>
+        </div>
+
+        <p className="page-updated">
+          Last updated <time dateTime="2026-12-15">15 December 2026</time>
+        </p>
+
         {faq.length ? (
           <Section id="questions" title="Questions about PDF to MIDI">
             <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
@@ -104,16 +115,6 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
 	            }
 	          />
 	        ) : null}
-
-        <p className="page-updated">
-          Last updated <time dateTime="2026-12-15">15 December 2026</time>
-        </p>
-        <div className="ss-container">
-          <p className="related-pages">
-            Want to hear a page of music played before you save anything?{" "}
-            <a href="/sheet-music-to-sound/">Sheet music to sound</a> runs the same converter here and plays the recognised notes on the page.
-          </p>
-        </div>
       </main>
       <SiteFooter config={config} />
     </div>
