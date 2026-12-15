@@ -14,7 +14,7 @@ export const PLANS = {
   pro: {
     id: "pro", tier: "pro", name: "Pro", price_usd: 6, period: "month",
     pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true, intro_price_usd: 2.5, intro_applies_to: "first month, new customers only",
+    musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 60, period: "year",
@@ -241,7 +241,7 @@ export async function createCheckoutSession(env, origin, planId, user) {
     metadata: { shipsite_tier_id: plan.id, shipsite_user_id: user.id },
     orderMerchantExternalId: orderRef,
   };
-  // The intro price ($2.50 first month on Pro) rides Waffo's generated
+  // The intro price ($1 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
   // promotion code ($3.50 off the first invoice; the per-environment codes are
   // recorded in wrangler.toml). A code the platform rejects must not strand
   // the buyer: the session is retried plain.

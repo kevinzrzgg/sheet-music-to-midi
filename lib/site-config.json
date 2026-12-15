@@ -6,540 +6,279 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Sheet Music to MIDI — Convert Free Online",
-    "description": "Convert sheet music to MIDI free in your browser. Upload a photo, scan or PDF of a printed score and download MIDI and MusicXML — no sign-up.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Convert",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "2a30dd65688b13c28da8b51da09558fb1307247935e6d212e73ac7b81327dd8b",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:740fcf42f2b81799a07f24d62a53357bdbb083c37b3d25016ccb84fa53afcc6c",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Pricing — Sheet Music to MIDI",
-    "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "965b4f7730cb8244e34e987cb1a460095c1de7078e66e91b43f0b85430026f64",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:cc0427c0c879d43b094022a47c21ca824e129b5233f83d3b790d83dda9b67862",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact — Sheet Music to MIDI",
-    "description": "Write to Sheet Music to MIDI about a conversion that looks wrong, a billing question, a missing feature or a privacy request.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "a28288004740b31c5721bb4b0e279434a7ecfc66c479732abe3ded73803aead1",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:27862b59197c88a5d07a4ffc9baedc5abf044f72455e96c9e790561d2bde969d",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  },
-  {
-    "path": "/refund-policy/",
-    "contentKey": "refund-policy",
-    "title": "Refund Policy — Sheet Music to MIDI",
-    "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Stripe.",
-    "index": false,
-    "canonical": "/refund-policy/",
-    "navLabel": "Refund Policy",
-    "role": "legal",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund-policy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "fa3dfc7b41e3d5894d7173bdbfbd991d54e44a2459f2fdac3fe2368132fb62ae",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:69fb37e733f1c9a9d26ffa7d25372009b73375e8cb1113334bca3267d3140896",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy Policy — Sheet Music to MIDI",
-    "description": "What Sheet Music to MIDI stores, what it never uploads, and how to reach us about your data.",
-    "index": false,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "5b5575882ce9dfc348d60a89c3b876b2f27969b9a538512a1d4a79c6921b601a",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:fe5429eebccc78020514be03989814160312e501c79afb8d1ec3af9537bdc60d",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Service — Sheet Music to MIDI",
-    "description": "The terms that govern use of Sheet Music to MIDI: your score rights, what the tool does and does not promise, accounts and liability.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "822d2396d8c72829c5ca1c4755f371a208a9d1a59a8b35ef0266433b4648e0e6",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1712847f0dad9cbdf8e01be298e2f70f75cea0dbd9a5705eb09d5ce0e0112d50",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-15"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Sheet Music to MIDI — Convert Free Online",
+      "description": "Convert sheet music to MIDI free in your browser. Upload a photo, scan or PDF of a printed score and download MIDI and MusicXML — no sign-up.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Convert",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "2a30dd65688b13c28da8b51da09558fb1307247935e6d212e73ac7b81327dd8b",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:740fcf42f2b81799a07f24d62a53357bdbb083c37b3d25016ccb84fa53afcc6c",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Pricing — Sheet Music to MIDI",
+      "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "965b4f7730cb8244e34e987cb1a460095c1de7078e66e91b43f0b85430026f64",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:cc0427c0c879d43b094022a47c21ca824e129b5233f83d3b790d83dda9b67862",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact — Sheet Music to MIDI",
+      "description": "Write to Sheet Music to MIDI about a conversion that looks wrong, a billing question, a missing feature or a privacy request.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "a28288004740b31c5721bb4b0e279434a7ecfc66c479732abe3ded73803aead1",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:27862b59197c88a5d07a4ffc9baedc5abf044f72455e96c9e790561d2bde969d",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/refund-policy/",
+      "contentKey": "refund-policy",
+      "title": "Refund Policy — Sheet Music to MIDI",
+      "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Stripe.",
+      "index": false,
+      "canonical": "/refund-policy/",
+      "navLabel": "Refund Policy",
+      "role": "legal",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund-policy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "fa3dfc7b41e3d5894d7173bdbfbd991d54e44a2459f2fdac3fe2368132fb62ae",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:69fb37e733f1c9a9d26ffa7d25372009b73375e8cb1113334bca3267d3140896",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy — Sheet Music to MIDI",
+      "description": "What Sheet Music to MIDI stores, what it never uploads, and how to reach us about your data.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "5b5575882ce9dfc348d60a89c3b876b2f27969b9a538512a1d4a79c6921b601a",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:fe5429eebccc78020514be03989814160312e501c79afb8d1ec3af9537bdc60d",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service — Sheet Music to MIDI",
+      "description": "The terms that govern use of Sheet Music to MIDI: your score rights, what the tool does and does not promise, accounts and liability.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "822d2396d8c72829c5ca1c4755f371a208a9d1a59a8b35ef0266433b4648e0e6",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1712847f0dad9cbdf8e01be298e2f70f75cea0dbd9a5705eb09d5ce0e0112d50",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-15"
+    }
+  ],
   "nav": [
-  {
-    "label": "Convert",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "Convert",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f4f2eb",
-  "surface": "#ffffff",
-  "text": "#20261f",
-  "accent": "#0e5a48",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "A full-width spruce band stages the first screen's headline",
-  "navigationModel": "Header: mark left, Convert / Pricing / Contact grouped besid",
-  "heroComposition": "One compact Bitter headline line on the spruce band, then th",
-  "radiusFamily": "14px on the tool card and photographs, 10px on buttons, fiel",
-  "buttonGeometry": "48px tall primary, 10px corners, one flat spruce fill with w",
-  "surfaceTreatment": "Panels are flat white or one tone step off the cream ground;",
-  "backgroundTexture": "None: flat cream and flat spruce; the only drawn marks are t",
-  "dataDisplay": "Readouts (key, time signature, note count) as plain labelled",
-  "iconLanguage": "No icon tiles; single-weight 2px line only for the upload ar",
-  "sectionSequence": [
-    "tool",
-    "how-it-works",
-    "sample-output",
-    "closing"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "the playhead travels the staff strip while playback runs and",
-    "result elements arrive with a short opacity rise when the st",
-    "presses answer within 150ms ease-out"
-  ],
-  "typeScale": 1.5,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 70,
-  "maxWidth": 1180,
-  "colors": {
     "background": "#f4f2eb",
     "surface": "#ffffff",
     "text": "#20261f",
     "accent": "#0e5a48",
-    "secondary": "#8a5a12",
-    "gradient": {
-      "angle": 165,
-      "from": "#d8e0d7",
-      "to": "#afc4ba"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "A full-width spruce band stages the first screen's headline",
+    "navigationModel": "Header: mark left, Convert / Pricing / Contact grouped besid",
+    "heroComposition": "One compact Bitter headline line on the spruce band, then th",
+    "radiusFamily": "14px on the tool card and photographs, 10px on buttons, fiel",
+    "buttonGeometry": "48px tall primary, 10px corners, one flat spruce fill with w",
+    "surfaceTreatment": "Panels are flat white or one tone step off the cream ground;",
+    "backgroundTexture": "None: flat cream and flat spruce; the only drawn marks are t",
+    "dataDisplay": "Readouts (key, time signature, note count) as plain labelled",
+    "iconLanguage": "No icon tiles; single-weight 2px line only for the upload ar",
+    "sectionSequence": [
+      "tool",
+      "how-it-works",
+      "sample-output",
+      "closing"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "the playhead travels the staff strip while playback runs and",
+      "result elements arrive with a short opacity rise when the st",
+      "presses answer within 150ms ease-out"
+    ],
+    "typeScale": 1.5,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 70,
+    "maxWidth": 1180,
+    "colors": {
+      "background": "#f4f2eb",
+      "surface": "#ffffff",
+      "text": "#20261f",
+      "accent": "#0e5a48",
+      "secondary": "#8a5a12",
+      "gradient": {
+        "angle": 165,
+        "from": "#d8e0d7",
+        "to": "#afc4ba"
+      },
+      "font": "'Public Sans', 'Segoe UI', Arial, sans-serif",
+      "headingFont": "Bitter, Georgia, 'Times New Roman', serif"
     },
-    "font": "'Public Sans', 'Segoe UI', Arial, sans-serif",
-    "headingFont": "Bitter, Georgia, 'Times New Roman', serif"
-  },
-  "variantDefaults": {
-    "hero": "one compact display line, nothing else above the tool",
-    "tool": "one white workbench card: input left, result right, download",
-    "cards": "titled paragraphs on the surface tone, no icons",
-    "media": "framed photograph at column width, credit in small quiet typ",
-    "steps": "plain numbers at text size, one sentence each"
-  },
-  "aestheticDirection": "engraved staff paper",
-  "customDialect": {
-    "space": {
-      "related": 0.9,
-      "group": 1,
-      "section": 1.15
+    "variantDefaults": {
+      "hero": "one compact display line, nothing else above the tool",
+      "tool": "one white workbench card: input left, result right, download",
+      "cards": "titled paragraphs on the surface tone, no icons",
+      "media": "framed photograph at column width, credit in small quiet typ",
+      "steps": "plain numbers at text size, one sentence each"
     },
-    "headingTracking": "-0.01em",
-    "displayFloorBoost": 1,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 1,
-      "distance": 1,
-      "ease": "cubic-bezier(0.3,0,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Hear the page you're holding.",
-    "lede": "Drop in a photo or PDF of printed sheet music and download the MIDI and MusicXML — free, in your browser, no sign-up."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "engraved staff paper",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1,
+        "section": 1.15
       },
-      {
-        "type": "hero",
-        "variant": "spruce band: one compact headline line, nothing else above t",
-        "emphasis": "lead"
-      },
-      {
-        "type": "tool",
-        "variant": "one white workbench card on the spruce band: drop well and f",
-        "source": "tool",
-        "capability": "omr-convert"
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "plain numbers at text size, one sentence each",
-                "source": "how-it-works"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "framed photograph at column width, credit in small quiet typ",
-                "source": "how-it-works"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "source": "sample-output",
-        "children": [
-          {
-            "type": "media",
-            "variant": "small framed figure under the section heading",
-            "motion": "none"
-          },
-          {
-            "type": "cards",
-            "variant": "titled paragraphs on the surface tone, no icons"
-          }
-        ]
-      },
-      {
-        "type": "footer"
+      "headingTracking": "-0.01em",
+      "displayFloorBoost": 1,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 1,
+        "distance": 1,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one headline line plus the copy's one lede sentence",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "plan cards side by side: Free, Pro (recommended, accent band",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "four-row comparison, recommended column tinted, tabular figu",
-          "source": "comparison"
-        },
-        {
-          "type": "prose",
-          "variant": "one quiet trust line with the refund-policy link",
-          "source": "trust"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Hear the page you're holding.",
+      "lede": "Drop in a photo or PDF of printed sheet music and download the MIDI and MusicXML — free, in your browser, no sign-up."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "headline plus one lede line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "variant": "short before-you-send note under the form",
-                  "source": "include"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "titled paragraphs, no icons",
-                  "source": "what-to-write"
-                },
-                {
-                  "type": "cards",
-                  "variant": "same card family, quieter headings",
-                  "source": "limits"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund-policy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "source": "cancelling"
-        },
-        {
-          "type": "prose",
-          "source": "asking"
-        },
-        {
-          "type": "prose",
-          "source": "payment"
-        },
-        {
-          "type": "prose",
-          "source": "law"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "source": "free-tier"
-        },
-        {
-          "type": "prose",
-          "source": "paid-tier"
-        },
-        {
-          "type": "prose",
-          "source": "payments"
-        },
-        {
-          "type": "prose",
-          "source": "analytics"
-        },
-        {
-          "type": "prose",
-          "source": "rights"
-        },
-        {
-          "type": "prose",
-          "source": "changes"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "source": "scores"
-        },
-        {
-          "type": "prose",
-          "source": "accuracy"
-        },
-        {
-          "type": "prose",
-          "source": "use"
-        },
-        {
-          "type": "prose",
-          "source": "accounts"
-        },
-        {
-          "type": "prose",
-          "source": "liability"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -604,258 +343,542 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one headline line plus the copy's one lede sentence",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "plan cards side by side: Free, Pro (recommended, accent band",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "four-row comparison, recommended column tinted, tabular figu",
+            "source": "comparison"
+          },
+          {
+            "type": "prose",
+            "variant": "one quiet trust line with the refund-policy link",
+            "source": "trust"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "headline plus one lede line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "variant": "short before-you-send note under the form",
+                    "source": "include"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "titled paragraphs, no icons",
+                    "source": "what-to-write"
+                  },
+                  {
+                    "type": "cards",
+                    "variant": "same card family, quieter headings",
+                    "source": "limits"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund-policy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "cancelling"
+          },
+          {
+            "type": "prose",
+            "source": "asking"
+          },
+          {
+            "type": "prose",
+            "source": "payment"
+          },
+          {
+            "type": "prose",
+            "source": "law"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "free-tier"
+          },
+          {
+            "type": "prose",
+            "source": "paid-tier"
+          },
+          {
+            "type": "prose",
+            "source": "payments"
+          },
+          {
+            "type": "prose",
+            "source": "analytics"
+          },
+          {
+            "type": "prose",
+            "source": "rights"
+          },
+          {
+            "type": "prose",
+            "source": "changes"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "scores"
+          },
+          {
+            "type": "prose",
+            "source": "accuracy"
+          },
+          {
+            "type": "prose",
+            "source": "use"
+          },
+          {
+            "type": "prose",
+            "source": "accounts"
+          },
+          {
+            "type": "prose",
+            "source": "liability"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "spruce band: one compact headline line, nothing else above t",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "variant": "one white workbench card on the spruce band: drop well and f",
+            "source": "tool",
+            "capability": "omr-convert"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "plain numbers at text size, one sentence each",
+                    "source": "how-it-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "framed photograph at column width, credit in small quiet typ",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "source": "sample-output",
+            "children": [
+              {
+                "type": "media",
+                "variant": "small framed figure under the section heading",
+                "motion": "none"
+              },
+              {
+                "type": "cards",
+                "variant": "titled paragraphs on the surface tone, no icons"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "omr-convert",
-    "title": "Sheet music to MIDI converter",
-    "jtbd": "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes.",
-    "inputs": [
-      {
-        "id": "score",
-        "kind": "file",
-        "label": "Score photo, scan or PDF",
-        "required": true
-      }
-    ],
-    "output": {
-      "label": "MIDI and MusicXML downloads beside the staff-strip result"
-    },
-    "acceptance": [
-      {
-        "id": "basic",
-        "given": {},
-        "expect": [
-          {
-            "kind": "non-empty"
-          }
-        ],
-        "files": {
-          "score": {
-            "name": "score-sample.png",
-            "mimeType": "image/png",
-            "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-          }
+    {
+      "id": "omr-convert",
+      "title": "Sheet music to MIDI converter",
+      "jtbd": "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes.",
+      "inputs": [
+        {
+          "id": "score",
+          "kind": "file",
+          "label": "Score photo, scan or PDF",
+          "required": true
         }
+      ],
+      "output": {
+        "label": "MIDI and MusicXML downloads beside the staff-strip result"
       },
-      {
-        "id": "unreadable",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "could not be read"
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {},
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "score": {
+              "name": "score-sample.png",
+              "mimeType": "image/png",
+              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+            }
           }
-        ],
-        "files": {
-          "score": {
-            "name": "blank.png",
-            "mimeType": "image/png",
-            "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        },
+        {
+          "id": "unreadable",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "could not be read"
+            }
+          ],
+          "files": {
+            "score": {
+              "name": "blank.png",
+              "mimeType": "image/png",
+              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+            }
+          }
+        },
+        {
+          "id": "musicxml-export",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "MusicXML"
+            }
+          ],
+          "files": {
+            "score": {
+              "name": "score-sample.png",
+              "mimeType": "image/png",
+              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+            }
           }
         }
-      },
-      {
-        "id": "musicxml-export",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "MusicXML"
-          }
-        ],
-        "files": {
-          "score": {
-            "name": "score-sample.png",
-            "mimeType": "image/png",
-            "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-          }
-        }
-      }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The score is processed on the visitor's device and never uploaded. Free tier: 3 pages a month; printed scores only, handwriting is outside what the engine reads reliably."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The score is processed on the visitor's device and never uploaded. Free tier: 3 pages a month; printed scores only, handwriting is outside what the engine reads reliably."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes."],"requiresAuth":true,"requiresBilling":true},
+    "requiresAuth": true,
+    "requiresBilling": true
+  },
   "publicSalesAllowed": true,
-  "freeFirstLaunch": null,
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "0d66755eb6e3b615bb4e50d9cf167d353caf3754e2dd7f18c46651cf22b8a61b",
   "assetPlan": [
-  {
-    "path": "/images/score-at-the-piano.png",
-    "subject": "A hand turns pages of printed sheet music on an upright piano",
-    "purpose": "",
-    "alt": "Open sheet music on a stand beside a piano, a hand turning a page",
-    "source": "https://images.pexels.com/photos/18940652/pexels-photo-18940652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/",
-    "license": "pexels-license",
-    "attribution": "Галина Ласаева via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "sample-output",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set at column width in a 14px-radius frame under the sample-output heading, photographer credit in small quiet type on the next line; the photograph sits in the",
-    "caption": "Printed scores like this one convert in a few seconds on the page."
-  },
-  {
-    "path": "/images/scoring-a-page.png",
-    "subject": "A woman at a digital keyboard with printed sheet music on the stand and a phone mounted to scan it",
-    "purpose": "",
-    "alt": "A keyboard player with printed sheet music on the stand and a phone mounted to photograph it",
-    "source": "https://images.pexels.com/photos/6670809/pexels-photo-6670809.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/a-woman-playing-an-electronic-keyboard-6670809/",
-    "license": "pexels-license",
-    "attribution": "Tima Miroshnichenko via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "how-it-works",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Framed at column width beside the three steps, credit in small quiet type"
-  },
-  {
-    "path": "/images/entities/pricing-pages-per-month.svg",
-    "subject": "Pages per month",
-    "purpose": "",
-    "alt": "Pages per month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "pricing-pages-per-month",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/pricing-files-per-batch.svg",
-    "subject": "Files per batch",
-    "purpose": "",
-    "alt": "Files per batch",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "pricing-files-per-batch",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/pricing-autosaved-library.svg",
-    "subject": "Autosaved library",
-    "purpose": "",
-    "alt": "Autosaved library",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "pricing-autosaved-library",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/pricing-priority-support.svg",
-    "subject": "Priority email support",
-    "purpose": "",
-    "alt": "Priority email support",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "pricing-priority-support",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/score-at-the-piano.png",
+      "subject": "A hand turns pages of printed sheet music on an upright piano",
+      "purpose": "",
+      "alt": "Open sheet music on a stand beside a piano, a hand turning a page",
+      "source": "https://images.pexels.com/photos/18940652/pexels-photo-18940652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/",
+      "license": "pexels-license",
+      "attribution": "Галина Ласаева via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "sample-output",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set at column width in a 14px-radius frame under the sample-output heading, photographer credit in small quiet type on the next line; the photograph sits in the",
+      "caption": "Printed scores like this one convert in a few seconds on the page."
+    },
+    {
+      "path": "/images/scoring-a-page.png",
+      "subject": "A woman at a digital keyboard with printed sheet music on the stand and a phone mounted to scan it",
+      "purpose": "",
+      "alt": "A keyboard player with printed sheet music on the stand and a phone mounted to photograph it",
+      "source": "https://images.pexels.com/photos/6670809/pexels-photo-6670809.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-woman-playing-an-electronic-keyboard-6670809/",
+      "license": "pexels-license",
+      "attribution": "Tima Miroshnichenko via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Framed at column width beside the three steps, credit in small quiet type"
+    },
+    {
+      "path": "/images/entities/pricing-pages-per-month.svg",
+      "subject": "Pages per month",
+      "purpose": "",
+      "alt": "Pages per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "pricing-pages-per-month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/pricing-files-per-batch.svg",
+      "subject": "Files per batch",
+      "purpose": "",
+      "alt": "Files per batch",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "pricing-files-per-batch",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/pricing-autosaved-library.svg",
+      "subject": "Autosaved library",
+      "purpose": "",
+      "alt": "Autosaved library",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "pricing-autosaved-library",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/pricing-priority-support.svg",
+      "subject": "Priority email support",
+      "purpose": "",
+      "alt": "Priority email support",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "pricing-priority-support",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#f4f2eb;--surface:#ffffff;--surface-alt:#fbfaf5;--text:#20261f;--muted:#5b635b;--accent:#0e5a48;--accent-deep:#0b4a3b;--on-accent:#ffffff;--secondary:#8a5a12;--line:#ddd8c9;--radius:14px;--radius-btn:10px;--font-heading:'Bitter',Georgia,'Times New Roman',serif;--font-body:'Public Sans','Segoe UI',Arial,sans-serif;color-scheme:light}html{background:var(--background);color:var(--text);font-family:var(--font-body);line-height:1.6}h1,h2,h3{font-family:var(--font-heading);font-weight:600;line-height:1.15;letter-spacing:-0.01em}a{color:var(--accent)}:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}::selection{background:var(--accent);color:var(--on-accent)}.ss-tool{background:var(--surface);border-radius:var(--radius)}.ss-band{background:var(--accent);color:var(--on-accent)}.ss-drop{border:2px dashed var(--accent);background:var(--surface-alt)}button.ss-primary{background:var(--accent);color:var(--on-accent);border-radius:var(--radius-btn)}button.ss-primary:hover{background:var(--accent-deep)}button.ss-primary:active{background:#093d31}button.ss-primary[aria-disabled='true']{opacity:.55;cursor:not-allowed}.ss-btn-secondary{border:1.5px solid var(--accent);color:var(--accent);border-radius:var(--radius-btn);background:transparent}.ss-btn-secondary:hover{background:var(--surface-alt)}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "omr-convert"
+    "executableCapabilityIds": [
+      "omr-convert"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Bitter:wght@400;700&display=swap"
   ],
-  "authE2E": true,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Bitter:wght@400;700&display=swap"],
   "ogImage": "/images/score-at-the-piano.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Tool",
-    "links": [
-      {
-        "label": "Convert sheet music",
-        "href": "/"
-      }
-    ]
-  },
-  {
-    "title": "Plans",
-    "links": [
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      },
-      {
-        "label": "Refund policy",
-        "href": "/refund-policy/"
-      }
-    ]
-  },
-  {
-    "title": "Help",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      }
-    ]
-  },
-  {
-    "title": "Legal",
-    "links": [
-      {
-        "label": "Privacy policy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms of service",
-        "href": "/terms/"
-      }
-    ]
+    {
+      "title": "Tool",
+      "links": [
+        {
+          "label": "Convert sheet music",
+          "href": "/"
+        }
+      ]
+    },
+    {
+      "title": "Plans",
+      "links": [
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Refund policy",
+          "href": "/refund-policy/"
+        }
+      ]
+    },
+    {
+      "title": "Help",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy policy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms of service",
+          "href": "/terms/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Questions about a conversion or a subscription: hello@sheetmusictomidi.org. Sheet Music to MIDI is an independent site and is not affiliated with Audiveris, ScanScore, Songscription, Soundslice or PlayScore.",
+  "analyticsTags": {
+    "ga4": "G-ZWRKV6HG8K",
+    "clarity": "zpmm1c9gqw",
+    "cloudflare": "2efe7115748040a7a0414d0afa8c02de",
+    "gtm": "GTM-NWL95SZC",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheetmusictomidi.org"
+    }
   }
-],
-  "footerNote": "Questions about a conversion or a subscription: hello@sheetmusictomidi.org. Sheet Music to MIDI is an independent site and is not affiliated with Audiveris, ScanScore, Songscription, Soundslice or PlayScore."
 }
