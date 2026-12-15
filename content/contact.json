@@ -16,7 +16,7 @@
         },
         {
           "title": "A billing or subscription question",
-          "body": "Include the order or receipt number from your Waffo receipt so the right subscription is found."
+          "body": "Include the order or receipt number from your Stripe receipt so the right subscription is found."
         },
         {
           "title": "A missing feature or a failing score",

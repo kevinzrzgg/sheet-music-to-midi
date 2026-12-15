@@ -1,5 +1,5 @@
 {
-  "title": "Sheet Music to MIDI Converter Pricing — Free, Pro and Studio",
+  "title": "Pricing — Sheet Music to MIDI",
   "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
   "h1": "Plans and pricing",
   "heroText": "Three plans for musicians turning printed scores into MIDI and MusicXML. Every plan runs the same recognition engine — the difference is how much you convert each month and what the site keeps for you.",
@@ -8,6 +8,38 @@
       "label": "Convert free",
       "href": "/",
       "primary": false
+    },
+    {
+      "label": "Start Pro — $1 first month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Pro yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get Studio yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
     }
   ],
   "sections": [
@@ -22,7 +54,7 @@
         },
         {
           "title": "Pro — for weekly scorers · Recommended",
-          "body": "$1 for your first month (new customers only), then $6 a month. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
+          "body": "$1 for your first month (new customers only), then $6/mo — regular $6/mo, struck through beside it on the card. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
         },
         {
           "title": "Pro yearly — same Pro, billed once",
@@ -54,8 +86,7 @@
             "cells": [
               "Pages per month",
               "3",
-              "60",
-              "200"
+              "60"
             ],
             "status": "working",
             "recordKey": "pricing-pages-per-month",
@@ -65,8 +96,7 @@
             "cells": [
               "Files per batch",
               "1",
-              "10",
-              "40"
+              "10"
             ],
             "status": "working",
             "recordKey": "pricing-files-per-batch",
@@ -76,7 +106,6 @@
             "cells": [
               "Autosaved library",
               "—",
-              "Included",
               "Included"
             ],
             "status": "working",
@@ -87,8 +116,7 @@
             "cells": [
               "Priority email support",
               "—",
-              "—",
-              "Included"
+              "—"
             ],
             "status": "working",
             "recordKey": "pricing-priority-support",
@@ -100,21 +128,21 @@
     {
       "id": "trust",
       "title": "Trust",
-      "body": "Secure checkout by Waffo · Cancel anytime · [Refund policy](/refund-policy/)"
+      "body": "Secure checkout by Stripe · Cancel anytime · [Refund policy](/refund-policy/)"
     }
   ],
   "faq": [
     {
       "question": "How am I billed?",
-      "answer": "Monthly plans renew each month and yearly plans once a year, through Waffo's checkout. Your card details go to Waffo, never to this site."
+      "answer": "Monthly plans renew each month and yearly plans once a year, through Stripe's checkout. Your card details go to Stripe, never to this site."
     },
     {
       "question": "Can I cancel?",
-      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing. Cancel from the account menu at the top right of any page (Manage subscription), or the “Manage or cancel your subscription” link on this page; both open the billing portal."
+      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing."
     },
     {
       "question": "How do refunds work?",
-      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back through Waffo to your original payment method. The details are in our [refund policy](/refund-policy/)."
+      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back through Stripe to your original payment method. The details are in our [refund policy](/refund-policy/)."
     },
     {
       "question": "Do paid plans improve recognition quality?",
@@ -123,10 +151,6 @@
     {
       "question": "What happens when I reach my monthly page allowance?",
       "answer": "New conversions pause until your allowance resets at the start of the next month. Files you have already converted stay yours to play and download."
-    },
-    {
-      "question": "Can I convert a PDF of sheet music?",
-      "answer": "Yes. The converter reads PDFs on every plan, free included. If you arrived with a PDF in hand, the [PDF to MIDI](/pdf-to-midi/) page shows what to expect from a scanned score before you pick a plan."
     }
   ],
   "schema": {

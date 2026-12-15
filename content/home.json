@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI — Convert Free Online",
   "description": "Convert sheet music to MIDI free in your browser. Upload a photo, scan or PDF of a printed score and download MIDI and MusicXML — no sign-up.",
   "h1": "Convert sheet music to MIDI",
-  "heroText": "Photo, scan or PDF. Your score never leaves your device ([privacy](/privacy/)).",
+  "heroText": "Drop in a photo, scan or PDF of printed sheet music and get a playable MIDI file plus a MusicXML file for MuseScore or your DAW. Free, no sign-up, and the whole conversion runs in your browser — your score never leaves your device ([privacy](/privacy/)).",
   "ctas": [
     {
       "label": "Convert my score",
@@ -23,12 +23,12 @@
     },
     {
       "id": "how-it-works",
-      "title": "How to turn sheet music into MIDI in three steps",
-      "body": "Three steps take a music score to MIDI and MusicXML files, all on this page.",
+      "title": "How sheet music to MIDI conversion works",
+      "body": "Three steps, all on this page.",
       "steps": [
         {
           "title": "Bring your score",
-          "body": "Lay the page flat and fill the camera frame with it, in even light and without shadows across the staves. One page per shot converts most accurately; a PDF may hold several pages, converted as a batch."
+          "body": "A phone photo, a scan or a PDF of printed music. Clean, evenly lit pages give the clearest result."
         },
         {
           "title": "The page reads the notation",
@@ -42,8 +42,8 @@
     },
     {
       "id": "sample-output",
-      "title": "Verify it on this page: the sample score's conversion result",
-      "body": "Run the built-in sample page on the converter above before you upload your own: it converts in seconds and shows what a clean page returns — the recognized notes drawn back on staff lines, playable on the page, then the same two files, checked by ear before you download.",
+      "title": "What you get",
+      "body": "Every conversion ends with the same two files, checked by ear before you download.",
       "items": [
         {
           "title": "A MIDI file",
@@ -56,43 +56,20 @@
         {
           "title": "A playback check",
           "body": "The page plays the recognized notes before you download, so a missed note is caught against your sheet instead of in rehearsal."
+        },
+        {
+          "title": "A good first test",
+          "body": "Try a public-domain score you already own in print: the print quality is what the engine expects, and the result is yours to use without restriction."
         }
       ]
     },
     {
-      "id": "midi-vs-musicxml",
-      "title": "Where MIDI vs MusicXML each fit",
-      "body": "Every conversion hands you both files. The table says which one to open first for the job you have.",
-      "table": {
-        "columns": ["", "MIDI", "MusicXML"],
-        "rows": [
-          { "cells": ["Made for", "DAWs and players — Ableton Live, Logic Pro, Reaper", "Notation programs — MuseScore, Sibelius, Dorico, Finale"] },
-          { "cells": ["What it keeps", "Pitches, rhythms and tempo on separate tracks; no page layout", "The score as written music: staves and layout you can print"] },
-          { "cells": ["Typical job", "Assign an instrument per track, slow a part down, practise to a metronome app", "Fix a note, transpose, reprint the part"] }
-        ]
-      }
-    },
-    {
-      "id": "local-recognition",
-      "title": "Recognition runs locally in your browser, no sign-up",
-      "body": "The recognition engine runs in your browser as WebAssembly, on your own device — no account to create, nothing to install ([privacy](/privacy/))."
-    },
-    {
-      "id": "questions",
-      "title": "Questions",
-      "body": "Short answers about the sheet music to MIDI conversion on this page."
-    },
-    {
       "id": "closing",
-      "title": "Choose a page of music",
-      "body": "Scroll back to the converter above and choose your page — a photo, a scan or a PDF each convert the same way."
+      "title": "Convert your first page",
+      "body": "Scroll back up, drop in a page of music, and hear it play."
     }
   ],
   "faq": [
-    {
-      "question": "How do I convert sheet music to MIDI?",
-      "answer": "Choose a photo, scan or PDF of printed sheet music on this page, then convert. The page plays the result, and you download MIDI and MusicXML. Nothing is installed."
-    },
     {
       "question": "How much does it cost?",
       "answer": "The free tier gives full conversions with no sign-up, up to 3 pages a month, with both downloads included. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."
@@ -112,22 +89,6 @@
     {
       "question": "Can I use a converted file commercially?",
       "answer": "That depends on the score, not on this tool. A public-domain piece is yours to use freely; converting a piece still under copyright is your responsibility, as our terms set out. We never distribute your converted files from our servers."
-    },
-    {
-      "question": "Do I need to sign up to convert sheet music to MIDI free?",
-      "answer": "No. The converter on this page runs in your browser and needs no account; the free allowance and what the downloads include are the same as described under cost above."
-    },
-    {
-      "question": "Does piano sheet music convert well?",
-      "answer": "[Piano sheet to midi](/piano-sheet-to-midi/) is the most common job here: two staves, clear note heads and standard engraving read cleanly. When a passage is dense, check the playback against your sheet before you download — the recognized notes are drawn back on the staff, so a miss is easy to spot."
-    },
-    {
-      "question": "Is my score uploaded to a server?",
-      "answer": "No. Recognition runs locally in your browser as WebAssembly, so the photo, scan or PDF stays on your device while it is read. Nothing is uploaded, and no conversion is stored on our servers; see [privacy](/privacy/)."
-    },
-    {
-      "question": "How is this different from audio transcription or a score player?",
-      "answer": "Audio transcription tools start from a recording and guess the pitches back from sound; here the pitches and rhythms come from the printed page itself, so no audio is needed. Score players host scores and play them; this page reads your own page into files — the same conversion hands you a MIDI file for your DAW and a MusicXML file for your notation program, both yours to keep and edit (see [PDF to MusicXML](/pdf-to-musicxml/))."
     }
   ],
   "schema": {
