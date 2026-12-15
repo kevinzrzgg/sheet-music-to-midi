@@ -9,6 +9,7 @@ import ContactPage from "./ContactPage";
 import PricingPage from "./PricingPage";
 import PdfToMidiPage from "./PdfToMidiPage";
 import PdfToMusicXmlPage from "./PdfToMusicXmlPage";
+import PianoSheetToMidiPage from "./PianoSheetToMidiPage";
 import PrivacyPage from "./PrivacyPage";
 import SheetMusicToSoundPage from "./SheetMusicToSoundPage";
 import RefundPolicyPage from "./RefundPolicyPage";
@@ -29,6 +30,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/pdf-to-midi/": PdfToMidiPage,
   "/pdf-to-musicxml/": PdfToMusicXmlPage,
+  "/piano-sheet-to-midi/": PianoSheetToMidiPage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/sheet-music-to-sound/": SheetMusicToSoundPage,

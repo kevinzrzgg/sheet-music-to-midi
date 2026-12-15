@@ -52,7 +52,7 @@
     {
       "id": "edit-in-musicxml",
       "title": "When you need to edit the notes, use MusicXML",
-      "body": "MIDI is the playable file. If a note should be changed in a score editor, download the MusicXML from the same result and open it in MuseScore or another notation program. The [PDF to MusicXML page](/pdf-to-musicxml/) is the longer note on that export. This page stays the place to turn a printed PDF into MIDI."
+      "body": "MIDI is the playable file. If a note should be changed in a score editor, download the MusicXML from the same result and open it in MuseScore or another notation program. The [PDF to MusicXML page](/pdf-to-musicxml/) is the longer note on that export. This page stays the place to turn a printed PDF into MIDI. When the score is a piano page and each hand should land on its own MIDI track, the [piano sheet to MIDI page](/piano-sheet-to-midi/) is the variant built around that split."
     },
     {
       "id": "sample-output",

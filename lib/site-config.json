@@ -217,6 +217,17 @@
       "navLabel": "Sheet music to sound",
       "lastModified": "2026-12-13",
       "canonical": "/sheet-music-to-sound/"
+    },
+    {
+      "path": "/piano-sheet-to-midi/",
+      "contentKey": "piano-sheet-to-midi",
+      "role": "tool_variant",
+      "title": "Piano Sheet to MIDI — Two Hands, Separate Tracks",
+      "description": "Turn a two-stave piano score into MIDI with left and right hand on separate tracks. Preview it on the page first, then download MIDI and MusicXML free.",
+      "index": true,
+      "navLabel": "Piano to MIDI",
+      "lastModified": "2026-12-15",
+      "canonical": "/piano-sheet-to-midi/"
     }
   ],
   "nav": [
@@ -240,6 +251,10 @@
         {
           "label": "PDF to MusicXML",
           "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Piano to MIDI",
+          "href": "/piano-sheet-to-midi/"
         },
         {
           "label": "Sheet music to sound",
@@ -1012,6 +1027,10 @@
         {
           "label": "PDF to MusicXML",
           "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Piano to MIDI",
+          "href": "/piano-sheet-to-midi/"
         },
         {
           "label": "Pricing",
