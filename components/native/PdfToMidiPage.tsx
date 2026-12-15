@@ -16,7 +16,9 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
   const toolSection = byId.get("pdf-to-midi-tool");
   const howSection = byId.get("how-it-works");
   const closing = byId.get("back-to-the-tool");
-  // The page ends on the closing, so a convinced visitor starts from here.
+  // The closing (back to the tool) sits between the content sections and the
+  // questions: the questions come late, and the action right before them leads
+  // back to the converter.
   // how-it-works is drawn once below, not again in this list.
   const otherSections = sections.filter((s) => s !== toolSection && s !== howSection && s !== closing);
   const faq = content.faq ?? [];
@@ -95,16 +97,6 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
           </p>
         </div>
 
-        <p className="page-updated">
-          Last updated <time dateTime="2026-12-15">15 December 2026</time>
-        </p>
-
-        {faq.length ? (
-          <Section id="questions" title="Questions about PDF to MIDI">
-            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
-          </Section>
-        ) : null}
-
         {closing ? (
 	          <Closing
 	            id={closing.id}
@@ -114,7 +106,17 @@ export default function PdfToMidiPage({ content, config }: NativeRouteProps) {
 	              <a className="ss-closing-link" href="#convert">Choose a page of music</a>
 	            }
 	          />
-	        ) : null}
+        ) : null}
+
+        <p className="page-updated">
+          Last updated <time dateTime="2026-12-15">15 December 2026</time>
+        </p>
+
+        {faq.length ? (
+          <Section id="questions" title="Questions about PDF to MIDI">
+            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
+          </Section>
+        ) : null}
       </main>
       <SiteFooter config={config} />
     </div>
