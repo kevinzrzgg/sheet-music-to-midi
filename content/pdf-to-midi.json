@@ -1,18 +1,18 @@
 {
-  "title": "PDF to MIDI — Convert a PDF Score Free Online",
-  "description": "Turn a PDF of sheet music into a playable MIDI file in your browser. Free, no signup, recognition on your own device, with real sample output as proof.",
+  "title": "PDF to MIDI Converter — Convert PDF to MIDI Free Online",
+  "description": "Convert PDF to MIDI free in your browser. This PDF to MIDI converter turns a PDF of sheet music into a playable MIDI file — no signup, recognition on your own device, with real sample output as proof.",
   "h1": "PDF to MIDI",
   "heroText": "PDF of printed music. Nothing leaves your device ([privacy](/privacy/)).",
   "ctas": [],
   "sections": [
     {
       "id": "pdf-to-midi-tool",
-      "title": "The PDF converter on this page",
+      "title": "The PDF to MIDI converter on this page",
       "body": "Drop a printed-score PDF below. Recognition runs in your browser, then you play the result and download the MIDI."
     },
     {
       "id": "how-it-works",
-      "title": "From a PDF file to a MIDI download",
+      "title": "How to convert PDF to MIDI",
       "body": "A PDF of printed sheet music is the input this page is built for. If you need editable notation instead of a sound file, the [PDF to MusicXML page](/pdf-to-musicxml/) covers that export.",
       "items": [
         {
@@ -56,7 +56,7 @@
     },
     {
       "id": "sample-output",
-      "title": "A real PDF score and the MIDI it made",
+      "title": "A real PDF score converted to MIDI",
       "body": "Below is a public-domain pdf sheet music page alongside the MIDI this converter produced from it. Play both and compare. The comparison stays marked pending field test until recognition testing passes its usability threshold; until then the output is shown as it comes out, not cherry-picked."
     },
     {
@@ -87,8 +87,12 @@
   ],
   "faq": [
     {
+      "question": "Can I convert a PDF of sheet music to MIDI?",
+      "answer": "Yes. When you convert PDF to MIDI here, the converter reads the notation on each page of the PDF, plays the result on the page, and hands you the MIDI file — no sign-up needed. Exported PDFs from notation software convert most cleanly; scans work too, as long as the staves are readable and the file is not password-locked."
+    },
+    {
       "question": "Can a PDF be converted directly to MIDI?",
-      "answer": "Yes, when the PDF is not password-locked. A locked file is refused until you remove the password and upload it again."
+      "answer": "Yes, when the PDF is not password-locked. This PDF to MIDI converter refuses a locked file until you remove the password and upload it again."
     },
     {
       "question": "Can I download from the free tier?",
@@ -100,7 +104,7 @@
     },
     {
       "question": "How are multi-page PDFs handled?",
-      "answer": "Each page of the PDF is recognized and the results are combined into one MIDI file. Pages count toward your monthly page allowance, and dense or uneven pages may produce spots the tool marks as uncertain."
+      "answer": "Each page of the PDF is recognized and the results are combined into one MIDI file — that is how this PDF to MIDI converter handles multi-page scores. Pages count toward your monthly page allowance, and dense or uneven pages may produce spots the tool marks as uncertain."
     }
   ]
 }
