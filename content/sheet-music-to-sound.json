@@ -23,7 +23,7 @@
     {
       "id": "from-sound-to-files",
       "title": "From sound to files: MIDI and MusicXML",
-      "body": "When the playback sounds right, download the same recognition as a MIDI file and a MusicXML export — both downloads are free and included. MIDI takes the notes to your DAW or player; MusicXML carries the notation itself into MuseScore, Sibelius, Finale, Dorico and the rest. If your source is a PDF and notation is the goal, [PDF to MusicXML](/pdf-to-musicxml/) covers that job directly; if a playable MIDI file is all you're after, the [PDF to MIDI guide](/pdf-to-midi/) walks through it.",
+      "body": "When the playback sounds right, download the same recognition as a MIDI file and a MusicXML export — both downloads are free and included. MIDI takes the notes to your DAW or player; MusicXML carries the notation itself into MuseScore, Sibelius, Finale, Dorico and the rest. If your source is a PDF and notation is the goal, [PDF to MusicXML](/pdf-to-musicxml/) covers that job directly; if a playable MIDI file is all you're after, the [PDF to MIDI guide](/pdf-to-midi/) walks through it. And when the page is a two-stave piano score, the [piano sheet to MIDI page](/piano-sheet-to-midi/) is the variant that puts each hand on its own track.",
       "items": [
         {
           "title": "MIDI",

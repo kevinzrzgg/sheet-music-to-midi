@@ -38,7 +38,7 @@
     {
       "id": "midi-too",
       "title": "The same score, also as MIDI",
-      "body": "One recognition gives you both exports. Play the result back on the page to check it first, then download MusicXML, MIDI, or both. Sheet music to MusicXML is the download this page leads with; MIDI stays on the same result. If audio is all you're after, the [guide to converting a PDF into a playable MIDI file](/pdf-to-midi/) covers that job directly — and if what you want is the sound itself, [Sheet music to sound](/sheet-music-to-sound/) plays the recognised notes on the page before any download."
+      "body": "One recognition gives you both exports. Play the result back on the page to check it first, then download MusicXML, MIDI, or both. Sheet music to MusicXML is the download this page leads with; MIDI stays on the same result. If audio is all you're after, the [guide to converting a PDF into a playable MIDI file](/pdf-to-midi/) covers that job directly — and if what you want is the sound itself, [Sheet music to sound](/sheet-music-to-sound/) plays the recognised notes on the page before any download. For a two-stave piano score, the [piano sheet to MIDI page](/piano-sheet-to-midi/) shows the same recognition with each hand on its own track."
     },
     {
       "id": "private-and-free",
