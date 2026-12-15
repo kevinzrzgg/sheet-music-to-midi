@@ -70,6 +70,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })}>
             <Points
               ordered
+              className="points-2up"
               items={(howSection.steps ?? []).map((s) => ({ title: s.title, text: Md({ text: s.body }) }))}
             />
             <HowDiagram />
@@ -78,7 +79,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
 
         {sampleSection ? (
           <Section id={sampleSection.id} title={sampleSection.title} lead={Md({ text: sampleSection.body })}>
-            <Cards>
+            <Cards className="cards-2up">
               {(sampleSection.items ?? []).map((item) => (
                 <article key={item.title}>
                   <h3>{item.title}</h3>

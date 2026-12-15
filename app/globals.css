@@ -527,6 +527,18 @@ a { color: var(--accent); }
 .step-num { font-family: Bitter, Georgia, serif; font-size: var(--type-body); color: var(--accent); font-variant-numeric: tabular-nums; }
 .steps-list p, .section-lead, .cards p, .closing p { max-width: var(--measure); }
 
+/* The sample-output walkthrough runs three cards in the kit's 3-up row, whose
+   columns leave each card's text about 42 characters a line at 1440 — under
+   the reading measure. Two cards per row keeps the same kit classes and puts
+   the text at the finding's 45-90; the third card takes the whole row. */
+@container (min-width: 56rem) {
+  .ss-cards.cards-2up[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-cards.cards-2up[data-columns][data-odd] > :last-child { grid-column: 1 / -1; }
+  /* Same reading-measure case for the how-it-works points: 3-up leaves each
+     step about 42 characters a line at 1440; 2-up puts them in the 45-90 band. */
+  .ss-points.points-2up[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .card {
   background: var(--surface);
@@ -573,7 +585,7 @@ a { color: var(--accent); }
 
 /* Inner pages: shared hero, then each page's own composition. */
 .page-hero { padding: 48px 0 16px; }
-.page-hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
+.page-hero h1 { font-size: var(--step-4); /* the kit's text-display step (frame-theme.css) */ line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
 .page-hero .lead { font-size: 17px; line-height: 1.55; max-width: 44em; margin: 0; }
 
 /* Pricing — per-card Monthly | Annual switch (Pro and Studio) */
@@ -590,7 +602,8 @@ a { color: var(--accent); }
 .plan-cycle-btn:active { background: #0b463a; }
 .plans-grid { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .plans-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Two cards per row on wide screens too: four cards across leave each card's
+   body about 26 characters a line; two across give the prose its measure. */
 /* A 3-column point list sits on the same tracks as the plan cards. The kit
    reserves 1.25em for the bullet inside each cell, which starts column 3
    about 14px right of the card. Pull the marker out so the text starts on
