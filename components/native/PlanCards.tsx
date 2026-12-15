@@ -1,0 +1,119 @@
+"use client";
+
+// The four plan cards (Free, Pro, Studio, Credit pack). Pro and Studio carry
+// their own Monthly | Annual switch in the card's top-right corner: toggling
+// swaps that card's price, terms and checkout button between the monthly and
+// the annual plan (backend/pay.mjs PLANS — pro ↔ pro-annual, studio ↔
+// studio-annual). Annual is reachable only through the card's switch.
+import { useEffect, useState } from "react";
+import { Md } from "./Md";
+import { CheckoutLink } from "./CheckoutLink";
+import { reportPriceView } from "@/lib/events";
+
+export type PlanItem = { title: string; body: string };
+type Cycle = "monthly" | "annual";
+
+// Contract prices, exactly as the pricing contract states them: the entry
+// offer ($1 first month) leads the monthly Pro card; the annual terms carry
+// the yearly total and its monthly equivalent.
+const CARD_PRICING: Record<string, Record<Cycle, { plan: string; now: string; old?: string; terms: string; cta: string; className: string }>> = {
+  pro: {
+    monthly: { plan: "pro", now: "$1", old: "$6", terms: "first month, then $6/month", cta: "Get Pro — $1 first month, then $6/month", className: "btn-primary" },
+    annual: { plan: "pro-annual", now: "$60/year", terms: "billed yearly ($5/mo) — 2 months free", cta: "Get Pro yearly — $60/year", className: "btn-ghost" },
+  },
+  studio: {
+    monthly: { plan: "studio", now: "$15", terms: "per month", cta: "Get Studio — $15/month", className: "btn-ghost" },
+    annual: { plan: "studio-annual", now: "$150/year", terms: "billed yearly ($12.50/mo) — 2 months free", cta: "Get Studio yearly — $150/year", className: "btn-ghost" },
+  },
+  "credit-pack": {
+    monthly: { plan: "credit-pack", now: "$9", terms: "one-time", cta: "Get the credit pack — $9", className: "btn-ghost" },
+    annual: { plan: "credit-pack", now: "$9", terms: "one-time", cta: "Get the credit pack — $9", className: "btn-ghost" },
+  },
+};
+
+function planKeyFor(item: PlanItem): string | null {
+  const t = item.title.toLowerCase();
+  if (t.includes("studio")) return "studio";
+  if (t.includes("credit")) return "credit-pack";
+  if (t.includes("pro")) return "pro";
+  return null; // Free
+}
+
+function CycleSwitch({ value, onChange, planName }: { value: Cycle; onChange: (next: Cycle) => void; planName: string }) {
+  return (
+    <div className="plan-cycle" role="group" aria-label={`${planName} billing cycle`}>
+      <button
+        type="button"
+        className="plan-cycle-btn"
+        aria-pressed={value === "monthly"}
+        onClick={() => onChange("monthly")}
+      >
+        Monthly
+      </button>
+      <button
+        type="button"
+        className="plan-cycle-btn"
+        aria-pressed={value === "annual"}
+        onClick={() => onChange("annual")}
+      >
+        Annual
+      </button>
+    </div>
+  );
+}
+
+function PlanCard({ item }: { item: PlanItem }) {
+  const [name, ...rest] = item.title.split(" · ");
+  const key = planKeyFor(item);
+  const [cycle, setCycle] = useState<Cycle>("monthly");
+  const isFree = key === null;
+  const price = key ? CARD_PRICING[key][key === "credit-pack" ? "monthly" : cycle] : null;
+
+  return (
+    <article className="plan-card" data-featured={key === "pro" ? "" : undefined}>
+      <div className="plan-head">
+        <h3 className="plan-name">{name}</h3>
+        {key === "pro" || key === "studio" ? (
+          <CycleSwitch value={cycle} onChange={setCycle} planName={name} />
+        ) : null}
+      </div>
+      {price ? (
+        <p className="plan-price" data-shipsite-plan-option="" data-product={price.plan}>
+          {price.now}
+          {price.old ? <span className="plan-old">{price.old}</span> : null}
+          <span className="plan-terms">{price.terms}</span>
+        </p>
+      ) : (
+        <p className="plan-price" data-shipsite-plan-option="" data-product="free">
+          $0
+          <span className="plan-terms">free forever</span>
+        </p>
+      )}
+      {rest.length ? <p className="plan-body">{rest.join(" · ")}</p> : null}
+      <p className="plan-body"><Md text={item.body} /></p>
+      <div className="plan-cta">
+        {isFree ? (
+          <a className="btn-ghost" href="/">Convert free</a>
+        ) : price ? (
+          <CheckoutLink plan={price.plan} className={price.className} moment="page" offer={price.plan === "pro" ? "pro-intro" : price.plan}>
+            {price.cta}
+          </CheckoutLink>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+export default function PlanCards({ items }: { items: PlanItem[] }) {
+  // The plans are on screen with their prices: one price_view for the page.
+  useEffect(() => {
+    reportPriceView("pricing");
+  }, []);
+  return (
+    <div className="plans-grid">
+      {items.map((item) => (
+        <PlanCard key={item.title} item={item} />
+      ))}
+    </div>
+  );
+}

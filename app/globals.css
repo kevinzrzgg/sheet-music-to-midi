@@ -576,18 +576,21 @@ a { color: var(--accent); }
 .page-hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
 .page-hero .lead { font-size: 17px; line-height: 1.55; max-width: 44em; margin: 0; }
 
-/* Pricing */
-.cycle-toggle { display: flex; gap: 8px; margin: 8px 0 20px; }
-.cycle-btn {
-  font: inherit; font-size: 15px; padding: 10px 16px; min-height: 44px;
-  border-radius: var(--radius-btn, 8px); border: none; cursor: pointer;
+/* Pricing — per-card Monthly | Annual switch (Pro and Studio) */
+.plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.plan-head .plan-name { min-width: 0; }
+.plan-cycle { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.plan-cycle-btn {
+  font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px;
+  border-radius: 0; border: none; cursor: pointer;
   background: var(--surface); color: var(--text);
 }
-.cycle-btn[aria-pressed="true"] { background: var(--accent); color: #f5f8f4; }
-.cycle-btn:not([aria-pressed="true"]):hover { background: var(--surface-hover, #ece8dc); }
-.cycle-btn:active { background: #0b463a; }
+.plan-cycle-btn[aria-pressed="true"] { background: var(--accent); color: #f5f8f4; }
+.plan-cycle-btn:not([aria-pressed="true"]):hover { background: var(--surface-hover, #ece8dc); }
+.plan-cycle-btn:active { background: #0b463a; }
 .plans-grid { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 760px) { .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .plans-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* A 3-column point list sits on the same tracks as the plan cards. The kit
    reserves 1.25em for the bullet inside each cell, which starts column 3
    about 14px right of the card. Pull the marker out so the text starts on

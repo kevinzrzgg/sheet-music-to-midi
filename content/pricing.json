@@ -2,7 +2,7 @@
   "title": "Pricing — Sheet Music to MIDI",
   "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
   "h1": "Plans and pricing",
-  "heroText": "Three plans for musicians turning printed scores into MIDI and MusicXML. Every plan runs the same recognition engine — the difference is how much you convert each month and what the site keeps for you.",
+  "heroText": "Four ways to pay for printed scores turned into MIDI and MusicXML: use it free, subscribe to Pro or Studio (monthly or annual), or buy a one-time credit pack. Every option runs the same recognition engine — the difference is how much you convert and what the site keeps for you.",
   "ctas": [
     {
       "label": "Convert free",
@@ -15,15 +15,7 @@
       "primary": true,
       "action": "checkout",
       "product": "pro",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Pro yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro-annual",
-      "provider": "stripe"
+      "provider": "waffo"
     },
     {
       "label": "Get Studio",
@@ -31,15 +23,15 @@
       "primary": false,
       "action": "checkout",
       "product": "studio",
-      "provider": "stripe"
+      "provider": "waffo"
     },
     {
-      "label": "Get Studio yearly",
+      "label": "Get the credit pack — $9",
       "href": "/pricing/",
       "primary": false,
       "action": "checkout",
-      "product": "studio-annual",
-      "provider": "stripe"
+      "product": "credit-pack",
+      "provider": "waffo"
     }
   ],
   "sections": [
@@ -54,19 +46,15 @@
         },
         {
           "title": "Pro — for weekly scorers · Recommended",
-          "body": "$1 for your first month (new customers only), then $6/mo — regular $6/mo, struck through beside it on the card. 60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
-        },
-        {
-          "title": "Pro yearly — same Pro, billed once",
-          "body": "$5/mo, billed $60 yearly — 2 months free."
+          "body": "60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
         },
         {
           "title": "Studio — for teachers and ensembles",
-          "body": "$15/mo. 200 pages a month, batch uploads of up to 40 files, the autosaved library, and priority email support."
+          "body": "200 pages a month, batch uploads of up to 40 files, the autosaved library, and priority email support."
         },
         {
-          "title": "Studio yearly — same Studio, billed once",
-          "body": "$12.50/mo, billed $150 yearly — 2 months free."
+          "title": "Credit pack — pay once, no subscription",
+          "body": "25 pages that never expire, one file at a time, full MIDI and MusicXML downloads."
         }
       ]
     },
@@ -79,14 +67,17 @@
         "columns": [
           "Free",
           "Pro",
-          "Studio"
+          "Studio",
+          "Credit pack"
         ],
         "rows": [
           {
             "cells": [
               "Pages per month",
               "3",
-              "60"
+              "60",
+              "200",
+              "25 (one-time)"
             ],
             "status": "working",
             "recordKey": "pricing-pages-per-month",
@@ -96,7 +87,9 @@
             "cells": [
               "Files per batch",
               "1",
-              "10"
+              "10",
+              "40",
+              "1"
             ],
             "status": "working",
             "recordKey": "pricing-files-per-batch",
@@ -106,7 +99,9 @@
             "cells": [
               "Autosaved library",
               "—",
-              "Included"
+              "Included",
+              "Included",
+              "—"
             ],
             "status": "working",
             "recordKey": "pricing-autosaved-library",
@@ -116,10 +111,24 @@
             "cells": [
               "Priority email support",
               "—",
+              "Included",
+              "Included",
               "—"
             ],
             "status": "working",
             "recordKey": "pricing-priority-support",
+            "observedAt": "2026-12-08"
+          },
+          {
+            "cells": [
+              "Pages never expire",
+              "—",
+              "—",
+              "—",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "pricing-pages-never-expire",
             "observedAt": "2026-12-08"
           }
         ]
@@ -128,13 +137,13 @@
     {
       "id": "trust",
       "title": "Trust",
-      "body": "Secure checkout by Stripe · Cancel anytime · [Refund policy](/refund-policy/)"
+      "body": "Secure checkout by Waffo · Cancel anytime · [Refund policy](/refund-policy/)"
     }
   ],
   "faq": [
     {
       "question": "How am I billed?",
-      "answer": "Monthly plans renew each month and yearly plans once a year, through Stripe's checkout. Your card details go to Stripe, never to this site."
+      "answer": "Monthly plans renew each month and yearly plans once a year, through the payment provider's checkout. Your card details go to the payment provider, never to this site."
     },
     {
       "question": "Can I cancel?",
@@ -142,7 +151,7 @@
     },
     {
       "question": "How do refunds work?",
-      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back through Stripe to your original payment method. The details are in our [refund policy](/refund-policy/)."
+      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back to your original payment method. The details are in our [refund policy](/refund-policy/)."
     },
     {
       "question": "Do paid plans improve recognition quality?",
@@ -204,6 +213,14 @@
             "price": "150.00",
             "priceCurrency": "USD",
             "description": "Billed $150 yearly ($12.50/mo equivalent, 2 months free).",
+            "url": "https://site.example/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Credit pack",
+            "price": "9.00",
+            "priceCurrency": "USD",
+            "description": "One-time purchase: 25 pages that never expire, one file at a time, full MIDI and MusicXML downloads.",
             "url": "https://site.example/pricing/"
           }
         ]
