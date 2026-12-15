@@ -119,7 +119,7 @@
     },
     {
       "question": "Does piano sheet music convert well?",
-      "answer": "Piano sheet to MIDI is the most common job here: two staves, clear note heads and standard engraving read cleanly. When a passage is dense, check the playback against your sheet before you download — the recognized notes are drawn back on the staff, so a miss is easy to spot."
+      "answer": "[Piano sheet to midi](/piano-sheet-to-midi/) is the most common job here: two staves, clear note heads and standard engraving read cleanly. When a passage is dense, check the playback against your sheet before you download — the recognized notes are drawn back on the staff, so a miss is easy to spot."
     },
     {
       "question": "Is my score uploaded to a server?",
