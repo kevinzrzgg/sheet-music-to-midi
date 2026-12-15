@@ -1,8 +1,9 @@
-// Sheet Music to MIDI — the plan's tiers and Stripe payment routes.
+// Sheet Music to MIDI — the plan's tiers and Waffo payment routes.
 // Contract: .shipsite/plan/backend-contract.md. Keys and price ids are picked
 // by the environment ([env.preview] test, [env.production] live), never by
 // which keys happen to be present.
 import { json, err, getCookie, buyerCookie, buyerSetCookie, sessionUser, monthPeriod, resetsAt, storeEvent } from "./util.mjs";
+import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 
 export const PLANS = {
   free: {
@@ -13,7 +14,7 @@ export const PLANS = {
   pro: {
     id: "pro", tier: "pro", name: "Pro", price_usd: 6, period: "month",
     pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
+    musicxml_download: true, intro_price_usd: 2.5, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 60, period: "year",
@@ -30,58 +31,114 @@ export const PLANS = {
     pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
     musicxml_download: true,
   },
+  "credit-pack": {
+    id: "credit-pack", tier: "credit-pack", name: "Credit pack", price_usd: 9, period: "one-time",
+    pages_limit: 25, batch_max: 1, library_autosave: false, priority_support: false, midi_download: true,
+    musicxml_download: true, credits_expire: false,
+  },
 };
 
 const PRICE_VAR = {
-  pro: "STRIPE_PRICE_PRO",
-  "pro-annual": "STRIPE_PRICE_PRO_ANNUAL",
-  studio: "STRIPE_PRICE_STUDIO",
-  "studio-annual": "STRIPE_PRICE_STUDIO_ANNUAL",
+  pro: "WAFFO_PRICE_PRO",
+  "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
+  studio: "WAFFO_PRICE_STUDIO",
+  "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
+  "credit-pack": "WAFFO_PRICE_CREDIT_PACK",
 };
 
-// The key the checkout charges with is picked by the environment: the preview
-// Worker charges test cards with PAYMENT_TEST_SECRET_KEY, production charges
-// real buyers with PAYMENT_SECRET_KEY — never by which keys happen to exist.
-export function secretKey(env) {
-  const test = env.PAYMENT_TEST_SECRET_KEY ?? "";
-  const live = env.PAYMENT_SECRET_KEY ?? "";
-  if (env.SHIPSITE_ENVIRONMENT === "preview") return test.startsWith("sk_") ? test : null;
-  return live.startsWith("sk_") ? live : null;
+// Waffo: one merchant id for both modes, one private key per mode. The
+// preview charges test buyers with PAYMENT_TEST_PRIVATE_KEY, production
+// charges real buyers with PAYMENT_PRIVATE_KEY — picked by the environment,
+// never by which keys happen to be present.
+export function payCredentials(env) {
+  const preview = env.SHIPSITE_ENVIRONMENT === "preview";
+  const merchant = preview ? (env.PAYMENT_TEST_MERCHANT_ID ?? env.PAYMENT_MERCHANT_ID ?? "") : (env.PAYMENT_MERCHANT_ID ?? "");
+  const pem = preview ? (env.PAYMENT_TEST_PRIVATE_KEY ?? "") : (env.PAYMENT_PRIVATE_KEY ?? "");
+  const ready = Boolean(merchant && pem.includes("PRIVATE KEY"));
+  return { merchant, pem, ready, mode: preview ? "test" : "live" };
 }
 
 export function payState(env) {
-  const key = secretKey(env);
-  return {
-    keysBound: Boolean(key),
-    mode: key?.startsWith("sk_live_") || key?.startsWith("rk_live_") ? "live" : "test",
-  };
+  const creds = payCredentials(env);
+  return { keysBound: creds.ready, mode: creds.mode };
 }
 
-async function stripe(env, path, params) {
-  const key = secretKey(env);
-  if (!key) throw new Error("payment_not_connected");
-  const body = new URLSearchParams(params ?? {});
-  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
-    method: params ? "POST" : "GET",
-    headers: {
-      authorization: `Bearer ${key}`,
-      "content-type": "application/x-www-form-urlencoded",
-    },
-    body: params ? body.toString() : undefined,
+// One merchant id for both modes; the private key differs by environment
+// (preview charges test buyers, production charges real ones — picked by the
+// environment, never by which keys happen to be present).
+function waffoClient(env) {
+  const creds = payCredentials(env);
+  if (!creds.ready) return null;
+  return new WaffoPancake({
+    merchantId: creds.merchant,
+    privateKey: creds.pem,
+    environment: creds.mode === "test" ? "test" : "prod",
   });
-  const data = await res.json();
-  if (!res.ok) throw Object.assign(new Error(data?.error?.code ?? "stripe_error"), { stripe: data?.error });
-  return data;
+}
+
+// The stable merchant-side identity every Waffo object for this account keys
+// on: checkout sessions, portal links and webhook grants.
+function buyerIdentityOf(user) {
+  return user?.id ? `u_${user.id}` : null;
 }
 
 async function resolveCustomerId(db, request, user) {
-  if (user) {
-    const row = await db.prepare(`SELECT stripe_customer_id FROM shipsite_plans WHERE user_id = ?`).bind(user.id).first();
-    if (row?.stripe_customer_id) return row.stripe_customer_id;
-  }
+  if (user?.id) return buyerIdentityOf(user);
   const buyer = buyerCookie(request);
   if (buyer) return buyer;
   return null;
+}
+
+// Server-side verification: the paid state of the order a hosted checkout
+// created, read from Waffo's own record by the merchant external reference.
+// A redirect or a client message is never trusted on its own.
+const PAID_STATUS = { subscription: "active", onetime: "completed" };
+
+async function orderVerificationFor(env, orderRef) {
+  const client = waffoClient(env);
+  if (!client || !orderRef) return null;
+  const fields = "id status orderMerchantExternalId merchantProvidedBuyerIdentity buyerEmail metadata";
+  for (const root of ["subscriptionOrders", "onetimeOrders"]) {
+    try {
+      const res = await client.graphql.query({
+        query: `query($s: String!, $ref: String!) { ${root}(storeId: $s, limit: 5, filter: { orderMerchantExternalId: { eq: $ref } }) { ${fields} } }`,
+        variables: { s: env.WAFFO_STORE_ID, ref: orderRef },
+      });
+      const list = res?.data?.[root] ?? res?.[root];
+      const order = Array.isArray(list) ? list[0] : null;
+      if (order) return { kind: root === "onetimeOrders" ? "onetime" : "subscription", order };
+    } catch {
+      // A verification lookup that cannot run must not block the flow; the
+      // signed webhook remains the source of the grant.
+    }
+  }
+  return null;
+}
+
+function orderIsPaid(verification) {
+  return Boolean(verification && verification.order?.status === PAID_STATUS[verification.kind]);
+}
+
+// The entitlement write, shared by the signed webhook and the return /
+// read-back verification.
+async function grantPlanRow(db, userId, plan, identity) {
+  await db
+    .prepare(
+      `INSERT INTO shipsite_plans (user_id, tier, status, stripe_customer_id, updated_at)
+       VALUES (?, ?, 'active', ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET tier = excluded.tier, status = 'active',
+         stripe_customer_id = COALESCE(excluded.stripe_customer_id, shipsite_plans.stripe_customer_id),
+         updated_at = excluded.updated_at`
+    )
+    .bind(userId, plan.tier, identity ?? "", new Date().toISOString())
+    .run();
+}
+
+async function markSessionGranted(db, sessionId) {
+  await db
+    .prepare(`UPDATE checkout_sessions SET status = 'granted', granted_at = ? WHERE session_id = ? AND status = 'pending'`)
+    .bind(new Date().toISOString(), sessionId)
+    .run();
 }
 
 // The tier a caller holds: their account's active shipsite_plans row, else the
@@ -99,6 +156,13 @@ export function limitsFor(plan) {
     musicxml_download: Boolean(plan.musicxml_download),
     watermark: false,
   };
+}
+
+// The tier a user id holds (the session read-back uses it too).
+async function entitlementForUser(db, userId) {
+  const row = await db.prepare(`SELECT tier, status FROM shipsite_plans WHERE user_id = ?`).bind(userId).first();
+  if (row && row.status === "active" && row.tier !== "free" && PLANS[row.tier]) return { tier: row.tier, userId };
+  return { tier: "free", userId };
 }
 
 export async function entitlement(db, request, user) {
@@ -123,9 +187,8 @@ export async function entitlement(db, request, user) {
   return { tier: "free", customerId: null, userId: null };
 }
 
-// Stripe requires expires_at for after_expiration.recovery. Two hours is the
-// contract window (Stripe's least is 30 minutes). A country that still rejects
-// recovery is retried without it so the paid button never dies on that field.
+// Two hours is the contract window for a hosted checkout (Waffo's default is
+// 24 hours; the shorter window keeps the pricing-page recovery banner honest).
 const CHECKOUT_TTL_SECONDS = 2 * 60 * 60;
 
 function recoveryCookie(planId) {
@@ -150,72 +213,110 @@ export function readRecovery(request) {
   return { plan, exp };
 }
 
-function sessionParams(origin, plan, user, priceId, { recovery, consent }) {
-  const params = {
-    mode: "subscription",
-    "line_items[0][price]": priceId,
-    "line_items[0][quantity]": "1",
-    success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/api/pay/cancel?session_id={CHECKOUT_SESSION_ID}`,
-    "metadata[shipsite_tier_id]": plan.id,
-    "subscription_data[metadata][shipsite_tier_id]": plan.id,
-    client_reference_id: user.id,
-    expires_at: String(Math.floor(Date.now() / 1000) + CHECKOUT_TTL_SECONDS),
-  };
-  if (recovery) params["after_expiration[recovery][enabled]"] = "true";
-  // "auto" asks the buyer once whether a reminder may be sent. A country that
-  // rejects the field is retried without it so the paid button still opens.
-  if (consent) params["consent_collection[promotions]"] = "auto";
-  if (user.email) params.customer_email = user.email;
-  return params;
-}
-
-/** Create a Stripe Checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
+/** Create a Waffo checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
 export async function createCheckoutSession(env, origin, planId, user) {
   if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
   const plan = PLANS[planId];
   if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
-  if (!user?.id) return { ok: false, reason: "signin_required" };
-  const priceId = env[PRICE_VAR[plan.id]];
-  if (!priceId) return { ok: false, reason: "price_missing" };
-  // The intro price ($1 first month) rides a promotion code on a first-period
-  // coupon; the code is restricted to a customer's first transaction. A rejected
-  // code must not strand the visitor: Stripe's page still offers the code field.
-  // Recovery is asked for first; a country that rejects it still gets a session.
-  const promo = plan.intro_price_usd ? env.STRIPE_PROMO_FIRST_MONTH : "";
-  // consent_collection.promotions is not available in this account's country
-  // (Stripe 400). Sending it first is what made the paid button fail, so it is
-  // never the first attempt. Recovery stays on; a rejected recovery is retried off.
-  const bases = [
-    sessionParams(origin, plan, user, priceId, { recovery: true, consent: false }),
-    sessionParams(origin, plan, user, priceId, { recovery: false, consent: false }),
-  ];
-  const attempts = [];
-  for (const base of bases) {
-    if (promo) attempts.push({ ...base, "discounts[0][promotion_code]": promo });
-    attempts.push({ ...base, allow_promotion_codes: "true" });
-  }
+  if (!user?.id || !user?.email) return { ok: false, reason: "signin_required" };
+  const productId = env[PRICE_VAR[plan.id]];
+  if (!productId) return { ok: false, reason: "price_missing" };
+  const client = waffoClient(env);
+  if (!client) return { ok: false, reason: "unavailable" };
+  // Unique per attempt: Waffo keys the order on it, and checkout_sessions
+  // finds the order by it for server-side verification.
+  const orderRef = `smt_${plan.id}_${user.id}_${Date.now().toString(36)}`.slice(0, 128);
+  const base = {
+    productId,
+    currency: "USD",
+    // One stable merchant-side identity per account: portal links and the
+    // webhook grant key on it, so the buyer's plan survives an email change.
+    buyerIdentity: buyerIdentityOf(user),
+    buyerEmail: user.email,
+    lockBuyerEmail: true,
+    successUrl: `${origin}/api/pay/return?plan=${plan.id}`,
+    expiresInSeconds: CHECKOUT_TTL_SECONDS,
+    // Rides the order onto every webhook delivery, so the grant knows the plan
+    // and the account even when the buyer closed the tab after paying.
+    metadata: { shipsite_tier_id: plan.id, shipsite_user_id: user.id },
+    orderMerchantExternalId: orderRef,
+  };
+  // The intro price ($2.50 first month on Pro) rides Waffo's generated
+  // promotion code ($3.50 off the first invoice; the per-environment codes are
+  // recorded in wrangler.toml). A code the platform rejects must not strand
+  // the buyer: the session is retried plain.
+  const promo = plan.intro_price_usd ? env.WAFFO_INTRO_PROMO ?? "" : "";
+  const attempts = promo ? [{ ...base, promotionCode: promo }, base] : [base];
   let last = null;
-  for (const attempt of attempts) {
+  for (const params of attempts) {
     try {
-      const session = await stripe(env, "checkout/sessions", attempt);
-      if (session?.url) {
+      const session = await client.checkout.authenticated.create(params);
+      if (session?.checkoutUrl) {
+        const exp = session.expiresAt ? Math.floor(new Date(session.expiresAt).getTime() / 1000) : 0;
         return {
           ok: true,
-          url: session.url,
+          url: session.checkoutUrl,
           plan: plan.id,
-          sessionId: session.id ?? null,
-          expiresAt: Number(session.expires_at) || Number(attempt.expires_at),
-          recovery: attempt["after_expiration[recovery][enabled]"] === "true",
-          discount: attempt["discounts[0][promotion_code]"] ?? null,
+          sessionId: session.sessionId ?? null,
+          externalId: orderRef,
+          expiresAt: exp,
+          discount: params.promotionCode ?? null,
         };
       }
     } catch (e) {
       last = e;
-      if (e?.message === "payment_not_connected") return { ok: false, reason: "unavailable" };
     }
   }
-  return { ok: false, reason: last?.message && last.message !== "stripe_error" ? last.message : "unavailable" };
+  return { ok: false, reason: "unavailable" };
+}
+
+// Read-back for one hosted checkout session (?session_id=, or the merchant
+// external reference). A pending session is verified against Waffo's own
+// order record before anything is reported, so the buyer's tab, the pricing
+// page and QA read the same verified state.
+async function planForSession(db, request, env, user, sessionId) {
+  const row = await db
+    .prepare(`SELECT session_id, external_id, plan_id, user_id, status, granted_at FROM checkout_sessions WHERE session_id = ? OR external_id = ?`)
+    .bind(sessionId, sessionId)
+    .first();
+  if (!row) return err("unknown_session", 404);
+  let status = row.status;
+  const sessionPlan = PLANS[row.plan_id] ?? null;
+  if (status === "pending" && sessionPlan && row.user_id) {
+    const verification = await orderVerificationFor(env, row.external_id);
+    if (orderIsPaid(verification)) {
+      await grantPlanRow(db, row.user_id, sessionPlan, verification.order?.merchantProvidedBuyerIdentity ?? null);
+      await markSessionGranted(db, row.session_id);
+      status = "granted";
+    }
+  }
+  const ent = row.user_id ? await entitlementForUser(db, row.user_id) : { tier: "free" };
+  const plan = PLANS[ent.tier] ?? PLANS.free;
+  const subject = ent.userId ?? "";
+  const used = subject
+    ? ((await db.prepare(`SELECT pages_used FROM quota_counters WHERE subject = ? AND period = ?`).bind(subject, monthPeriod()).first())?.pages_used ?? 0)
+    : 0;
+  return json({
+    session: {
+      session_id: row.session_id,
+      external_id: row.external_id,
+      plan_id: row.plan_id,
+      status,
+      granted: status === "granted",
+      granted_at: row.granted_at ?? null,
+    },
+    plan: plan.id,
+    tier: plan.tier,
+    name: plan.name,
+    signed_in: Boolean(user),
+    limits: limitsFor(plan),
+    monthly_pages: plan.pages_limit,
+    pages_remaining: Math.max(0, plan.pages_limit - used),
+    pages_used: used,
+    batch_size: plan.batch_max ?? 1,
+    library_enabled: Boolean(plan.library_autosave),
+    plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
+  });
 }
 
 export async function handlePay(path, request, env, db, user) {
@@ -223,6 +324,10 @@ export async function handlePay(path, request, env, db, user) {
   const url = new URL(request.url);
 
   if (path === "/pay/plan" && request.method === "GET") {
+    // Read-back for one hosted checkout session: /api/pay/plan?session_id=…
+    // verifies that session's order server-side before it reports granted.
+    const sessionParam = url.searchParams.get("session_id") ?? url.searchParams.get("sessionId");
+    if (sessionParam) return planForSession(db, request, env, user, sessionParam);
     const ent = await entitlement(db, request, user);
     const plan = PLANS[ent.tier] ?? PLANS.free;
     const subject = ent.userId ?? ent.customerId ?? "";
@@ -288,6 +393,20 @@ export async function handlePay(path, request, env, db, user) {
       }
       return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
     }
+    // The session map: the return endpoint and the read-back verify the order
+    // by the merchant external reference recorded here; the signed webhook and
+    // the verification mark it granted.
+    const sessionKey = checkout.sessionId ?? checkout.externalId;
+    await db
+      .prepare(
+        `INSERT INTO checkout_sessions (session_id, external_id, plan_id, user_id, email, status)
+         VALUES (?, ?, ?, ?, ?, 'pending')
+         ON CONFLICT(session_id) DO UPDATE SET external_id = excluded.external_id,
+           plan_id = excluded.plan_id, user_id = excluded.user_id, email = excluded.email,
+           status = 'pending'`
+      )
+      .bind(sessionKey, checkout.externalId, plan.id, user.id, user.email ?? "")
+      .run();
     // Hosted page opened: counted here so a lost browser beacon still records it.
     await storeEvent(db, request, "checkout_opened", {
       plan: plan.id,
@@ -333,106 +452,68 @@ export async function handlePay(path, request, env, db, user) {
   }
 
   if (path === "/pay/return") {
-    const sessionId = url.searchParams.get("session_id");
-    if (!sessionId) {
-      // A return whose session id was lost (?success=true or ?canceled=1):
-      // still the end of a checkout attempt, so it is recorded, not dropped.
-      const back = `${url.origin}/pricing/`;
-      if (url.searchParams.get("success") === "true") {
-        await storeEvent(db, request, "checkout_completed", { plan: null, source: "return", reason: "session_id_missing" });
-        return Response.redirect(`${url.origin}/?upgraded=1`, 302);
+    // Waffo's cashier redirects here after the buyer pays (or leaves). The
+    // redirect itself grants nothing: every pending session for this account
+    // and plan is verified against Waffo's own order record, and a paid order
+    // grants here at once (the signed webhook marks the same session granted).
+    const planId = url.searchParams.get("plan") ?? "";
+    const plan = PLANS[planId];
+    if (!plan || plan.id === "free") return err("unknown_plan", 400);
+    await storeEvent(db, request, "checkout_returned", { plan: plan.id, source: "return" });
+    const headers = new Headers({ location: `${url.origin}/?upgraded=${plan.tier}` });
+    const identity = buyerIdentityOf(user);
+    if (identity) headers.append("Set-Cookie", buyerSetCookie(identity));
+    if (user?.id) {
+      const pending = await db
+        .prepare(`SELECT session_id, external_id FROM checkout_sessions WHERE user_id = ? AND plan_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 5`)
+        .bind(user.id, plan.id)
+        .all();
+      for (const row of pending.results ?? []) {
+        const verification = await orderVerificationFor(env, row.external_id);
+        if (orderIsPaid(verification)) {
+          await grantPlanRow(db, user.id, plan, identity);
+          await markSessionGranted(db, row.session_id);
+          // One funnel completion per purchase: the signed webhook skips the
+          // event when the return verification counted it first.
+          await storeEvent(db, request, "checkout_completed", { plan: plan.id, source: "return_verify" });
+          break;
+        }
       }
-      if (url.searchParams.get("canceled") === "1") {
-        await storeEvent(db, request, "checkout_cancelled", { plan: null, source: "return", reason: "session_id_missing" });
-        return Response.redirect(`${back}?canceled=1`, 302);
-      }
-      return err("missing_session", 400);
     }
-    let session = null;
-    try {
-      session = await stripe(env, `checkout/sessions/${sessionId}`);
-    } catch {
-      session = null; // an unreadable or foreign session id: recorded, never a 5xx
-    }
-    const planId = session?.metadata?.shipsite_tier_id ?? session?.subscription_details?.metadata?.shipsite_tier_id ?? null;
-    const plan = PLANS[planId ?? ""];
-    if (!session || (session.payment_status !== "paid" && session.status !== "complete")) {
-      // The visitor came back without paying (an expired or unpaid session):
-      // still a finished checkout attempt, cancelled from the funnel's view.
-      await storeEvent(db, request, "checkout_cancelled", { plan: planId ?? null, session_id: sessionId, source: "return", ...(session ? {} : { reason: "session_unreadable" }) });
-      return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
-    }
-    if (!plan) return err("unknown_plan", 400);
-    // The return from the hosted page: recorded here whatever the landing
-    // page's marker (/?upgraded=) did, so no completed checkout is lost.
-    await storeEvent(db, request, "checkout_completed", { plan: plan.id, amount_usd: session.amount_total != null ? session.amount_total / 100 : plan.price_usd, session_id: sessionId, source: "return" });
-    const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
-    const amountUsd = session.amount_total != null ? session.amount_total / 100 : plan.price_usd;
-    // Idempotent: the unique stripe_event_id keeps a retried return from
-    // recording the purchase twice.
-    await db
-      .prepare(
-        `INSERT INTO shipsite_orders (id, user_id, stripe_event_id, kind, tier, amount_usd, status)
-         VALUES (?, ?, ?, 'purchase', ?, ?, 'active')
-         ON CONFLICT(stripe_event_id) DO NOTHING`
-      )
-      .bind(crypto.randomUUID(), user?.id ?? null, sessionId, plan.tier, amountUsd)
-      .run();
-    const setHeaders = new Headers({ location: `/?upgraded=${plan.tier}` });
-    if (customerId) setHeaders.append("Set-Cookie", buyerSetCookie(customerId));
-    if (user) {
-      await db
-        .prepare(
-          `INSERT INTO shipsite_plans (user_id, tier, status, stripe_customer_id, updated_at)
-           VALUES (?, ?, 'active', ?, ?)
-           ON CONFLICT(user_id) DO UPDATE SET tier = excluded.tier, status = 'active',
-             stripe_customer_id = COALESCE(excluded.stripe_customer_id, shipsite_plans.stripe_customer_id),
-             updated_at = excluded.updated_at`
-        )
-        .bind(user.id, plan.tier, customerId ?? "", new Date().toISOString())
-        .run();
-    }
-    return new Response(null, { status: 302, headers: setHeaders });
+    return new Response(null, { status: 302, headers });
   }
 
   if (path === "/pay/cancel") {
-    // Stripe's cancel_url: the visitor left the hosted page without paying.
-    const sessionId = url.searchParams.get("session_id") ?? "";
-    let planId = null;
-    let status = null;
-    if (sessionId) {
-      try {
-        const session = await stripe(env, `checkout/sessions/${sessionId}`);
-        planId = session.metadata?.shipsite_tier_id ?? session.subscription_details?.metadata?.shipsite_tier_id ?? null;
-        status = session.status ?? null;
-        // A session that was in fact paid completes, it does not cancel.
-        if (session.payment_status === "paid" || session.status === "complete") {
-          return Response.redirect(`${url.origin}/api/pay/return?session_id=${encodeURIComponent(sessionId)}`, 302);
-        }
-      } catch {
-        planId = null;
-      }
-    }
-    await storeEvent(db, request, "checkout_cancelled", { plan: planId, session_id: sessionId, status, source: "cancel_url" });
+    // Waffo's cashier has no cancel redirect; this route stays for old links.
+    const planId = url.searchParams.get("plan") ?? "";
+    await storeEvent(db, request, "checkout_cancelled", { plan: PLANS[planId]?.id ?? null, source: "cancel_url" });
     return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
   }
 
   if (path === "/pay/portal") {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
-    const customerId = await resolveCustomerId(db, request, user);
-    if (!customerId) {
+    const identity = await resolveCustomerId(db, request, user);
+    if (!identity) {
       if (!user) return Response.redirect(`${url.origin}/api/auth/google/start?returnTo=${encodeURIComponent("/api/pay/portal")}`, 302);
       if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(`${url.origin}/pricing/?no_subscription=1`, 302);
       return err("no_purchase", 401);
     }
-    const session = await stripe(env, "billing_portal/sessions", {
-      customer: customerId,
-      return_url: `${url.origin}/pricing/`,
-    });
+    let portalUrl = null;
+    try {
+      const link = await waffoClient(env).auth.createCustomerPortalLink({ storeId: env.WAFFO_STORE_ID, buyerIdentity: identity });
+      portalUrl = link?.portalUrl ?? null;
+    } catch {
+      portalUrl = null;
+    }
+    if (!portalUrl) {
+      await storeEvent(db, request, "portal_error", { source: "pay_portal" });
+      if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(`${url.origin}/pricing/?portal_error=1`, 302);
+      return err("portal_unavailable", 502);
+    }
     // A link on the pricing page and in the account menu: the browser goes on
     // to the hosted portal, never to a JSON body.
-    if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(session.url, 303);
-    return json({ url: session.url });
+    if ((request.headers.get("accept") || "").includes("text/html")) return Response.redirect(portalUrl, 303);
+    return json({ url: portalUrl });
   }
 
   if (path === "/pay/webhook") return handleWebhook(request, env, db);
@@ -440,120 +521,131 @@ export async function handlePay(path, request, env, db, user) {
   return err("not_found", 404);
 }
 
-// Stripe signs each webhook delivery; a delivery whose signature is not the
-// endpoint's own is refused before anything is granted.
-export async function verifyStripeSignature(request, env, body) {
-  const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET || "";
-  if (!secret) return "webhook_secret_missing";
-  const sig = request.headers.get("stripe-signature") ?? "";
-  let parts = {};
-  try { parts = Object.fromEntries(sig.split(",").map((p) => p.split("="))); } catch { parts = {}; }
-  const v1 = parts.v1 ?? "";
-  if (!/^([0-9a-f]{64})$/.test(v1)) return "bad_signature";
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t ?? ""}.${body}`)));
-  const got = [...mac].map((x) => x.toString(16).padStart(2, "0")).join("");
-  let diff = 0;
-  for (let i = 0; i < 64; i += 1) diff |= got.charCodeAt(i) ^ v1.charCodeAt(i);
-  return diff === 0 ? null : "bad_signature";
-}
-
-async function handleWebhook(request, env, db) {
+// Waffo signs each webhook delivery (X-Waffo-Signature: t=…,v1=…). The SDK
+// verifies the signature against Waffo's own per-environment public keys, so a
+// delivery that is not Waffo's is refused before anything is granted.
+export async function handleWebhook(request, env, db) {
   const body = await request.text();
-  const bad = await verifyStripeSignature(request, env, body);
-  if (bad) return err(bad, 400);
+  const sig = request.headers.get("x-waffo-signature") ?? "";
+  if (!sig) return err("bad_signature", 400);
   let event;
-  try { event = JSON.parse(body); } catch { return err("bad_payload", 400); }
-  const type = event?.type ?? "";
-  const obj = event?.data?.object ?? {};
-  const eventId = typeof event.id === "string" ? event.id : "";
+  try {
+    event = verifyWebhook(body, sig, { environment: payCredentials(env).mode === "test" ? "test" : "prod" });
+  } catch {
+    return err("bad_signature", 400);
+  }
+  const eventType = typeof event?.eventType === "string" ? event.eventType : "";
+  const eventId = typeof event?.eventId === "string" ? event.eventId : typeof event?.id === "string" ? event.id : "";
+  const data = event?.data ?? {};
+  const meta = data && typeof data.orderMetadata === "object" && data.orderMetadata ? data.orderMetadata : {};
 
   // A retried delivery is answered, never applied twice.
   if (eventId) {
-    const seen = await db.prepare(`INSERT INTO webhook_events (id) VALUES (?) ON CONFLICT(id) DO NOTHING`).bind(eventId).run();
+    const seen = await db
+      .prepare(`INSERT INTO webhook_events (id) VALUES (?) ON CONFLICT(id) DO NOTHING`)
+      .bind(`${eventType}:${eventId}`)
+      .run();
     if (!seen.meta.changes) return json({ received: true, duplicate: true });
   }
 
-  if (type === "checkout.session.completed") {
-    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id;
-    const plan = PLANS[planId];
-    const customerId = typeof obj.customer === "string" ? obj.customer : obj.customer?.id;
-    if (plan && customerId) {
-      // The buyer's account: the signed-in user the checkout was made for,
-      // else an existing account with the paid email. Nobody is created here.
-      let userId = typeof obj.client_reference_id === "string" ? obj.client_reference_id : null;
-      if (userId && !(await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(userId).first())) userId = null;
-      const email = obj.customer_details?.email ?? null;
-      if (!userId && email) {
-        const row = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
-        userId = row?.id ?? null;
-      }
-      if (userId) {
-        await db
-          .prepare(
-            `INSERT INTO shipsite_plans (user_id, tier, status, stripe_customer_id, updated_at)
-             VALUES (?, ?, 'active', ?, ?)
-             ON CONFLICT(user_id) DO UPDATE SET tier = excluded.tier, status = 'active',
-               stripe_customer_id = excluded.stripe_customer_id,
-               updated_at = excluded.updated_at`
-          )
-          .bind(userId, plan.tier, customerId, new Date().toISOString())
-          .run();
-      }
+  const planId = typeof meta.shipsite_tier_id === "string" ? meta.shipsite_tier_id : "";
+  const plan = PLANS[planId];
+  const identity = typeof data.merchantProvidedBuyerIdentity === "string" ? data.merchantProvidedBuyerIdentity : null;
+  const email = typeof data.buyerEmail === "string" ? data.buyerEmail : null;
+  const amountUsd = Number(data.chargedAmount ?? data.amount);
+  const externalId = typeof data.orderMerchantExternalId === "string" ? data.orderMerchantExternalId : null;
+
+  // The buyer's account for this delivery: the account the checkout was made
+  // for (checkout metadata), else an existing account with the paid email or
+  // buyer identity. Nobody is created here.
+  async function grantUser() {
+    let userId = typeof meta.shipsite_user_id === "string" ? meta.shipsite_user_id : null;
+    if (userId && !(await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(userId).first())) userId = null;
+    if (!userId && email) {
+      const row = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
+      userId = row?.id ?? null;
+    }
+    if (!userId && identity) {
+      const row = await db.prepare(`SELECT user_id FROM shipsite_plans WHERE stripe_customer_id = ?`).bind(identity).first();
+      userId = row?.user_id ?? null;
+    }
+    return userId;
+  }
+
+  if (eventType === "order.completed" || eventType === "subscription.activated" || eventType === "subscription.plan_changed") {
+    if (plan) {
+      const userId = await grantUser();
+      if (userId) await grantPlanRow(db, userId, plan, identity);
+      const usd = Number.isFinite(amountUsd) ? amountUsd : plan.price_usd;
       await db
         .prepare(
           `INSERT INTO shipsite_orders (id, user_id, stripe_event_id, kind, tier, amount_usd, status)
            VALUES (?, ?, ?, 'purchase', ?, ?, 'active')
            ON CONFLICT(stripe_event_id) DO NOTHING`
         )
-        .bind(crypto.randomUUID(), userId, eventId || obj.id || crypto.randomUUID(), plan.tier, (obj.amount_total ?? plan.price_usd * 100) / 100)
+        .bind(crypto.randomUUID(), userId ?? null, eventId ? `${eventType}:${eventId}` : crypto.randomUUID(), plan.tier, usd)
         .run();
-      // A real paid session always completes the funnel, even when the buyer
-      // closed the tab before Stripe's return URL, and also when no account
-      // could be matched above.
-      await storeEvent(db, request, "checkout_completed", { plan: plan.id, amount_usd: (obj.amount_total ?? plan.price_usd * 100) / 100, source: "webhook" });
-    } else if (planId || obj.id) {
-      await storeEvent(db, request, "checkout_completed", { plan: planId ?? null, amount_usd: obj.amount_total != null ? obj.amount_total / 100 : null, source: "webhook" });
+      // A paid order always completes the funnel, even when the buyer closed
+      // the tab before Waffo's redirect, and when no account could be matched.
+      // The return endpoint's verification may already have granted and counted
+      // this purchase: the ledger row is still written, the funnel event is not
+      // counted twice.
+      const preGranted = await db
+        .prepare(`SELECT 1 AS seen FROM checkout_sessions WHERE external_id = ? AND status = 'granted' LIMIT 1`)
+        .bind(externalId ?? "")
+        .first();
+      if (!preGranted) {
+        await storeEvent(db, request, "checkout_completed", { plan: plan.id, amount_usd: usd, source: "webhook" });
+      }
+    } else {
+      await storeEvent(db, request, "checkout_completed", { plan: planId || null, amount_usd: Number.isFinite(amountUsd) ? amountUsd : null, source: "webhook", reason: "plan_unmatched" });
     }
+    return json({ ok: true });
   }
 
-  if (type === "checkout.session.expired") {
-    const planId = obj.metadata?.shipsite_tier_id ?? obj.subscription_details?.metadata?.shipsite_tier_id ?? null;
-    const recoveryUrl = obj.after_expiration?.recovery?.url ?? null;
-    const consented = Boolean(recoveryUrl);
-    // One recovery record per abandoned session. The URL exists only when the
-    // buyer consented to promotions on Stripe's page; we never email it.
-    await storeEvent(db, request, "checkout_abandoned", {
-      plan: planId,
-      session_id: obj.id ?? null,
-      recovery_url: recoveryUrl,
-      consented,
-      expires_at: obj.expires_at ?? null,
+  if (eventType === "subscription.canceling" || eventType === "subscription.uncanceled") {
+    await storeEvent(db, request, "checkout_cancel_request", { plan: planId || null, source: "webhook" });
+    return json({ ok: true });
+  }
+
+  if (eventType === "subscription.canceled") {
+    const userId = await grantUser();
+    if (userId) {
+      if (plan) {
+        await db
+          .prepare(`UPDATE shipsite_plans SET tier = 'free', status = 'canceled', updated_at = ? WHERE user_id = ? AND tier = ?`)
+          .bind(new Date().toISOString(), userId, plan.tier)
+          .run();
+        await db
+          .prepare(`UPDATE shipsite_orders SET status = 'canceled' WHERE kind = 'purchase' AND status = 'active' AND user_id = ? AND tier = ?`)
+          .bind(userId, plan.tier)
+          .run();
+      }
+    }
+    await storeEvent(db, request, "checkout_cancelled", { plan: planId || null, source: "webhook" });
+    return json({ ok: true });
+  }
+
+  if (eventType === "checkout.completed" || eventType === "checkout.expired") {
+    // Session events carry no metadata and no payment: the row's status is
+    // closed here (the purchase itself is granted by the order events above).
+    const sid = typeof data.sessionId === "string" ? data.sessionId : null;
+    if (sid) {
+      await db
+        .prepare(`UPDATE checkout_sessions SET status = ? WHERE session_id = ? AND status = 'pending'`)
+        .bind(eventType === "checkout.completed" ? "completed" : "expired", sid)
+        .run();
+    }
+    await storeEvent(db, request, eventType === "checkout.completed" ? "checkout_session_completed" : "checkout_abandoned", {
+      session_id: sid,
       source: "webhook",
     });
-    if (consented) {
-      await storeEvent(db, request, "checkout_recovery", {
-        plan: planId,
-        session_id: obj.id ?? null,
-        recovery_url: recoveryUrl,
-        source: "webhook",
-      });
-    }
+    return json({ ok: true });
   }
 
-  if (type === "customer.subscription.deleted") {
-    const customerId = typeof obj.customer === "string" ? obj.customer : obj.customer?.id;
-    if (customerId) {
-      await db.prepare(`UPDATE shipsite_plans SET tier = 'free', status = 'canceled' WHERE stripe_customer_id = ?`).bind(customerId).run();
-      await db
-        .prepare(
-          `UPDATE shipsite_orders SET status = 'canceled'
-           WHERE kind = 'purchase' AND status = 'active'
-             AND user_id IN (SELECT user_id FROM shipsite_plans WHERE stripe_customer_id = ?)`
-        )
-        .bind(customerId)
-        .run();
-    }
+  if (eventType === "refund.succeeded") {
+    await storeEvent(db, request, "payment_refunded", { plan: planId || null, amount_usd: Number.isFinite(amountUsd) ? amountUsd : null, source: "webhook" });
+    return json({ ok: true });
   }
 
   return json({ ok: true });

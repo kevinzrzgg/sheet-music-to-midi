@@ -3,7 +3,7 @@
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
 // the paid library, handle Google sign-in, the contact form and Stripe.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
-import { PLANS, secretKey, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
+import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
 
 async function pagesUsed(db, subject) {
   const row = await db
@@ -22,7 +22,7 @@ function cookieHeader(setCookie) {
   return setCookie.value ? { "Set-Cookie": anonSetCookie(setCookie.value) } : {};
 }
 
-const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual"]);
+const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual", "credit-pack"]);
 
 function pendingCheckoutPlan(request, returnTo) {
   const fromPath = String(returnTo || "").match(/[?&]plan=([a-z0-9-]+)/i);
@@ -219,7 +219,7 @@ export async function handleApi(request, env) {
       let next = "/";
       try { next = safeReturnTo(decodeURIComponent(getCookie(request, "smt_oauth_return") ?? "")) || "/"; } catch { next = "/"; }
       const pendingPlan = pendingCheckoutPlan(request, next);
-      // Account chosen for a paid plan: open Stripe on this response. A second
+      // Account chosen for a paid plan: open the hosted checkout on this response. A second
       // hop to /api/pay/checkout races the new session cookie and lands back
       // on pricing instead of the hosted checkout page.
       if (pendingPlan) {
@@ -374,10 +374,10 @@ export async function handleApi(request, env) {
   }
 }
 
-// Used by pages to show the paywall state without calling Stripe.
+// Used by pages to show the paywall state without calling the payment platform.
 export function payMode(env) {
   return payState(env).mode;
 }
 export function keysBound(env) {
-  return Boolean(secretKey(env));
+  return payState(env).keysBound;
 }

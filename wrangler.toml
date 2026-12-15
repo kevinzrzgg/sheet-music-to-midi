@@ -49,11 +49,17 @@ binding = "CF_VERSION_METADATA"
 SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
-STRIPE_PRICE_PRO = "price_1UjzcyRw4ltPabwsdW7QL0Wt"
-STRIPE_PRICE_PRO_ANNUAL = "price_1UjzcyRw4ltPabwsxUn8l174"
-STRIPE_PRICE_STUDIO = "price_1UjzcyRw4ltPabwsQUJTN2BQ"
-STRIPE_PRICE_STUDIO_ANNUAL = "price_1UjzczRw4ltPabws8Lsckybp"
-STRIPE_PROMO_FIRST_MONTH = "promo_1UkKJjRw4ltPabwshucrfUAz"
+# Waffo products are created in test mode and published, so one product id
+# serves both environments; the private key below charges test buyers only.
+WAFFO_STORE_ID = "STO_7RvulWIRt2EXJJyA6POUny"
+WAFFO_PRICE_PRO = "PROD_0iG1bNXnEKG4KgTfFRnJ8e"
+WAFFO_PRICE_PRO_ANNUAL = "PROD_6ea10XAVNqsvsk20Ttdz4M"
+WAFFO_PRICE_STUDIO = "PROD_1x34UB3RLcOL2iQS3g66DP"
+WAFFO_PRICE_STUDIO_ANNUAL = "PROD_4K0L6GMJxFZxgYxZBroa66"
+WAFFO_PRICE_CREDIT_PACK = "PROD_7f6Y7vd5dQObntCZpY8ri7"
+# Waffo-generated test-mode promotion code for the Pro intro ($3.50 off the
+# first invoice); the live code differs and is set in the production block.
+WAFFO_INTRO_PROMO = "JYJXF98X59"
 
 [env.production]
 name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to"
@@ -81,8 +87,14 @@ binding = "CF_VERSION_METADATA"
 SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://sheetmusictomidi.org"
 SHIPSITE_ENVIRONMENT = "production"
-STRIPE_PRICE_PRO = "price_1UjzfGRw4ltPabwsE6IwhE2m"
-STRIPE_PRICE_PRO_ANNUAL = "price_1UjzfHRw4ltPabwsk94uiWMo"
-STRIPE_PRICE_STUDIO = "price_1UjzfIRw4ltPabwsdzN33Sfn"
-STRIPE_PRICE_STUDIO_ANNUAL = "price_1UjzfIRw4ltPabwsYTrd1koC"
-STRIPE_PROMO_FIRST_MONTH = "promo_1UkKJjRw4ltPabwsqUqItYvV"
+# Same published Waffo products as preview; production charges them with the
+# live key, so real buyers pay real money on exactly these prices.
+WAFFO_STORE_ID = "STO_7RvulWIRt2EXJJyA6POUny"
+WAFFO_PRICE_PRO = "PROD_0iG1bNXnEKG4KgTfFRnJ8e"
+WAFFO_PRICE_PRO_ANNUAL = "PROD_6ea10XAVNqsvsk20Ttdz4M"
+WAFFO_PRICE_STUDIO = "PROD_1x34UB3RLcOL2iQS3g66DP"
+WAFFO_PRICE_STUDIO_ANNUAL = "PROD_4K0L6GMJxFZxgYxZBroa66"
+WAFFO_PRICE_CREDIT_PACK = "PROD_7f6Y7vd5dQObntCZpY8ri7"
+# Waffo-generated live promotion code for the Pro intro ($3.50 off the first
+# invoice).
+WAFFO_INTRO_PROMO = "N4CWJXFSQV"
