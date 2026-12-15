@@ -197,7 +197,7 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
             line={<Md text={closing.body} />}
             action={
               <a className="ss-closing-link" href="#convert">
-                Open the converter
+                Choose a page of music
               </a>
             }
           />
