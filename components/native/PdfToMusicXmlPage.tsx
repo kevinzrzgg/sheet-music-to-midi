@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Cards, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing, Faq } from "@/components/Layout";
 import { Md } from "./Md";
 import ConvertTool from "./ConvertTool";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -172,16 +172,7 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
 
         {faq.length ? (
           <Section id="questions" title="Questions">
-            <div className="faq-list">
-              {faq.map((entry) => (
-                <details key={entry.question}>
-                  <summary>{entry.question}</summary>
-                  <p>
-                    <Md text={entry.answer} />
-                  </p>
-                </details>
-              ))}
-            </div>
+            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
 
