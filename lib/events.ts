@@ -51,9 +51,15 @@ export function reportEvent(name: string, props: Record<string, unknown>): void 
   }).catch(() => { /* a lost event is not a broken page */ });
 }
 
-/** One paywall_shown per rendered card per page load: {where, offer, reason?}; reason is "limit" when a free limit raised the card. */
-export function reportPaywallShown(moment: string, offerId: string, reason: "limit" | null = null): void {
-  reportEvent("paywall_shown", { where: moment, ...(reason ? { reason } : {}), offer: offerId });
+/** One paywall_shown per rendered card per page load: tagged {moment, offer_id} like the measurement kit reports, plus the site's older {where, offer, reason?}; reason is "limit" when a free limit raised the card. */
+export function reportPaywallShown(moment: string, offerId: string, reason: "limit" | null = null, where?: string): void {
+  reportEvent("paywall_shown", {
+    where: where ?? moment,
+    moment,
+    offer: offerId,
+    offer_id: offerId,
+    ...(reason ? { reason } : {}),
+  });
 }
 
 /**
@@ -102,15 +108,15 @@ export function reportExport(format: "midi" | "musicxml"): void {
   reportEvent("export", { format, attempt_id: attempt.id });
 }
 
-/** A click on a paywall or result-offer buy button: {moment, offer, variant}. */
+/** A click on a paywall or result-offer buy button: tagged {moment, offer_id} plus the older {offer}; variant only when the card really renders in a variant. */
 export function reportCtaClick(moment: string, offer: string, variant: string | null | undefined): void {
-  reportEvent("cta_click", { moment, offer, variant: variant || "default" });
+  reportEvent("cta_click", { moment, offer, offer_id: offer, ...(variant ? { variant } : {}) });
 }
 
-/** A click on a buy button that opens /api/pay/checkout: {plan, offer}; also the marker the return trip reads. */
+/** A click on a buy button that opens /api/pay/checkout: tagged {plan, moment, offer_id} plus the older {offer}; also the marker the return trip reads. */
 export function reportCheckoutStarted(plan: string, moment: string, offer: string): void {
-  reportEvent("checkout_started", { plan, offer });
-  reportEvent("checkout", { plan, offer });
+  reportEvent("checkout_started", { plan, moment, offer, offer_id: offer });
+  reportEvent("checkout", { plan, moment, offer, offer_id: offer });
   markCheckoutStarted(moment, offer);
 }
 

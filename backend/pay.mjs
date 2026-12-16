@@ -352,7 +352,12 @@ export async function handlePay(path, request, env, db, user) {
     // A purchase belongs to an account: a signed-out visitor signs in first
     // (Google's page names the account) and is taken on to this same checkout.
     if (!user) {
-      const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}`)}`;
+      const carry = ["offer", "moment", "variant", "ref", "sfr"]
+        .map((p) => [p, url.searchParams.get(p)])
+        .filter(([, v]) => v)
+        .map(([p, v]) => `${p}=${encodeURIComponent(String(v))}`)
+        .join("&");
+      const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}${carry ? `&${carry}` : ""}`)}`;
       await storeEvent(db, request, "signin_required", { plan: plan.id, source: "pay_checkout" });
       const accept = request.headers.get("accept") || "";
       // A link pressed in a browser goes on to Google's page whatever its
@@ -409,7 +414,20 @@ export async function handlePay(path, request, env, db, user) {
       recovery: checkout.recovery,
       source: "pay_checkout",
     });
-    await storeEvent(db, request, "checkout_started", { plan: plan.id, source: "pay_checkout" });
+    // Attribution for the start: the offer, the paywall moment and the variant
+    // the measurement kit puts on the link's query (offer, moment, variant,
+    // sfr — moment falls back to ref), plus the order this session opens, so a
+    // checkout_started can be attributed and matched to its order.
+    const tag = (p) => (url.searchParams.get(p) ?? "").slice(0, 64) || undefined;
+    await storeEvent(db, request, "checkout_started", {
+      plan: plan.id,
+      source: "pay_checkout",
+      offer: tag("offer"),
+      moment: tag("moment") ?? tag("ref"),
+      variant: tag("variant"),
+      sfr: tag("sfr"),
+      order_id: checkout.externalId,
+    });
     const headers = new Headers({ location: checkout.url });
     headers.append("Set-Cookie", recoveryCookie(plan.id));
     return new Response(null, { status: 303, headers });

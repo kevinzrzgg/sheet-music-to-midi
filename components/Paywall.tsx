@@ -236,7 +236,7 @@ export function OfferCard({ moment = "result", offer, title, bullets, workaround
   const titleId = useTitleId();
   const show = mine && offerIsShowable(offer) && Boolean(title.trim());
   useEffect(() => {
-    if (show) reportPaywallShown(where ?? moment, offer.id, moment === "limit" ? "limit" : null);
+    if (show) reportPaywallShown(moment, offer.id, moment === "limit" ? "limit" : null, where);
   }, [show, where, moment, offer.id]);
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
