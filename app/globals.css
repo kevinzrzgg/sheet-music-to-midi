@@ -96,8 +96,9 @@ main > .ss-container { inline-size: auto; margin-inline: 0; padding-inline: 0; }
 h1 { font-size: var(--type-display); line-height: 1.15; margin: 0 0 var(--space-2); }
 h2 { font-size: var(--type-heading); line-height: 1.25; margin: 0 0 var(--space-2); }
 /* Prose keeps a readable measure (45–75 characters a line): the kit's 880px
-   lead width runs wider than that at lead size, so the paragraph itself caps. */
-p.ss-lead { max-inline-size: min(var(--ss-lead), 62ch); }
+   lead width runs wider than that at lead size (~80 chars), so the paragraph
+   itself caps at 54ch (~71 chars at lead size). */
+p.ss-lead { max-inline-size: min(var(--ss-lead), 54ch); }
 /* The hero's value proposition reads before the tool: under the h1, centered on
    the feature column, without pushing the tool's card out of the first screen. */
 .ss-hero-head > .hero-lede {
