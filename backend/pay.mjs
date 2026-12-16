@@ -54,7 +54,14 @@ export function payCredentials(env) {
 
 export function payState(env) {
   const creds = payCredentials(env);
-  return { keysBound: creds.ready, mode: creds.mode };
+  // Public catalog: the tier → product id checkout charges with, read from the
+  // environment the Worker runs in — no secret values here.
+  const products = {};
+  for (const [planId, varName] of Object.entries(PRICE_VAR)) {
+    const id = env[varName] ?? "";
+    if (id) products[planId] = id;
+  }
+  return { keysBound: creds.ready, mode: creds.mode, project: env.SHIPSITE_PROJECT_ID ?? "", products };
 }
 
 // One merchant id for both modes; the private key differs by environment
