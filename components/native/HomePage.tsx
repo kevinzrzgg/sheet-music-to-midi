@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Cards, Closing, Faq } from "@/components/Layout";
+import { Section, Points, Cards, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -18,7 +18,7 @@ function HowDiagram() {
       <svg
         viewBox="0 0 320 168"
         role="img"
-        aria-label="The three steps as a flow: a photo, scan or PDF goes in, the page reads staff and notes, and play and download come out"
+        aria-label="The flow as a diagram: a photo, scan or PDF goes in, the page reads staff and notes, and play and download come out"
       >
         <rect x="1" y="1" width="318" height="166" rx="10" fill="#fdfcf8" stroke="#ddd8c8" />
         <g fontFamily="inherit" fontSize="12" fontWeight="600" textAnchor="middle">
@@ -37,7 +37,7 @@ function HowDiagram() {
           })}
         </g>
       </svg>
-      <figcaption>The three steps of this page, as the tool runs them.</figcaption>
+      <figcaption>From paper to playable: what goes in, what the page reads, and what comes out.</figcaption>
     </figure>
   );
 }
@@ -58,13 +58,18 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     <>
       <SiteHeader config={config} currentPath="/" />
       <main id="main">
-        <HeroTool
-          id="tool"
-          title={content.h1}
-          lead={<p className="hero-lede">{strings.toolUnderHint}</p>}
-        >
-          <ConvertTool strings={strings} />
-        </HeroTool>
+        <section id="tool" aria-labelledby="tool-title" className="ss-hero ss-lines">
+          <div className="ss-hero-head">
+            <h1 id="tool-title">{content.h1}</h1>
+            <p className="hero-lede">{content.heroText}</p>
+          </div>
+          <div className="ss-hero-tool">
+            <ConvertTool strings={strings} />
+          </div>
+          <div className="ss-hero-intro">
+            <p className="hero-lede">{strings.toolUnderHint}</p>
+          </div>
+        </section>
 
         {howSection ? (
           <Section id={howSection.id} title={howSection.title} lead={Md({ text: howSection.body })}>
@@ -73,6 +78,30 @@ export default function HomePage({ content, config }: NativeRouteProps) {
               className="points-2up"
               items={(howSection.steps ?? []).map((s) => ({ title: s.title, text: Md({ text: s.body }) }))}
             />
+            <figure className="ss-sample-figure">
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/images/derived/scoring-a-page.w480.avif 480w, /images/derived/scoring-a-page.w960.avif 960w, /images/derived/scoring-a-page.w1440.avif 1440w"
+                  sizes="(min-width: 720px) 640px, 90vw"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/images/derived/scoring-a-page.w480.webp 480w, /images/derived/scoring-a-page.w960.webp 960w, /images/derived/scoring-a-page.w1440.webp 1440w"
+                  sizes="(min-width: 720px) 640px, 90vw"
+                />
+                <img
+                  src="/images/scoring-a-page.png"
+                  alt="A keyboard player with printed sheet music on the stand and a phone mounted to photograph it"
+                  width={1880}
+                  height={1253}
+                  loading="lazy"
+                />
+              </picture>
+              <figcaption>
+                Printed scores like this one convert in a few seconds on the page. Photo: Tima Miroshnichenko via Pexels.
+              </figcaption>
+            </figure>
             <HowDiagram />
           </Section>
         ) : null}
@@ -89,6 +118,30 @@ export default function HomePage({ content, config }: NativeRouteProps) {
                 </article>
               ))}
             </Cards>
+            <figure className="ss-sample-figure ss-sample-figure--portrait">
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/images/derived/score-at-the-piano.w480.avif 480w"
+                  sizes="(min-width: 720px) 420px, 90vw"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/images/derived/score-at-the-piano.w480.webp 480w"
+                  sizes="(min-width: 720px) 420px, 90vw"
+                />
+                <img
+                  src="/images/score-at-the-piano.png"
+                  alt="Open sheet music on a stand beside a piano, a hand turning a page"
+                  width={868}
+                  height={1300}
+                  loading="lazy"
+                />
+              </picture>
+              <figcaption>
+                Printed scores like this one convert in a few seconds on the page. Photo: Galyna Lasaieva via Pexels.
+              </figcaption>
+            </figure>
           </Section>
         ) : null}
 
