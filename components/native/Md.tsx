@@ -25,6 +25,7 @@ export function Md({ text }: { text: string }) {
           <a
             key={i}
             href={part.href}
+            data-prose-link=""
             {...(part.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {part.text}

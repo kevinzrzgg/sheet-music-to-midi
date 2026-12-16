@@ -111,6 +111,12 @@ h3 { font-size: var(--type-body); font-weight: 600; margin: 0 0 var(--space-1); 
 p { margin: 0 0 var(--space-2); }
 .section-lead { max-width: var(--measure); }
 a { color: var(--accent); }
+/* A link inside running text is distinguished by more than colour alone
+   (WCAG 1.4.1): the prose anchors, the offer note's and the leads' links
+   underline. Buttons and nav links stay as their own components style them. */
+a[data-prose-link],
+.offer-note a,
+.lead a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---- Header ---- */
 .site-header {
@@ -374,6 +380,10 @@ a { color: var(--accent); }
 .ss-band .price-table th { color: var(--text); }
 .ss-band .price-table caption { color: #f5f8f4; }
 .ss-band :where(a:not([class])) { color: #f5f8f4; }
+/* Numbered step figures sit in the section titles, and on a band the title
+   renders on the accent ground: the accent figure would be ink on the same
+   ink, so on a band it takes the band's ink instead. */
+.ss-band .step-num { color: var(--on-accent, #f5f8f4); }
 .tool-playback { display: grid; gap: 8px; }
 .tool-playback-hint { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .note-check { display: grid; gap: 6px; }
@@ -703,10 +713,12 @@ a { color: var(--accent); }
   .brand-name { font-size: 12px; }
   .nav-link { padding: 10px 3px; }
   .header-row { gap: 2px; }
-  /* Let the account control keep its natural width so the deficit lands on the
-     brand (which shrinks to an ellipsis), never on the Menu text. */
-  .header-account { min-width: max-content; }
-  .account-signin { padding: 5px 6px; font-size: 0.8125rem; }
+  /* The whole row must fit at 320px, including the long "Sign-in coming soon"
+     fallback: let the account shrink with the brand and let its label wrap to
+     a second line rather than pushing the row past the viewport edge. */
+  .header-account { min-width: 0; }
+  /* (0,2,0): beats .header-account button's nowrap at ≤640px so the label may wrap. */
+  .header-account .account-signin { padding: 5px 6px; font-size: 0.8125rem; white-space: normal; min-width: 0; }
 }
 @media (max-width: 480px) {
   .footer-grid { grid-template-columns: 1fr; }
