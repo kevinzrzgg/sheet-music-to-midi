@@ -104,6 +104,15 @@ export function canonicalRedirectFor(requestUrl, env) {
   if (target.protocol !== "https:" || !target.hostname) return null;
   const host = url.hostname.toLowerCase();
   if (host === target.hostname.toLowerCase()) return null;
+  // The canonical host's twin (its www./apex pair) is owned by
+  // publicHostRedirect below, which runs after the custom routes and
+  // redirects only static public pages — never an API, payment, auth,
+  // query-carrying callback or preview request. Skipping the twin here
+  // keeps one host rule per alias: no conflicting double redirect, and the
+  // workers.dev and unrelated-host redirects this function owns are
+  // unchanged (they still fire for every path, /api included).
+  const twin = target.hostname.startsWith("www.") ? target.hostname.slice(4) : `www.${target.hostname}`;
+  if (host === twin.toLowerCase()) return null;
   if (host === "localhost" || host.endsWith(".localhost") || /^[\d.]+$/.test(host) || host.startsWith("[")) return null;
   target.pathname = url.pathname;
   target.search = url.search;
@@ -135,8 +144,63 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// - Production under the canonical host's twin (its www./apex pair): static
+//   public pages served there are moved to the canonical host permanently,
+//   so the two aliases of one site never both answer 200. The rule is
+//   deliberately narrow — GET/HEAD only, plain page paths only (never an
+//   /api, auth, oauth, checkout, payment or admin path), and never a
+//   request whose query carries code/token/state/session_id, because an
+//   OAuth or checkout callback must not be bounced across hosts mid-flow.
+//   Everything else — the preview, non-https, another method, an uncertain
+//   host — returns null and falls through to the rules above unchanged.
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+// - A public hashed stylesheet that falls out of the deploy (a 404 on
+//   /_next/static/css/... or /__shipsite/static/recipe.css) is restored from
+//   the edge cache when a previous 200 answer for the exact same URL is
+//   still there, and fresh 200 answers are copied into that cache for the
+//   next deploy. Production only, GET without a range or Authorization, and
+//   cache availability never blocks asset delivery: every failure mode
+//   returns the original response untouched, and the restored response is
+//   re-headered by the static path below like any other asset.
+async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
+    }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonicalUrl = canonicalRedirectFor(request.url, env);
@@ -161,6 +225,14 @@ export default {
         },
       );
     }
+    // Static public pages on the canonical host's twin (www./apex) move to
+    // the canonical host. The call sits after the custom routes, so /api,
+    // payment, auth and /not-ready are never redirected by this rule; every
+    // request it does not recognize (query-carrying callbacks, POSTs, odd
+    // paths, preview or other hosts) falls through to the assets layer
+    // untouched.
+    const publicHostUrl = publicHostRedirect(request, env);
+    if (publicHostUrl) return new Response(null, { status: 301, headers: { Location: publicHostUrl, "Cache-Control": "public, max-age=3600" } });
     if (!env.ASSETS) {
       // No assets binding (a bare-worker runtime such as a test harness that
       // only mounts the D1 database): answer a real page, never a 500. The
@@ -171,7 +243,13 @@ export default {
         { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow" } },
       );
     }
-    const response = await env.ASSETS.fetch(request);
+    const assetsResponse = await env.ASSETS.fetch(request);
+    // retainedStyle may swap the ASSETS answer for the exact cached copy of
+    // a public hashed CSS file (a stale hash after a deploy) and queues a
+    // fresh copy of a fresh answer for later. It is awaited before the
+    // headers below are applied, so the security headers, cache rule and
+    // status fix-ups run against the response that actually ships.
+    const response = await retainedStyle(request, assetsResponse, env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
