@@ -24,7 +24,7 @@
     {
       "id": "how-it-works",
       "title": "How sheet music to MIDI conversion works",
-      "body": "Three steps, all on this page.",
+      "body": "Three steps, all on this page — and converting sheet music to MIDI is free.",
       "steps": [
         {
           "title": "Bring your score",
@@ -70,6 +70,10 @@
     }
   ],
   "faq": [
+    {
+      "question": "Can I convert sheet music to MIDI for free?",
+      "answer": "Yes. The tool on this page converts sheet music to MIDI free — up to 3 pages a month with no sign-up, and both the MIDI and MusicXML downloads are included. Paid plans only add a bigger allowance, batch uploads and an autosaved library ([plans and pricing](/pricing/))."
+    },
     {
       "question": "How much does it cost?",
       "answer": "The free tier gives full conversions with no sign-up, up to 3 pages a month, with both downloads included. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."
