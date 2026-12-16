@@ -28,7 +28,7 @@
       "steps": [
         {
           "title": "Bring your score",
-          "body": "A phone photo, a scan or a PDF of printed music. Clean, evenly lit pages give the clearest result."
+          "body": "A phone photo, a scan or a PDF of printed music — no dedicated sheet music scanner needed. Clean, evenly lit pages give the clearest result."
         },
         {
           "title": "The page reads the notation",
@@ -51,7 +51,7 @@
         },
         {
           "title": "A MusicXML file",
-          "body": "MusicXML is the interchange format notation programs read. Open it in MuseScore to see the score laid out, fix a note, transpose it or print it."
+          "body": "The MusicXML export is the interchange format notation programs read. Open it in MuseScore to see the score laid out, fix a note, transpose it or print it."
         },
         {
           "title": "A playback check",
@@ -59,7 +59,7 @@
         },
         {
           "title": "A good first test",
-          "body": "Try a public-domain score you already own in print: the print quality is what the engine expects, and the result is yours to use without restriction."
+          "body": "Try a public domain score you already own in print: the print quality is what the engine expects, and the result is yours to use without restriction."
         }
       ]
     },
@@ -76,19 +76,19 @@
     },
     {
       "question": "How much does it cost?",
-      "answer": "The free tier gives full conversions with no sign-up, up to 3 pages a month, with both downloads included. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."
+      "answer": "The free tier gives full conversions with no sign-up, with both downloads included; the monthly page allowance is the one the tool itself displays above. Paid plans add a larger monthly allowance, batch uploads of several files at once and an autosaved library. Exact tiers and prices are on [plans and pricing](/pricing/)."
     },
     {
       "question": "What apps can I open the result in?",
-      "answer": "The MusicXML file opens in MuseScore, Sibelius, Dorico, Finale and other notation software, where you can edit notes, transpose or print. The MIDI file drops straight into DAWs such as Ableton Live, Logic Pro or Reaper, with each part on its own track."
+      "answer": "The MusicXML file opens in [MuseScore](https://musescore.org) — the MuseScore import places the notes, staves and rhythms as written — plus Sibelius, Dorico, Finale and other music notation software, where you can edit notes, transpose or print. The MIDI file drops straight into DAWs such as Ableton Live, Logic Pro or Reaper, with each part on its own track — a standard DAW export."
     },
     {
       "question": "How accurate is the recognition?",
-      "answer": "Clean, well-printed scores convert well, but the engine is still being tested against a large set of real photos, so treat a result as a first draft rather than a guaranteed copy. Play it back against your sheet, and [write to us](/contact/) if a conversion comes out wrong."
+      "answer": "Recognition accuracy depends on the print: clean, well-printed scores convert well, but the engine is still being tested against a large set of real photos, so treat a result as a first draft rather than a guaranteed copy. Play it back against your sheet, and [write to us](/contact/) if a conversion comes out wrong."
     },
     {
       "question": "What scores convert best?",
-      "answer": "Printed sheet music — a book page, a clean photocopy or a PDF — gives the best results. Even lighting, straight pages and clear staff lines all help. Handwritten music is outside what the engine reads reliably."
+      "answer": "PDF sheet music, a book page or a clean photocopy gives the best results. Even lighting, straight pages and clear staff lines all help. Handwritten music is outside what the engine reads reliably."
     },
     {
       "question": "Can I use a converted file commercially?",
