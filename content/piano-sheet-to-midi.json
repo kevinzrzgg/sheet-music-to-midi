@@ -8,7 +8,7 @@
     {
       "id": "what-it-is",
       "title": "What piano sheet to MIDI means",
-      "body": "Converting piano sheet music to MIDI means turning the printed two-staff grand staff into playable MIDI data: the notes, their rhythm and the tempo become a file a player, a DAW or notation software can read. It is sheet-music recognition, not audio transcription — this tool works from images of scores and does not convert recordings or MP3 files to MIDI."
+      "body": "Converting piano sheet music to MIDI means turning the printed two-staff grand staff into playable [MIDI data](https://midi.org/about/): the notes, their rhythm and the tempo become a file a player, a DAW or notation software can read. It is sheet-music recognition, not audio transcription — this tool works from images of scores and does not convert recordings or MP3 files to MIDI."
     },
     {
       "id": "hands-split",
@@ -46,7 +46,7 @@
     {
       "id": "midi-vs-musicxml",
       "title": "MIDI or MusicXML?",
-      "body": "The same conversion offers both formats. Pick MIDI when you want to import into a DAW or play along while practising. Pick MusicXML when you want to edit the notation: notation software such as MuseScore imports MusicXML directly, so you can open the score and tidy it there."
+      "body": "The same conversion offers both formats. Pick MIDI when you want to import into a DAW or play along while practising. Pick MusicXML when you want to edit the notation: notation software such as [MuseScore](https://musescore.org) imports MusicXML directly, so you can open the score and tidy it there."
     },
     {
       "id": "pitfalls",
