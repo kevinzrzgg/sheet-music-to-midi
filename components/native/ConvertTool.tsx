@@ -363,10 +363,15 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       // buyer's /api/quota/spend succeeds because their limit is higher.
       let spent: { ok?: boolean; pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
       try {
+        // One stable id per logical job (per metered page): the server derives
+        // its production-measurement row from it, so a replay of the same job
+        // settles the same row instead of a second one. The sample page is the
+        // demo, never a measured conversion.
+        const jobId = `job-${crypto.randomUUID()}`;
         const spend = await fetch("/api/quota/spend", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ pages: 1 }),
+          body: JSON.stringify({ pages: 1, job_id: jobId, ...(target.name === "sample-page.png" ? { sample: true } : {}) }),
         });
         spent = await spend.json().catch(() => null);
         // Only a real metered refusal (402/403 + limit_reached) stops the page.

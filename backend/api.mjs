@@ -4,6 +4,7 @@
 // the paid library, handle Google sign-in, the contact form and Stripe.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
 import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
+import { settleTrialTask, stableJobIdFromBody } from "./trial-task.mjs";
 
 async function pagesUsed(db, subject) {
   const row = await db
@@ -108,6 +109,45 @@ export async function handleApi(request, env) {
         )
         .bind(subject, monthPeriod(), now)
         .run();
+      // Production measurement: one server-only trial_task row per logical
+      // job (backend/trial-task.mjs), derived from the reservation this
+      // request just made — the only completion evidence the server holds
+      // for on-device conversions. Excluded: platform probes and QA visits
+      // (x-shipsite-probe / x-shipsite-qa-visit), the tool's own sample
+      // page, and a job id the client did not send (the row must replay to
+      // the same id, so a missing one settles nothing rather than a random
+      // id per retry). The settlement never blocks or changes the delivery.
+      const isProbe =
+        request.headers.get("x-shipsite-probe") !== null ||
+        request.headers.get("x-shipsite-qa-visit") !== null;
+      const jobId = isProbe || body?.sample === true ? null : stableJobIdFromBody(body?.job_id, null);
+      if (db && jobId) {
+        try {
+          await settleTrialTask(db, env, {
+            stableJobId: jobId,
+            subject,
+            path: new URL(request.url).pathname,
+            // access from the entitlement actually reserved (incl. packs —
+            // any non-free tier or pack entitlement is paid; the contract
+            // sells no credit pack, so PLANS carries no pack tier here).
+            access: ent.tier === "free" ? "free" : "paid",
+            // outcome: a successful reservation means the browser-side OMR
+            // already produced a usable result — the only delivery the
+            // server sees. A failed conversion never reaches /api/quota/
+            // spend, so no error row is invented (covered_from stays null).
+            outcome: "ok",
+            // cost_micros: the conversion runs on the visitor's device —
+            // no server compute, incl. retries: 0.
+            costMicros: 0,
+            allowance: ent.tier === "free" ? PLANS.free.pages_limit : null,
+            // hit: the settlement on which the free account reached its limit.
+            hit: ent.tier === "free" && now >= plan.pages_limit ? 1 : 0,
+            coveredFrom: null,
+          });
+        } catch {
+          // measurement never breaks delivery
+        }
+      }
       return json(
         {
           ok: true,
@@ -295,6 +335,9 @@ export async function handleApi(request, env) {
       let body = {};
       try { body = await request.json(); } catch { body = {}; }
       const name = String(body?.name ?? "").trim();
+      // trial_task is the production measurement the server writes itself at
+      // the settlement point: a browser can never record it.
+      if (name === "trial_task") return err("trial_task_server_only", 403);
       if (!/^[a-z][a-z0-9_]{0,49}$/.test(name)) return err("bad_event", 400);
       let props = "{}";
       try { props = JSON.stringify(body?.props ?? {}).slice(0, 2000); } catch { props = "{}"; }
