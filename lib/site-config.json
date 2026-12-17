@@ -184,6 +184,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/piano-sheet-to-midi/",
+      "contentKey": "piano-sheet-to-midi",
+      "role": "tool_adjacent",
+      "title": "Piano Sheet Music to MIDI — Free, Hands Split",
+      "description": "Convert piano sheet music (PDF or photo) to MIDI free in your browser. Left and right hands exported as separate tracks — no upload, no sign-up.",
+      "index": true,
+      "navLabel": "Piano to MIDI",
+      "lastModified": "2026-12-17",
+      "canonical": "/piano-sheet-to-midi/"
     }
   ],
   "nav": [
@@ -196,7 +207,17 @@
       "href": "/pricing/"
     }
   ],
-  "navGroups": [],
+  "navGroups": [
+    {
+      "label": "Tools",
+      "items": [
+        {
+          "label": "Piano to MIDI",
+          "href": "/piano-sheet-to-midi/"
+        }
+      ]
+    }
+  ],
   "navMore": [],
   "design": {
     "background": "#f4f2eb",
@@ -831,6 +852,10 @@
         {
           "label": "Convert sheet music",
           "href": "/"
+        },
+        {
+          "label": "Piano sheet to MIDI",
+          "href": "/piano-sheet-to-midi/"
         }
       ]
     },
