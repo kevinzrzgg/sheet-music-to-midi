@@ -88,7 +88,7 @@
     },
     {
       "question": "What scores convert best?",
-      "answer": "PDF sheet music, a book page or a clean photocopy gives the best results. Even lighting, straight pages and clear staff lines all help. Handwritten music is outside what the engine reads reliably."
+      "answer": "PDF sheet music, a book page or a clean photocopy gives the best results. Even lighting, straight pages and clear staff lines all help. Handwritten music is outside what the engine reads reliably. For a two-staff piano score, the [piano sheet music to MIDI](/piano-sheet-to-midi/) page covers the same conversion with the hands exported as separate tracks."
     },
     {
       "question": "Can I use a converted file commercially?",

@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Cards, Closing, Faq } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -119,9 +119,11 @@ function TracksTable() {
 export default function PianoSheetToMidiPage({ content, config, route }: NativeRouteProps) {
   const sections = content.sections;
   const byId = new Map(sections.map((s) => [s.id, s]));
-  const converterSection = byId.get("piano-converter");
-  const closing = byId.get("back-to-the-tool");
-  const midSections = sections.filter((s) => s !== converterSection && s !== closing);
+  // The approved copy's last section ("convert") is this page's closing band;
+  // every other section renders in the copy's own order. The closing band's
+  // DOM id stays "back-to-the-tool" — the converter's frame owns id "convert".
+  const closing = byId.get("convert");
+  const midSections = sections.filter((s) => s !== closing);
   const faq = content.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
   const leadOf = (text?: string) => (text ? <Md text={text} /> : undefined);
@@ -135,44 +137,41 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
           <ConvertTool strings={strings} primaryDownload="midi" />
         </HeroTool>
 
-        {converterSection ? (
-          <Section id={converterSection.id} title={converterSection.title} lead={leadOf(converterSection.body)} />
-        ) : null}
-
         {midSections.map((section) => (
           <Section
             key={section.id}
             id={section.id}
             title={section.title}
             lead={leadOf(section.body)}
-            aside={
-              section.id === "two-staves-two-tracks" ? (
-                <TrackSplitFigure />
-              ) : section.id === "measured-example" ? (
-                <TracksTable />
-              ) : undefined
-            }
+            aside={section.id === "hands-split" ? <TrackSplitFigure /> : undefined}
           >
+            {section.id === "hands-split" ? <TracksTable /> : null}
             {section.items?.length ? (
-              <Cards>
-                {section.items.map((item) => (
-                  <article key={item.title}>
-                    <h3>{item.title}</h3>
-                    <p>
-                      <Md text={item.body} />
-                    </p>
-                  </article>
-                ))}
-              </Cards>
+              section.id === "how-to" ? (
+                <Points
+                  ordered
+                  items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+                />
+              ) : (
+                <Cards>
+                  {section.items.map((item) => (
+                    <article key={item.title}>
+                      <h3>{item.title}</h3>
+                      <p>
+                        <Md text={item.body} />
+                      </p>
+                    </article>
+                  ))}
+                </Cards>
+              )
             ) : null}
           </Section>
         ))}
 
         <div className="ss-container">
           <p className="related-pages">
-            Related pages: <a href="/pdf-to-midi/">PDF to MIDI</a> goes deeper on scan quality and locked files,{" "}
-            <a href="/pdf-to-musicxml/">PDF to MusicXML</a> on the notation export, and{" "}
-            <a href="/sheet-music-to-sound/">sheet music to sound</a> plays a page of music before anything is saved.
+            Related pages: the <a href="/">sheet music to MIDI converter</a> on the homepage is the same engine behind
+            this page, and <a href="/pricing/">plans and pricing</a> set what each month includes.
           </p>
         </div>
 
@@ -192,7 +191,7 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
 
         {closing ? (
           <Closing
-            id={closing.id}
+            id="back-to-the-tool"
             title={closing.title}
             line={<Md text={closing.body} />}
             action={

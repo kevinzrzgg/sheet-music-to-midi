@@ -1,81 +1,86 @@
 {
-  "title": "Piano Sheet to MIDI — Two Hands, Separate Tracks",
-  "description": "Turn a two-stave piano score into MIDI with left and right hand on separate tracks. Preview it on the page first, then download MIDI and MusicXML free.",
-  "h1": "Piano Sheet Music to MIDI, Hands on Separate Tracks",
-  "heroText": "A two-stave piano score, photographed or as a PDF, becomes MIDI and MusicXML right in your browser — left hand and right hand each on their own track. Preview it on this page, then download both files free, no signup.",
+  "title": "Piano Sheet Music to MIDI — Free, Hands Split",
+  "description": "Convert piano sheet music (PDF or photo) to MIDI free in your browser. Left and right hands exported as separate tracks — no upload, no sign-up.",
+  "h1": "Piano Sheet Music to MIDI — Hands Split into Separate Tracks",
+  "heroText": "Turn a PDF or a photo of a printed piano score into a MIDI file with the left and right hand on separate tracks. Preview the result in your browser, then download it — the converter on this page is built for the two-staff piano grand staff.",
   "ctas": [],
   "sections": [
     {
-      "id": "piano-converter",
-      "title": "The piano converter on this page",
-      "body": "The converter below is set up for piano scores. It takes a photo or a PDF of a two-stave piano page, recognizes the notes in your browser, and hands you back MIDI and MusicXML with each hand on its own track. Nothing is uploaded to a server, no account is asked for, and both files download free."
+      "id": "what-it-is",
+      "title": "What piano sheet to MIDI means",
+      "body": "Converting piano sheet music to MIDI means turning the printed two-staff grand staff into playable MIDI data: the notes, their rhythm and the tempo become a file a player, a DAW or notation software can read. It is sheet-music recognition, not audio transcription — this tool works from images of scores and does not convert recordings or MP3 files to MIDI."
     },
     {
-      "id": "two-staves-two-tracks",
-      "title": "How a two-stave piano score splits into tracks",
-      "body": "A piano page shows two staves joined by a brace. The converter reads them as two voices: the upper (treble) staff becomes one MIDI track, the lower (bass) staff becomes a second. That is what makes a piano conversion different from a single-line part. With the hands separate, you can listen to one hand alone, mute it while playing the other, or pull only the left hand into a DAW as an accompaniment track. Played together, the two tracks reproduce the page as written."
+      "id": "hands-split",
+      "title": "Left and right hand on separate tracks",
+      "body": "The converter exports each hand as its own MIDI track: the upper staff becomes the right-hand track and the lower staff the left-hand track. Before you download, play the result back in the browser to hear how the split came out and where it needs attention."
     },
     {
-      "id": "three-steps",
-      "title": "From a piano page to a download in three steps",
+      "id": "private-and-free",
+      "title": "Private by default, free to try",
+      "body": "Recognition runs locally in your browser: your score is never uploaded to a server and no account is needed, and you can try the whole flow free. Because the work happens on your own device, conversion takes as long as your device needs — you will see progress while it runs."
+    },
+    {
+      "id": "how-to",
+      "title": "From score to .mid in four steps",
       "body": "",
       "items": [
         {
-          "title": "Photograph or upload the score",
-          "body": "Shoot the page flat in even light, or drop in a PDF of the score. No signup."
+          "title": "Upload the score",
+          "body": "Take a photo of the page or upload a PDF of the printed score."
         },
         {
-          "title": "The recognizer reads the notes",
-          "body": "The optical music recognition engine runs on your own device and works through both staves."
+          "title": "Review the detected notes",
+          "body": "Compare the recognition result against the original page while it is on screen."
         },
         {
-          "title": "Listen, then download",
-          "body": "Play the result on this page first. When it sounds like the score, download the MIDI, the MusicXML, or both."
+          "title": "Adjust the tempo",
+          "body": "Set the playback speed to match how you want to hear or practise the piece."
+        },
+        {
+          "title": "Export the .mid file",
+          "body": "Download the finished file and import it wherever you work."
         }
       ]
     },
     {
-      "id": "measured-example",
-      "title": "A real piano page and what it converted to",
-      "body": "Below is one page of public-domain piano sheet music, run through the live tool's current version. Both tracks are listed as the converter produced them, and the combined playback is available as a preview before download. This is the actual output of the tool as built, shown as it comes out — not a cherry-picked demo. Play it and judge the result yourself before you convert your own page."
-    },
-    {
-      "id": "what-tracks-are-for",
-      "title": "What separate left and right hand tracks are for",
-      "body": "Turning piano notes to MIDI with the hands split apart gives you two practical uses. For practice, you can play one hand along with the other hand's track — the classic way to learn a piece that is beyond hands-together on day one. For accompaniment, you can pull a single hand's notes into a DAW or a MIDI player as a backing part and play or sing over it. Either way, the track you need is already separate; nothing has to be sliced apart by hand afterward."
-    },
-    {
-      "id": "unclear-photo",
-      "title": "If the photo is unclear or the result looks wrong",
-      "body": "Recognition accuracy depends on the input image. A page shot at an angle, in dim light, or with the staves cut off at the edge will leave spots the recognizer gets wrong. Reshoot the page flat, well-lit and square, then convert again before assuming the tool is at fault. When the notes do come from a PDF, the [PDF to MIDI page](/pdf-to-midi/) goes deeper on scan quality and locked files."
-    },
-    {
       "id": "midi-vs-musicxml",
-      "title": "MIDI or MusicXML — the tool downloads both",
-      "body": "The two files do different jobs. MIDI plays in players and DAWs, so it is the file for listening, practicing and backing tracks. MusicXML opens in notation software — a MuseScore import, for example — when you want to edit or reprint the score. You do not have to choose: the same result downloads in both formats. The [PDF to MusicXML page](/pdf-to-musicxml/) is the longer note on that export."
+      "title": "MIDI or MusicXML?",
+      "body": "The same conversion offers both formats. Pick MIDI when you want to import into a DAW or play along while practising. Pick MusicXML when you want to edit the notation: notation software such as MuseScore imports MusicXML directly, so you can open the score and tidy it there."
     },
     {
-      "id": "back-to-the-tool",
-      "title": "Convert your own piano page",
-      "body": "Scroll back to the converter at the top of this page, photograph or drop in your piano score, and listen to the two tracks before you download."
+      "id": "pitfalls",
+      "title": "Where piano scores are hard",
+      "body": "Optical recognition of piano scores has known weak spots, and it is worth knowing them before you convert. Use the in-browser playback to check the result against the printed page before you rely on the file.",
+      "items": [
+        {
+          "title": "Dense chords",
+          "body": "Thick chord writing is where misread notes are most likely to hide."
+        },
+        {
+          "title": "Two staves sharing one system",
+          "body": "Passages written across both staves can blur which hand a note belongs to."
+        },
+        {
+          "title": "Pedal marks",
+          "body": "Pedal markings on the page may not carry into the MIDI file."
+        }
+      ]
+    },
+    {
+      "id": "convert",
+      "title": "Convert your piano score",
+      "body": "The converter on this page is ready when you are: upload a photo or PDF of your piano score, listen to the hands played back separately, and download the MIDI."
     }
   ],
   "faq": [
     {
-      "question": "How do I turn piano sheet music into MIDI?",
-      "answer": "Photograph the score page or drop in a PDF on the converter above. The notes are recognized in your browser, you preview the result, and the MIDI downloads free."
+      "question": "Do the two hands come as one file or two?",
+      "answer": "One .mid file containing two tracks — right hand and left hand — which most DAWs and players show separately on import."
     },
     {
-      "question": "What file types can a piano score be in?",
-      "answer": "A photo of the page (JPG and similar image files) or a PDF of printed music. Both are read by the recognizer; a password-locked PDF has to be unlocked first."
-    },
-    {
-      "question": "Does converting piano notes to MIDI cost anything?",
-      "answer": "No. The conversion and both downloads — MIDI and MusicXML — are free, with no signup."
-    },
-    {
-      "question": "Can I import the piano MIDI into MuseScore or a DAW?",
-      "answer": "The MIDI file loads in any DAW or MIDI player, and if you want to edit the notation, download the MusicXML from the same result and open it in MuseScore or another notation program."
+      "question": "Does it work with handwritten scores?",
+      "answer": "The engine is built for printed scores and clean PDFs. Handwritten copies give far less reliable results, so treat any output from them as a starting point only."
     }
   ]
 }

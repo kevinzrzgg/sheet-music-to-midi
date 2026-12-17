@@ -608,41 +608,92 @@ function varlen(value: number): number[] {
   return bytes;
 }
 
-/** A standard single-track MIDI file (format 0) at the given tempo. */
+/**
+ * Hand assignment for a two-staff piano grand staff: staves pair top-to-bottom
+ * into systems when the gap between the upper staff's bottom and the lower
+ * staff's top is a fraction of the staff spacing, and the upper staff of each
+ * pair is the right hand (0) while the lower is the left hand (1). A page that
+ * is not a clean grand staff (odd staff count, or any gap too wide to pair)
+ * returns null and the export stays one track.
+ */
+function handsFor(staves: OmrStaff[]): number[] | null {
+  if (staves.length < 2 || staves.length % 2 !== 0) return null;
+  const hand = new Array(staves.length).fill(0);
+  for (let si = 0; si < staves.length; si += 2) {
+    const upper = staves[si];
+    const lower = staves[si + 1];
+    const gap = lower.top - upper.bottom;
+    const spacing = Math.max(1, Math.max(upper.spacing, lower.spacing));
+    if (gap <= 0 || gap > spacing * 4) return null;
+    hand[si] = 0;
+    hand[si + 1] = 1;
+  }
+  return hand;
+}
+
+/**
+ * A standard MIDI file at the given tempo. One beat timeline runs through every
+ * recognized note in order, unchanged since recognition — playback reads the
+ * same timeline. For a two-staff piano grand staff the file is format 1 with
+ * that timeline written as two tracks (upper staff → "Right hand", lower →
+ * "Left hand"); any other page keeps the single-track format 0 file, and when
+ * it is single-track every byte is identical to the plain format 0 writer.
+ */
 export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
   const PPQ = 480;
-  const track: number[] = [];
-  const push = (...bytes: number[]) => track.push(...bytes);
-  const text = (kind: number, s: string) => {
-    const bytes = new TextEncoder().encode(s);
-    push(0, 0xff, kind, ...varlen(bytes.length), ...bytes);
-  };
-  text(0x03, "Sheet Music to MIDI");
   const mpqn = Math.round(60_000_000 / tempo);
-  push(0, 0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff);
-  push(0, 0xff, 0x58, 0x04, 4, 2, 24, 8);
-  const events: Array<{ tick: number; bytes: number[] }> = [];
-  let t = 0;
-  for (const note of result.notes) {
-    const dur = Math.max(1, Math.round(note.duration * PPQ * 0.9));
-    events.push({ tick: t, bytes: [0x90, note.midi, 0x64] });
-    events.push({ tick: t + dur, bytes: [0x80, note.midi, 0x00] });
-    t += Math.max(1, Math.round(note.duration * PPQ));
+  const hands = handsFor(result.staves);
+  const track = (name: string, handIdx: number, withTempo: boolean): number[] => {
+    const track: number[] = [];
+    const push = (...bytes: number[]) => track.push(...bytes);
+    const text = (kind: number, s: string) => {
+      const bytes = new TextEncoder().encode(s);
+      push(0, 0xff, kind, ...varlen(bytes.length), ...bytes);
+    };
+    text(0x03, name);
+    if (withTempo) {
+      push(0, 0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff);
+      push(0, 0xff, 0x58, 0x04, 4, 2, 24, 8);
+    }
+    let t = 0;
+    let last = 0;
+    for (const note of result.notes) {
+      const start = t;
+      const dur = Math.max(1, Math.round(note.duration * PPQ * 0.9));
+      const end = start + dur;
+      t += Math.max(1, Math.round(note.duration * PPQ));
+      if ((hands ? hands[note.staff] ?? 0 : 0) !== handIdx) continue;
+      push(...varlen(start - last), 0x90, note.midi, 0x64);
+      push(...varlen(end - start), 0x80, note.midi, 0x00);
+      last = end;
+    }
+    push(0, 0xff, 0x2f, 0x00);
+    return track;
+  };
+  if (hands) {
+    const tracks = [
+      track("Right hand", 0, true),
+      track("Left hand", 1, false),
+    ];
+    const header = [
+      0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 2,
+      (PPQ >> 8) & 0xff, PPQ & 0xff,
+    ];
+    const chunks = tracks.map((bytes) => {
+      const len = bytes.length;
+      const trackHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
+      return [...trackHeader, ...bytes];
+    });
+    return new Uint8Array([...header, ...chunks.flat()]);
   }
-  let last = 0;
-  for (const ev of events) {
-    push(...varlen(ev.tick - last));
-    push(...ev.bytes);
-    last = ev.tick;
-  }
-  push(0, 0xff, 0x2f, 0x00);
+  const bytes = track("Sheet Music to MIDI", 0, true);
   const header = [
     0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1,
     (PPQ >> 8) & 0xff, PPQ & 0xff,
   ];
-  const len = track.length;
+  const len = bytes.length;
   const trackHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
-  return new Uint8Array([...header, ...trackHeader, ...track]);
+  return new Uint8Array([...header, ...trackHeader, ...bytes]);
 }
 
 // ---------- MusicXML writer ----------
