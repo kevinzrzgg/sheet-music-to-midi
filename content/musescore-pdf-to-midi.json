@@ -1,0 +1,113 @@
+{
+  "title": "MuseScore PDF to MIDI — Two Ways to Convert a Score PDF",
+  "description": "How to turn a MuseScore PDF (or any score PDF) into a MIDI file: via MuseScore Studio's PDF import, or with this site's free in-browser converter.",
+  "h1": "MuseScore PDF to MIDI: How to Turn a Score PDF into a MIDI File",
+  "heroText": "You have a score exported from MuseScore — or any printed sheet music — as a PDF, and you want a MIDI file you can play, practise with or import into your software. Here are two ways to get there: through MuseScore Studio's PDF import, or faster, straight in your browser with this site's free converter.",
+  "ctas": [
+    {
+      "label": "Convert a PDF free in your browser",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "The general PDF-to-MIDI guide",
+      "href": "/pdf-to-midi/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-pdf-is-not-a-score",
+      "title": "A PDF is a picture, not a score",
+      "body": "There is no MIDI hidden inside a PDF. When MuseScore (or anything else) exports to PDF, the notes become a drawn image of staves and symbols — the underlying note data is gone. So before anything can become MIDI, optical music recognition has to read the picture back into notes. Both routes below do exactly that; they just run in different places."
+    },
+    {
+      "id": "route-1-musescore-studio",
+      "title": "Route 1: MuseScore Studio's PDF import",
+      "body": "If you already have MuseScore Studio, this keeps everything in one place — you get an editable score to fix up, then a MIDI export from it.",
+      "items": [
+        {
+          "title": "Open the PDF in MuseScore Studio",
+          "body": "Use the PDF import, which recognises the pages into an editable score — the first pass is automatic."
+        },
+        {
+          "title": "Check the recognised score",
+          "body": "Play it back and read it against the original PDF. Recognition on clean printed music is good, but it is not perfect — see what to look for in the next section."
+        },
+        {
+          "title": "Fix, then export as MIDI",
+          "body": "Correct anything wrong in the score editor, then export the score as a MIDI file."
+        }
+      ]
+    },
+    {
+      "id": "what-to-check",
+      "title": "What to check after recognition",
+      "body": "The same four things trip up recognition in MuseScore Studio and in any converter. Fix them before you export:",
+      "items": [
+        {
+          "title": "Clefs",
+          "body": "A treble clef read as bass (or missed entirely) puts every note in the wrong octave. Check the start of every staff."
+        },
+        {
+          "title": "Key signature",
+          "body": "Sharps or flats that were missed leave wrong notes throughout — spot-check a bar you know well."
+        },
+        {
+          "title": "Rests",
+          "body": "Short rests between phrases are easily dropped, which shifts later notes early."
+        },
+        {
+          "title": "Tied notes",
+          "body": "A tie read as two separate attacks sounds clipped; a slur read as a tie holds a note too long."
+        }
+      ]
+    },
+    {
+      "id": "route-2-in-browser",
+      "title": "Route 2: faster, in your browser",
+      "body": "If you don't need to edit the score, skip the desktop software. Upload the same PDF to this site's converter, wait while it recognises the pages, listen to the preview to check it against your PDF, then download the MIDI. It runs in the browser with no sign-up — [try it now](/)."
+    },
+    {
+      "id": "cleaner-results",
+      "title": "Tips for a cleaner result with either route",
+      "body": "Recognition is only as good as the image you give it. These help whichever route you choose:",
+      "items": [
+        {
+          "title": "Scan at 300 dpi or above",
+          "body": "Low resolution blurs note heads and stems, and recognition guesses."
+        },
+        {
+          "title": "Keep pages straight",
+          "body": "Skewed staves are harder to follow line by line."
+        },
+        {
+          "title": "One system per line",
+          "body": "A conventional layout lets the reader track systems across the page cleanly."
+        },
+        {
+          "title": "Printed music, not handwriting",
+          "body": "Engraved or printed scores — like a MuseScore PDF export — recognise far better than manuscript."
+        }
+      ]
+    },
+    {
+      "id": "when-it-struggles",
+      "title": "When it will not work well",
+      "body": "Expect to correct more by hand when the source is a photo taken at an angle, a low-resolution scan, or a staff covered in heavy markings such as dense fingerings or annotations over the notes. In those cases Route 1's editable score earns its keep — or re-scan the page with the tips above and try again. If your PDF isn't from MuseScore at all, the [general PDF-to-MIDI guide](/pdf-to-midi/) covers the same process without the MuseScore specifics, and the [piano sheet to MIDI guide](/piano-sheet-to-midi/) helps with keyboard music in particular."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need MuseScore Studio to convert a MuseScore PDF?",
+      "answer": "No. The PDF is just an image of the score, so any optical music recognition tool can read it — including this site's converter, which runs in your browser. MuseScore Studio is one route, useful when you want to edit the recognised score first."
+    },
+    {
+      "question": "Why not export MIDI directly from MuseScore instead of going through the PDF?",
+      "answer": "If you still have the original MuseScore file, that is the better way — exporting MIDI straight from the score skips recognition and its mistakes entirely. This guide is for when all you have left is the PDF."
+    },
+    {
+      "question": "Can I convert a photo of a MuseScore printout?",
+      "answer": "Yes, but a photo of a page recognises less reliably than the PDF itself. Keep the camera square to the page and the print crisp, and expect to check the result more carefully."
+    }
+  ]
+}

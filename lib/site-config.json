@@ -195,6 +195,17 @@
       "navLabel": "Piano to MIDI",
       "lastModified": "2026-12-17",
       "canonical": "/piano-sheet-to-midi/"
+    },
+    {
+      "path": "/musescore-pdf-to-midi/",
+      "contentKey": "musescore-pdf-to-midi",
+      "role": "guide",
+      "title": "MuseScore PDF to MIDI — Two Ways to Convert a Score PDF",
+      "description": "How to turn a MuseScore PDF (or any score PDF) into a MIDI file: via MuseScore Studio's PDF import, or with this site's free in-browser converter.",
+      "index": true,
+      "navLabel": "MuseScore PDF to MIDI",
+      "lastModified": "2026-12-18",
+      "canonical": "/musescore-pdf-to-midi/"
     }
   ],
   "nav": [
@@ -214,6 +225,10 @@
         {
           "label": "Piano to MIDI",
           "href": "/piano-sheet-to-midi/"
+        },
+        {
+          "label": "MuseScore PDF to MIDI",
+          "href": "/musescore-pdf-to-midi/"
         }
       ]
     }
@@ -856,6 +871,10 @@
         {
           "label": "Piano sheet to MIDI",
           "href": "/piano-sheet-to-midi/"
+        },
+        {
+          "label": "MuseScore PDF to MIDI",
+          "href": "/musescore-pdf-to-midi/"
         }
       ]
     },
