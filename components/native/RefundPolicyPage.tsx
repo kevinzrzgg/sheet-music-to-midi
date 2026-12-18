@@ -33,6 +33,23 @@ export default function RefundPolicyPage({
             }
             lead={Md({ text: section.body })}
             band={index % 2 === 1}
+            aside={
+              index === 2 ? (
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Step</th>
+                      <th scope="col">What happens</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>You ask</td><td>The contact form, with your receipt number</td></tr>
+                    <tr><td>We approve</td><td>Issued through Waffo to the original payment method</td></tr>
+                    <tr><td>You see it</td><td>Within a few business days</td></tr>
+                  </tbody>
+                </table>
+              ) : undefined
+            }
           />
         ))}
         <Closing
