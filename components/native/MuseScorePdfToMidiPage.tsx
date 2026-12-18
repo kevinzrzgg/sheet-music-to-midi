@@ -62,22 +62,26 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
     <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        <Container>
-          <section className="page-hero">
-            <h1>{content.h1}</h1>
-            <p className="lead"><Md text={content.heroText} /></p>
-            {ctas.length ? (
-              <p className="lead">
-                {ctas.map((cta, index) => (
-                  <span key={cta.href}>
-                    {index ? " · " : ""}
-                    <a className={cta.primary ? "ss-closing-link" : undefined} href={cta.href}>{cta.label}</a>
-                  </span>
-                ))}
-              </p>
-            ) : null}
-          </section>
-        </Container>
+        {/* The guide's hero: the two routes' table beside the prose, so the
+            first screen never leaves an empty half (Section's aside). */}
+        <Section
+          level={1}
+          className="page-hero"
+          title={content.h1}
+          aside={<RoutesTable />}
+        >
+          <p className="lead"><Md text={content.heroText} /></p>
+          {ctas.length ? (
+            <p className="lead">
+              {ctas.map((cta, index) => (
+                <span key={cta.href}>
+                  {index ? " · " : ""}
+                  <a className={cta.primary ? "ss-closing-link" : undefined} href={cta.href}>{cta.label}</a>
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </Section>
 
         {sections.map((section) => (
           <Section
@@ -86,7 +90,6 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
             title={section.title}
             lead={section.body ? <Md text={section.body} /> : undefined}
           >
-            {section.id === "route-2-in-browser" ? <RoutesTable /> : null}
             {section.items?.length ? (
               section.id === "route-1-musescore-studio" ? (
                 <Points

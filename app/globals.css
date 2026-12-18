@@ -607,6 +607,10 @@ a[data-prose-link],
 
 /* Inner pages: shared hero, then each page's own composition. */
 .page-hero { padding: 48px 0 16px; }
+/* When the hero is composed as the kit's Section (a prose column with the
+   page's aside beside it), the kit's own section padding takes over — one
+   spacing scale between the hero and the page's first section. */
+.page-hero.ss-section { padding: 48px 0 var(--ss-section); }
 .page-hero h1 { font-size: var(--step-5); /* the kit's display step (frame-theme.css) */ line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
 .page-hero .lead { font-size: 17px; line-height: 1.55; max-width: 44em; margin: 0; }
 
