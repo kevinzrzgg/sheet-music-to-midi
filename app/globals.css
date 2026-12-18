@@ -115,7 +115,8 @@ a { color: var(--accent); }
    underline. Buttons and nav links stay as their own components style them. */
 a[data-prose-link],
 .offer-note a,
-.lead a { text-decoration: underline; text-underline-offset: 2px; }
+.lead a,
+.related-pages a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---- Header ---- */
 .site-header {
@@ -578,6 +579,18 @@ a[data-prose-link],
 .ss-diagram-figure { margin: 0; max-inline-size: 360px; }
 .ss-diagram-figure svg { width: 100%; height: auto; display: block; background: #f4f2eb; border-radius: 8px; border: 1px solid var(--line, #ddd); }
 .ss-diagram-figure figcaption { font-size: var(--type-small); color: var(--muted); margin-top: 8px; }
+
+/* The MuseScore guide's hero aside: the two routes, one filled block each,
+   stacked so their text reads in the kit's 20rem aside column. */
+.routes-figure { margin: 0; }
+.routes-figure figcaption { font-size: var(--type-small); color: var(--muted); margin: 0 0 10px; }
+.routes-figure-route { background: var(--surface-alt, #fbfaf5); border-radius: 8px; padding: 14px 16px; }
+.routes-figure-route + .routes-figure-route { margin-top: 12px; }
+.routes-figure-name { margin: 0 0 8px; font-weight: 600; color: var(--accent); font-size: var(--type-body-s); }
+.routes-figure-route dl { margin: 0; font-size: var(--type-small); }
+.routes-figure-route dl > div + div { margin-top: 6px; }
+.routes-figure-route dt { font-weight: 600; color: var(--muted); }
+.routes-figure-route dd { margin: 0; }
 .ss-sample-figure { margin: 0; }
 .ss-sample-figure--portrait { max-inline-size: 420px; }
 .ss-sample-figure img { width: 100%; height: auto; border-radius: 8px; display: block; border: 1px solid var(--line, #ddd); }
@@ -607,6 +620,10 @@ a[data-prose-link],
 
 /* Inner pages: shared hero, then each page's own composition. */
 .page-hero { padding: 48px 0 16px; }
+/* When the hero is composed as the kit's Section (a prose column with the
+   page's aside beside it), the kit's own section padding takes over — one
+   spacing scale between the hero and the page's first section. */
+.page-hero.ss-section { padding: 48px 0 var(--ss-section); }
 .page-hero h1 { font-size: var(--step-5); /* the kit's display step (frame-theme.css) */ line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
 .page-hero .lead { font-size: 17px; line-height: 1.55; max-width: 44em; margin: 0; }
 

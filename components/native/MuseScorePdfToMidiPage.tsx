@@ -17,36 +17,44 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
   return { dateTime: iso, label: `${d} ${MONTHS[m - 1]} ${y}` };
 }
 
-/** The two routes side by side, as the guide sets them out. */
-function RoutesTable() {
+/** The two routes, as the guide sets them out — one filled block per route,
+    stacked so their text reads in Section's 20rem aside column. */
+function RoutesFigure() {
+  const routes: Array<{ name: string; facts: Array<[string, string]> }> = [
+    {
+      name: "1. MuseScore Studio PDF import",
+      facts: [
+        ["Where it runs", "Desktop software you install"],
+        ["What you get before the MIDI", "An editable score to correct, then export as MIDI"],
+        ["Best when", "You want to fix the recognition by hand"],
+      ],
+    },
+    {
+      name: "2. This site's converter",
+      facts: [
+        ["Where it runs", "Your browser, no sign-up"],
+        ["What you get before the MIDI", "A playback preview to check against the PDF"],
+        ["Best when", "You just need the MIDI file"],
+      ],
+    },
+  ];
   return (
-    <div className="ss-scroll">
-      <table>
-        <caption>The two routes from a MuseScore PDF to a MIDI file</caption>
-        <thead>
-          <tr>
-            <th scope="col">Route</th>
-            <th scope="col">Where it runs</th>
-            <th scope="col">What you get before the MIDI</th>
-            <th scope="col">Best when</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>1. MuseScore Studio PDF import</td>
-            <td>Desktop software you install</td>
-            <td>An editable score to correct, then export as MIDI</td>
-            <td>You want to fix the recognition by hand</td>
-          </tr>
-          <tr>
-            <td>2. This site's converter</td>
-            <td>Your browser, no sign-up</td>
-            <td>A playback preview to check against the PDF</td>
-            <td>You just need the MIDI file</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <figure className="routes-figure">
+      <figcaption>The two routes from a MuseScore PDF to a MIDI file</figcaption>
+      {routes.map((route) => (
+        <article key={route.name} className="routes-figure-route">
+          <p className="routes-figure-name">{route.name}</p>
+          <dl>
+            {route.facts.map(([term, detail]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
+    </figure>
   );
 }
 
@@ -62,22 +70,26 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
     <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        <Container>
-          <section className="page-hero">
-            <h1>{content.h1}</h1>
-            <p className="lead"><Md text={content.heroText} /></p>
-            {ctas.length ? (
-              <p className="lead">
-                {ctas.map((cta, index) => (
-                  <span key={cta.href}>
-                    {index ? " · " : ""}
-                    <a className={cta.primary ? "ss-closing-link" : undefined} href={cta.href}>{cta.label}</a>
-                  </span>
-                ))}
-              </p>
-            ) : null}
-          </section>
-        </Container>
+        {/* The guide's hero: the two routes' table beside the prose, so the
+            first screen never leaves an empty half (Section's aside). */}
+        <Section
+          level={1}
+          className="page-hero"
+          title={content.h1}
+          aside={<RoutesFigure />}
+        >
+          <p className="lead"><Md text={content.heroText} /></p>
+          {ctas.length ? (
+            <p className="lead">
+              {ctas.map((cta, index) => (
+                <span key={cta.href}>
+                  {index ? " · " : ""}
+                  <a className={cta.primary ? "ss-closing-link" : undefined} href={cta.href}>{cta.label}</a>
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </Section>
 
         {sections.map((section) => (
           <Section
@@ -86,7 +98,6 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
             title={section.title}
             lead={section.body ? <Md text={section.body} /> : undefined}
           >
-            {section.id === "route-2-in-browser" ? <RoutesTable /> : null}
             {section.items?.length ? (
               section.id === "route-1-musescore-studio" ? (
                 <Points
