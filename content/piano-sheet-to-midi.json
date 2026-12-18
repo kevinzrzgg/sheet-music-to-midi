@@ -46,7 +46,7 @@
     {
       "id": "midi-vs-musicxml",
       "title": "MIDI or MusicXML?",
-      "body": "The same conversion offers both formats. Pick MIDI when you want to import into a DAW or play along while practising. Pick MusicXML when you want to edit the notation: notation software such as [MuseScore](https://musescore.org) imports MusicXML directly, so you can open the score and tidy it there."
+      "body": "The same conversion offers both formats. Pick MIDI when you want to import into a DAW or play along while practising. Pick MusicXML when you want to edit the notation: notation software such as [MuseScore](https://musescore.org) imports MusicXML directly, so you can open the score and tidy it there. If your PDF was exported from MuseScore and you want the MIDI out of it, the [MuseScore PDF to MIDI guide](/musescore-pdf-to-midi/) shows the way back."
     },
     {
       "id": "pitfalls",

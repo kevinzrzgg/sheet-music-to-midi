@@ -95,15 +95,14 @@ main > .ss-container { inline-size: auto; margin-inline: 0; padding-inline: 0; }
 
 h1 { font-size: var(--type-display); line-height: 1.15; margin: 0 0 var(--space-2); }
 h2 { font-size: var(--type-heading); line-height: 1.25; margin: 0 0 var(--space-2); }
-/* Prose keeps a readable measure (45–75 characters a line): the kit's 880px
-   lead width runs wider than that at lead size (~80 chars), so the paragraph
-   itself caps at 54ch (~71 chars at lead size). */
-p.ss-lead { max-inline-size: min(var(--ss-lead), 54ch); }
+/* Prose keeps a readable measure (45–75 characters a line): the one page-wide
+   --ss-measure set below, also at lead size. */
+p.ss-lead { max-inline-size: var(--ss-measure); }
 /* The hero's value proposition reads before the tool: under the h1, centered on
    the feature column, without pushing the tool's card out of the first screen. */
 .ss-hero-head > .hero-lede {
   grid-column: feature; order: 1; justify-self: center; text-align: center;
-  max-inline-size: min(var(--ss-lead), 62ch);
+  max-inline-size: var(--ss-measure);
   font-size: var(--step-0); line-height: 1.5;
   margin-block: 0;
 }
@@ -727,7 +726,7 @@ a[data-prose-link],
 
 /* Pricing: where a buyer manages or cancels the subscription */
 .manage-sub { padding: 0 0 8px; }
-.manage-sub p { margin: 0 0 10px; }
+.manage-sub p { margin: 0 0 10px; max-inline-size: var(--ss-measure); }
 .manage-sub .manage-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .manage-sub .manage-notice { color: var(--text-muted); }
 
@@ -758,13 +757,17 @@ a[data-prose-link],
    the same token above and below it, its one-off 8px padding off. */
 .manage-sub { padding-block: var(--ss-section); }
 
-/* Reading text takes the kit's lead measure page-wide and headings the same
-   width: one right edge for prose and headings across every page. */
-:root { --ss-measure: var(--ss-lead); }
-.page-hero .lead { max-width: min(var(--ss-measure), 62ch); }
+/* Reading text takes one measure page-wide (the kit's 80ch content column,
+   645px at body size) and headings the lead measure: one edge for prose and
+   one for headings across every page, so right edges stop jumping block to
+   block. A fixed px, because ch resolves at each element's own font size and
+   would give the leads a different edge from the body paragraphs. */
+:root { --ss-measure: 645px; }
+.page-hero .lead { max-width: var(--ss-measure); }
 .page-hero h1 { max-inline-size: var(--ss-lead); }
 .doc-narrow { max-width: var(--ss-measure); }
 .offer-note { max-width: var(--ss-measure); }
+.page-updated { max-inline-size: var(--ss-measure); }
 
 /* HeroTool's first-screen contract, met by this site's converter card (the
    kit gives its own drop markup the same first-screen block-size): the card

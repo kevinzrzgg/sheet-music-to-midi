@@ -80,7 +80,25 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
           </Section>
         ))}
         {content.faq?.length ? (
-          <Section id="faq" title="Questions about plans">
+          <Section
+            id="faq"
+            title="Questions about plans"
+            aside={
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Monthly</th>
+                    <th scope="col">Annual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Pro</td><td>$6/mo</td><td>$60/yr ($5/mo equivalent)</td></tr>
+                  <tr><td>Studio</td><td>$15/mo</td><td>$150/yr ($12.50/mo equivalent)</td></tr>
+                </tbody>
+              </table>
+            }
+          >
             <Faq items={content.faq.map((item) => ({ key: item.question, question: item.question, answer: item.answer }))} />
           </Section>
         ) : null}

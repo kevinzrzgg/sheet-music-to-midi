@@ -170,7 +170,27 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           </Section>
         ) : null}
 
-        <Section id="questions" title={questions?.title ?? "Questions"} lead={questions?.body ? Md({ text: questions.body }) : undefined}>
+        <Section
+          id="questions"
+          title={questions?.title ?? "Questions"}
+          lead={questions?.body ? Md({ text: questions.body }) : undefined}
+          aside={
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Pages a month</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Free</td><td>3</td></tr>
+                <tr><td>Pro</td><td>60</td></tr>
+                <tr><td>Studio</td><td>200</td></tr>
+                <tr><td>Credit pack</td><td>25 pages, one-time</td></tr>
+              </tbody>
+            </table>
+          }
+        >
           <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
         </Section>
 

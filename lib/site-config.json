@@ -195,6 +195,50 @@
       "navLabel": "Piano to MIDI",
       "lastModified": "2026-12-17",
       "canonical": "/piano-sheet-to-midi/"
+    },
+    {
+      "path": "/musescore-pdf-to-midi/",
+      "contentKey": "musescore-pdf-to-midi",
+      "role": "guide",
+      "title": "MuseScore PDF to MIDI — Two Ways to Convert a Score PDF",
+      "description": "How to turn a MuseScore PDF (or any score PDF) into a MIDI file: via MuseScore Studio's PDF import, or with this site's free in-browser converter.",
+      "index": true,
+      "navLabel": "MuseScore PDF to MIDI",
+      "lastModified": "2026-12-18",
+      "canonical": "/musescore-pdf-to-midi/"
+    },
+    {
+      "path": "/pdf-to-midi/",
+      "contentKey": "pdf-to-midi",
+      "role": "tool_adjacent",
+      "title": "PDF to MIDI Converter — Convert PDF to MIDI Free Online",
+      "description": "Convert PDF to MIDI free in your browser. This PDF to MIDI converter turns a PDF of sheet music into a playable MIDI file — no signup, recognition on your own device, with real sample output as proof.",
+      "index": true,
+      "navLabel": "PDF to MIDI",
+      "lastModified": "2026-12-18",
+      "canonical": "/pdf-to-midi/"
+    },
+    {
+      "path": "/pdf-to-musicxml/",
+      "contentKey": "pdf-to-musicxml",
+      "role": "tool_adjacent",
+      "title": "PDF to MusicXML — Convert a PDF Score Free Online",
+      "description": "Convert a PDF of sheet music to MusicXML free, in your browser with no sign-up, and open it in MuseScore, Sibelius, Finale, Dorico, Flat or Notion.",
+      "index": true,
+      "navLabel": "PDF to MusicXML",
+      "lastModified": "2026-12-18",
+      "canonical": "/pdf-to-musicxml/"
+    },
+    {
+      "path": "/sheet-music-to-sound/",
+      "contentKey": "sheet-music-to-sound",
+      "role": "tool_adjacent",
+      "title": "Sheet Music to Sound — Hear It Play Free Online",
+      "description": "Upload a page of sheet music and hear it play in your browser. The recognised notes sound on the page, then download MIDI and MusicXML free, no signup.",
+      "index": true,
+      "navLabel": "Sheet Music to Sound",
+      "lastModified": "2026-12-18",
+      "canonical": "/sheet-music-to-sound/"
     }
   ],
   "nav": [
@@ -214,6 +258,22 @@
         {
           "label": "Piano to MIDI",
           "href": "/piano-sheet-to-midi/"
+        },
+        {
+          "label": "MuseScore PDF to MIDI",
+          "href": "/musescore-pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MIDI",
+          "href": "/pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MusicXML",
+          "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Sheet Music to Sound",
+          "href": "/sheet-music-to-sound/"
         }
       ]
     }
@@ -856,6 +916,22 @@
         {
           "label": "Piano sheet to MIDI",
           "href": "/piano-sheet-to-midi/"
+        },
+        {
+          "label": "MuseScore PDF to MIDI",
+          "href": "/musescore-pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MIDI",
+          "href": "/pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MusicXML",
+          "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Sheet Music to Sound",
+          "href": "/sheet-music-to-sound/"
         }
       ]
     },

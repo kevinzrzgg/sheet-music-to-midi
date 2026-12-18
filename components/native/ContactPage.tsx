@@ -48,7 +48,28 @@ export default function ContactPage({
           />
         </Section>
         {whatToWrite ? (
-          <Section id={whatToWrite.id} title={whatToWrite.title} lead={Md({ text: whatToWrite.body })} band>
+          <Section
+            id={whatToWrite.id}
+            title={whatToWrite.title}
+            lead={Md({ text: whatToWrite.body })}
+            band
+            aside={
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Topic</th>
+                    <th scope="col">What to include</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Wrong conversion</td><td>The score page and what you expected</td></tr>
+                  <tr><td>Billing</td><td>Your Waffo receipt number</td></tr>
+                  <tr><td>Failing score</td><td>The kind of score and what the tool should do</td></tr>
+                  <tr><td>Privacy</td><td>What is held, or what to delete</td></tr>
+                </tbody>
+              </table>
+            }
+          >
             <Points
               items={(whatToWrite.items ?? []).map((item, index) => ({
                 title: item.title,

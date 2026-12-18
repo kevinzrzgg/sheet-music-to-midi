@@ -171,7 +171,7 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
         <div className="ss-container">
           <p className="related-pages">
             Related pages: the <a href="/">sheet music to MIDI converter</a> on the homepage is the same engine behind
-            this page, and <a href="/pricing/">plans and pricing</a> set what each month includes.
+            this page, the <a href="/musescore-pdf-to-midi/">MuseScore PDF to MIDI guide</a> shows the way back when your score began in MuseScore, and <a href="/pricing/">plans and pricing</a> set what each month includes.
           </p>
         </div>
 
