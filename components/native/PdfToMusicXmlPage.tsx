@@ -170,15 +170,15 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
           </Section>
         ) : null}
 
+        {rest.map((section) => (
+          <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
+        ))}
+
         {faq.length ? (
           <Section id="questions" title="Questions">
             <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
-
-        {rest.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title} lead={leadOf(section.body)} />
-        ))}
 
         <p className="page-updated">
           Last updated <time dateTime="2026-12-08">8 December 2026</time>
