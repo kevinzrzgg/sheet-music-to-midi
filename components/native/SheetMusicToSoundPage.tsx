@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Points, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { uiStringsFor } from "@/lib/ui-strings";
+import { Md } from "./Md";
 
 /** This page's content shape: the approved copy's fields, read defensively so the
  * renderer always compiles against the registry's shared PageContent type. */
@@ -65,14 +66,14 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
 
         {limits ? (
           <Section id={limits.id} title={limits.title}>
-            <p>{limits.body}</p>
+            <p><Md text={limits.body ?? ""} /></p>
             <Points items={(limits.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
           </Section>
         ) : null}
 
         {afterPlayback ? (
           <Section id={afterPlayback.id} title={afterPlayback.title}>
-            <p>{afterPlayback.body}</p>
+            <p><Md text={afterPlayback.body ?? ""} /></p>
           </Section>
         ) : null}
 

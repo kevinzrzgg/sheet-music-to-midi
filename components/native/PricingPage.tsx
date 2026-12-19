@@ -131,13 +131,28 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
   );
 }
 
-export default function PricingPage({ content, config }: NativeRouteProps) {
+export default function PricingPage({ content, config, route }: NativeRouteProps) {
+  const iso = route?.lastModified;
+  const parsed = iso ? new Date(iso) : null;
+  const updated = iso && parsed && !Number.isNaN(parsed.getTime())
+    ? {
+        dateTime: iso.slice(0, 10),
+        label: parsed.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      }
+    : null;
   return (
     <>
       <SiteHeader config={config as never} currentPath="/pricing/" />
       <ResumeCheckout />
       <CheckoutNotice />
-      <main id="main"><PricingBody content={content} /></main>
+      <main id="main">
+        <PricingBody content={content} />
+        {updated ? (
+          <p className="page-updated">
+            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
+          </p>
+        ) : null}
+      </main>
       <SiteFooter config={config as never} />
     </>
   );

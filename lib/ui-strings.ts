@@ -73,7 +73,7 @@ const primary = {
   toolProBulletBatch: "Convert whole songbooks in one sitting — upload up to 10 files per batch",
   toolProBulletPages: "60 pages a month (20× the free tier)",
   toolProBulletLibrary: "Autosaved score library — never lose a conversion again",
-  toolUpgradeCompare: "Studio $12/mo · save $25/yr — see all plans",
+  toolUpgradeCompare: "Studio annual $119/yr vs the regular $12/mo · saves $25/yr — see all plans",
   toolQuotaWorkaround: "Free pages reset at the start of each month.",
   toolLimitPagesTitle: "You have used all {n} free pages this month",
   toolLimitBatchTitle: "Free converts 1 file at a time. Pro takes up to 10 per batch.",
@@ -137,18 +137,18 @@ export function formatPrice(amount: number, currency: string, language: string):
 export const billingLabels = {
   pack:'Credit pack',
   packs:[
-    {id:'pack-10', pages:'10 pages', price:'$4', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $4 for 10 pages'},
-    {id:'pack-40', pages:'40 pages', price:'$12', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $12 for 40 pages'},
-    {id:'pack-100', pages:'100 pages', price:'$25', terms:'One-time purchase. PDFs up to 40 pages.', cta:'Pay $25 for 100 pages'},
+    {id:'pack-10', pages:'10-page pack', price:'$4', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $4 for 10 pages'},
+    {id:'pack-40', pages:'40-page pack', price:'$12', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $12 for 40 pages'},
+    {id:'pack-100', pages:'100-page pack', price:'$25', terms:'One-time purchase. PDFs up to 40 pages.', cta:'Pay $25 for 100 pages'},
   ],
   cycles:{
     pro:{
       monthly:{plan:'pro',now:'$1',old:'$5',terms:'First month for new customers, then $5/month',cta:'Start Pro for $1',className:'btn-primary'},
-      annual:{plan:'pro-annual',now:'$4.08',terms:'per month, billed $49 yearly. Save 18%.',cta:'Get Pro for $49/year',className:'btn-primary'},
+      annual:{plan:'pro-annual',now:'$4.08',terms:'per month, billed $49 yearly. Saves $7 in the first year vs monthly billing with the $1 intro ($56).',cta:'Get Pro for $49/year',className:'btn-primary'},
     },
     studio:{
       monthly:{plan:'studio',now:'$12',terms:'per month',cta:'Get Studio for $12/month',className:'btn-ghost'},
-      annual:{plan:'studio-annual',now:'$9.92',terms:'per month, billed $119 yearly. Save 17%.',cta:'Get Studio for $119/year',className:'btn-ghost'},
+      annual:{plan:'studio-annual',now:'$9.92',terms:'per month, billed $119 yearly. Saves $25 a year vs the regular $12/month billed monthly.',cta:'Get Studio for $119/year',className:'btn-ghost'},
     }
   }
 };

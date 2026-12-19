@@ -318,12 +318,19 @@ a[data-prose-link],
 .tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #e2ebe3; }
 .tool-choose-title { font-weight: 600; font-size: var(--type-body-s); color: var(--text); }
 .tool-choose-label .btn-ghost { min-width: 160px; }
-.btn-not-ready {
-  background: #6f9187;
-  color: #e4eae5;
+/* The not-ready primary stays the solid accent fill (the one accent-filled
+   action on every screen, phone included) and says "not yet" only through
+   its dimmed ink and cursor. */
+/* Specificity above recipe-styles' disabled rule
+   `:is(button,.ss-primary,.ss-secondary):is(:disabled,[aria-disabled="true"])`
+   (0,2,0), which would otherwise repaint this accent fill grey. */
+button.btn-primary.btn-not-ready {
+  background: var(--accent);
+  color: #f5f8f4;
+  opacity: 0.72;
   cursor: not-allowed;
 }
-.btn-not-ready:hover { background: #6f9187; color: #e4eae5; }
+button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8f4; opacity: 0.72; }
 .btn-ghost {
   display: inline-flex;
   align-items: center;
