@@ -41,19 +41,21 @@ function RoutesFigure() {
   return (
     <figure className="routes-figure">
       <figcaption>The two routes from a MuseScore PDF to a MIDI file</figcaption>
-      {routes.map((route) => (
-        <article key={route.name} className="routes-figure-route">
-          <p className="routes-figure-name">{route.name}</p>
-          <dl>
-            {route.facts.map(([term, detail]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </article>
-      ))}
+      <div className="routes-figure-grid">
+        {routes.map((route) => (
+          <article key={route.name} className="routes-figure-route">
+            <p className="routes-figure-name">{route.name}</p>
+            <dl>
+              {route.facts.map(([term, detail]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
     </figure>
   );
 }
