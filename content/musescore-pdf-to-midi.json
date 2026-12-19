@@ -65,7 +65,7 @@
     {
       "id": "route-2-in-browser",
       "title": "Route 2: faster, in your browser",
-      "body": "If you don't need to edit the score, skip the desktop software. Upload the same PDF to this site's converter, wait while it recognises the pages, listen to the preview to check it against your PDF, then download the MIDI. It runs in the browser with no sign-up — [try it now](/)."
+      "body": "If you don't need to edit the score, skip the desktop software. Upload the same PDF to this site's converter, wait while it recognises the pages, listen to the preview to check it against your PDF, then download the MIDI. It runs in the browser with no sign-up — [try it now](/). If you want to fix notes before exporting, download an editable file instead — the [pdf to musicxml](/pdf-to-musicxml/) page covers that route."
     },
     {
       "id": "cleaner-results",
