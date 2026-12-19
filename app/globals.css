@@ -582,8 +582,12 @@ a[data-prose-link],
 
 /* The MuseScore guide's hero figure: the two routes, one filled block each,
    side by side across the hero's full feature line. */
-.routes-figure { margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
-.routes-figure figcaption { grid-column: 1 / -1; font-size: var(--type-small); color: var(--muted); margin: 0 0 10px; }
+.routes-figure { margin: 20px 0 0; }
+.routes-figure figcaption { font-size: var(--type-small); color: var(--muted); margin: 0 0 10px; }
+/* The cards' own grid: auto-fit can only collapse empty tracks when nothing
+   spans the columns, so the caption sits outside it (would otherwise leave an
+   empty third column beside the two route cards on wide screens). */
+.routes-figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
 .routes-figure-route { background: var(--surface-alt, #fbfaf5); border-radius: 8px; padding: 14px 16px; }
 .routes-figure-name { margin: 0 0 8px; font-weight: 600; color: var(--accent); font-size: var(--type-body-s); }
 .routes-figure-route dl { margin: 0; font-size: var(--type-small); }
