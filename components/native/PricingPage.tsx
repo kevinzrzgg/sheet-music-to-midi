@@ -93,8 +93,8 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Pro</td><td>$6/mo</td><td>$60/yr ($5/mo equivalent)</td></tr>
-                  <tr><td>Studio</td><td>$15/mo</td><td>$150/yr ($12.50/mo equivalent)</td></tr>
+                  <tr><td>Pro</td><td>$5/mo</td><td>$49/yr ($4.08/mo equivalent)</td></tr>
+                  <tr><td>Studio</td><td>$12/mo</td><td>$119/yr ($9.92/mo equivalent)</td></tr>
                 </tbody>
               </table>
             }

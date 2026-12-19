@@ -8,28 +8,44 @@ import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 export const PLANS = {
   free: {
     id: "free", tier: "free", name: "Free", price_usd: 0, period: "month",
-    pages_limit: 3, batch_max: 1, library_autosave: false, priority_support: false, midi_download: true,
-    musicxml_download: true,
+    pages_limit: 3, max_pdf_pages_per_file: 1, batch_max: 1, library_autosave: false,
+    priority_support: false, midi_download: true, musicxml_download: true,
   },
   pro: {
-    id: "pro", tier: "pro", name: "Pro", price_usd: 6, period: "month",
-    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true, intro_price_usd: 1, intro_applies_to: "first month, new customers only",
+    id: "pro", tier: "pro", name: "Pro", price_usd: 5, period: "month",
+    pages_limit: 30, max_pdf_pages_per_file: 12, batch_max: 1, library_autosave: true,
+    priority_support: false, midi_download: true, musicxml_download: true,
+    intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
-    id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 60, period: "year",
-    pages_limit: 60, batch_max: 10, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true,
+    id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 49, period: "year",
+    pages_limit: 30, max_pdf_pages_per_file: 12, batch_max: 1, library_autosave: true,
+    priority_support: false, midi_download: true, musicxml_download: true,
   },
   studio: {
-    id: "studio", tier: "studio", name: "Studio", price_usd: 15, period: "month",
-    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true,
+    id: "studio", tier: "studio", name: "Studio", price_usd: 12, period: "month",
+    pages_limit: 120, max_pdf_pages_per_file: 40, batch_max: 10, library_autosave: true,
+    priority_support: true, midi_download: true, musicxml_download: true,
   },
   "studio-annual": {
-    id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 150, period: "year",
-    pages_limit: 200, batch_max: 40, library_autosave: true, priority_support: true, midi_download: true,
-    musicxml_download: true,
+    id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 119, period: "year",
+    pages_limit: 120, max_pdf_pages_per_file: 40, batch_max: 10, library_autosave: true,
+    priority_support: true, midi_download: true, musicxml_download: true,
+  },
+  "pack-10": {
+    id: "pack-10", tier: "pack-10", name: "Page pack · 10 pages", price_usd: 4, period: "onetime",
+    pages_limit: 10, max_pdf_pages_per_file: 12, batch_max: 1, one_time: true,
+    midi_download: true, musicxml_download: true,
+  },
+  "pack-40": {
+    id: "pack-40", tier: "pack-40", name: "Page pack · 40 pages", price_usd: 12, period: "onetime",
+    pages_limit: 40, max_pdf_pages_per_file: 12, batch_max: 1, one_time: true,
+    midi_download: true, musicxml_download: true,
+  },
+  "pack-100": {
+    id: "pack-100", tier: "pack-100", name: "Page pack · 100 pages", price_usd: 25, period: "onetime",
+    pages_limit: 100, max_pdf_pages_per_file: 40, batch_max: 1, one_time: true,
+    midi_download: true, musicxml_download: true,
   },
 };
 
@@ -38,6 +54,9 @@ const PRICE_VAR = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
+  "pack-10": "WAFFO_PRICE_PACK_10",
+  "pack-40": "WAFFO_PRICE_PACK_40",
+  "pack-100": "WAFFO_PRICE_PACK_100",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The
@@ -121,17 +140,35 @@ function orderIsPaid(verification) {
 }
 
 // The entitlement write, shared by the signed webhook and the return /
-// read-back verification.
-async function grantPlanRow(db, userId, plan, identity) {
+// read-back verification. A subscription upserts the account tier; a page
+// pack never touches an active subscription — its pages land in pack_grants,
+// idempotent on the store order, and the account's tier only falls back to
+// the most recent pack tier while no subscription is active.
+async function grantPlanRow(db, userId, plan, identity, orderRef = null) {
+  const now = new Date().toISOString();
+  if (plan.one_time) {
+    await db
+      .prepare(
+        `INSERT INTO pack_grants (user_id, pack_tier, pages, order_ref, granted_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(order_ref) DO NOTHING`
+      )
+      .bind(userId, plan.tier, plan.pages_limit, orderRef ?? crypto.randomUUID(), now)
+      .run();
+  }
   await db
     .prepare(
       `INSERT INTO shipsite_plans (user_id, tier, status, stripe_customer_id, updated_at)
        VALUES (?, ?, 'active', ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET tier = excluded.tier, status = 'active',
+       ON CONFLICT(user_id) DO UPDATE SET
+         tier = CASE WHEN shipsite_plans.status = 'active'
+                       AND shipsite_plans.tier IN ('pro', 'pro-annual', 'studio', 'studio-annual')
+               THEN shipsite_plans.tier ELSE excluded.tier END,
+         status = 'active',
          stripe_customer_id = COALESCE(excluded.stripe_customer_id, shipsite_plans.stripe_customer_id),
          updated_at = excluded.updated_at`
     )
-    .bind(userId, plan.tier, identity ?? "", new Date().toISOString())
+    .bind(userId, plan.tier, identity ?? "", now)
     .run();
 }
 
@@ -144,10 +181,14 @@ async function markSessionGranted(db, sessionId) {
 
 // The tier a caller holds: their account's active shipsite_plans row, else the
 // plan a past checkout granted to the buyer cookie's Stripe customer.
-// What a plan allows, from the same numbers the Worker enforces.
+// What a plan allows, from the same numbers the Worker enforces. A page pack
+// is one-time: its pages carry no monthly period, so it reads pages_total
+// while subscriptions read pages_per_month.
 export function limitsFor(plan) {
   return {
-    pages_per_month: plan.pages_limit,
+    pages_per_month: plan.one_time ? null : plan.pages_limit,
+    pages_total: plan.one_time ? plan.pages_limit : null,
+    max_pdf_pages_per_file: plan.max_pdf_pages_per_file ?? 1,
     files_per_batch: plan.batch_max ?? 1,
     batch_size: plan.batch_max ?? 1,
     autosaved_library: Boolean(plan.library_autosave),
@@ -243,7 +284,7 @@ export async function createCheckoutSession(env, origin, planId, user) {
     orderMerchantExternalId: orderRef,
   };
   // The intro price ($1 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
-  // promotion code ($3.50 off the first invoice; the per-environment codes are
+  // promotion code ($4.00 off the first invoice; the per-environment codes are
   // recorded in wrangler.toml). A code the platform rejects must not strand
   // the buyer: the session is retried plain.
   const promo = plan.intro_price_usd ? env.WAFFO_INTRO_PROMO ?? "" : "";
@@ -341,10 +382,14 @@ export async function handlePay(path, request, env, db, user) {
       signed_in: Boolean(user),
       limits: limitsFor(plan),
       monthly_pages: plan.pages_limit,
+      pages_per_month: plan.one_time ? null : plan.pages_limit,
       pages_remaining: Math.max(0, plan.pages_limit - used),
       pages_used: used,
+      max_pages_per_file: plan.max_pdf_pages_per_file ?? 1,
+      batch_upload: (plan.batch_max ?? 1) > 1,
       batch_size: plan.batch_max ?? 1,
       library_enabled: Boolean(plan.library_autosave),
+      credit_packs: Object.values(PLANS).filter((p) => p.one_time).map((p) => ({ id: p.id, name: p.name, tier: p.tier, pages: p.pages_limit, price_usd: p.price_usd })),
       plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
     });
   }
@@ -353,7 +398,7 @@ export async function handlePay(path, request, env, db, user) {
 
   if (path === "/pay/checkout") {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
-    const planId = url.searchParams.get("plan") ?? "";
+    const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
     const plan = PLANS[planId];
     if (!plan || plan.id === "free") return err("unknown_plan", 400);
     // A purchase belongs to an account: a signed-out visitor signs in first
@@ -475,7 +520,7 @@ export async function handlePay(path, request, env, db, user) {
     // redirect itself grants nothing: every pending session for this account
     // and plan is verified against Waffo's own order record, and a paid order
     // grants here at once (the signed webhook marks the same session granted).
-    const planId = url.searchParams.get("plan") ?? "";
+    const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
     const plan = PLANS[planId];
     if (!plan || plan.id === "free") return err("unknown_plan", 400);
     await storeEvent(db, request, "checkout_returned", { plan: plan.id, source: "return" });
@@ -504,7 +549,7 @@ export async function handlePay(path, request, env, db, user) {
 
   if (path === "/pay/cancel") {
     // Waffo's cashier has no cancel redirect; this route stays for old links.
-    const planId = url.searchParams.get("plan") ?? "";
+    const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
     await storeEvent(db, request, "checkout_cancelled", { plan: PLANS[planId]?.id ?? null, source: "cancel_url" });
     return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
   }

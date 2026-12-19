@@ -372,18 +372,18 @@ a[data-prose-link],
   cursor: pointer;
 }
 .btn-primary:hover { background: #0a4234; }
-/* The green band sections' own ink: the recipe sheet paints .ss-band with the
-   accent and its on-accent colour, but the table and link rules above were
-   written for the paper background. On a band, head cells keep their surface
-   ground with the page's ink; the caption and plain copy links take the
-   band's ink. */
+/* The band sections take the page's light ground: frame.css paints .ss-band
+   with --surface-alt (light mint), not the accent. The accent ground belongs
+   only to .ss-hero. So caption, plain copy links and step figures keep the
+   paper colours (muted ink, accent ink), which all read on the mint band. */
 .ss-band .price-table th { color: var(--text); }
-.ss-band .price-table caption { color: #f5f8f4; }
-.ss-band :where(a:not([class])) { color: #f5f8f4; }
-/* Numbered step figures sit in the section titles, and on a band the title
-   renders on the accent ground: the accent figure would be ink on the same
-   ink, so on a band it takes the band's ink instead. */
-.ss-band .step-num { color: var(--on-accent, #f5f8f4); }
+.ss-band .price-table caption { color: var(--muted); }
+.ss-band :where(a:not([class])) { color: var(--accent); }
+/* Numbered step figures sit in the section titles; on the light band the
+   accent figure reads normally. On the dark hero it would be ink on ink, so
+   there it takes the hero's ink. */
+.ss-band .step-num { color: var(--accent); }
+.ss-hero :where(a:not([class])) { color: var(--on-accent, #f5f8f4); }
 .tool-playback { display: grid; gap: 8px; }
 .tool-playback-hint { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .note-check { display: grid; gap: 6px; }
@@ -682,6 +682,11 @@ a[data-prose-link],
 .price-table thead th:first-child { min-width: 11em; white-space: nowrap; }
 /* On a phone the comparison table scrolls inside its own box, never the page. */
 .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* On a phone the comparison table keeps its natural column widths and the
+   wrapper scrolls, instead of five columns squeezing into 390px. */
+@media (max-width: 640px) {
+  .price-table { min-width: 42em; }
+}
 .price-table caption { text-align: left; font-size: 13px; color: var(--muted, #6b675c); padding-bottom: 8px; }
 
 /* Documents */
@@ -815,3 +820,14 @@ a[data-prose-link],
 
 /* The hero headline is one line at desktop widths (HeroTool's contract). */
 .ss-hero-head > :is(h1, :has(h1)) { max-inline-size: var(--ss-feature); }
+.pack-options {display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.pack-options button {cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 14px;background:white;color:#113f35;font:inherit;border:2px solid #48756c;border-radius:8px}
+.pack-options button[aria-pressed=true] {background:#d2ece1;border-color:#105641;font-weight:700}
+.pack-options button:hover {background:#b7ddcf;outline:2px solid #105641}
+.pack-options button:active {background:#19463d;color:white}
+.pack-options button:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+.policy-column { max-width: 50rem; margin-inline:auto; }
+.refund-links {display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:1.5rem}
+.refund-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem;background:var(--surface-alt);border-radius:var(--radius);padding:clamp(1.25rem,4vw,3rem)}
+.refund-fields dt {font-weight:750}
+.refund-fields dd {margin:.5rem 0 0}

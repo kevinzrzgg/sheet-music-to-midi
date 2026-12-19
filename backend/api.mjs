@@ -1,7 +1,7 @@
 // Sheet Music to MIDI — the site's own /api routes, served by worker.mjs.
 // Contract: .shipsite/plan/backend-contract.md. The conversion itself runs in
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
-// the paid library, handle Google sign-in, the contact form and Stripe.
+// the paid library, handle Google sign-in, the contact form and Waffo.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
 import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
 import { settleTrialTask, stableJobIdFromBody } from "./trial-task.mjs";
@@ -14,6 +14,21 @@ async function pagesUsed(db, subject) {
   return row?.pages_used ?? 0;
 }
 
+// Page-pack accounting: packs credit pages to the signed-in buyer and are
+// spent only after that month's plan allowance runs out (never expires).
+async function packPagesRemaining(db, userId) {
+  if (!db || !userId) return 0;
+  const granted = await db
+    .prepare(`SELECT COALESCE(SUM(pages), 0) AS pages FROM pack_grants WHERE user_id = ?`)
+    .bind(userId)
+    .first();
+  const used = await db
+    .prepare(`SELECT COALESCE(pages_used, 0) AS pages FROM pack_usage WHERE user_id = ?`)
+    .bind(userId)
+    .first();
+  return Math.max(0, (granted?.pages ?? 0) - (used?.pages ?? 0));
+}
+
 function subjectFor(request, user, setCookie) {
   if (user?.id) return user.id;
   return anonSubject(request, setCookie);
@@ -23,9 +38,7 @@ function cookieHeader(setCookie) {
   return setCookie.value ? { "Set-Cookie": anonSetCookie(setCookie.value) } : {};
 }
 
-// The contract's sellable tiers only: pricing.md decisions omit the credit
-// pack from selling, so checkout must not resolve it.
-const CHECKOUT_PLANS = new Set(["pro", "pro-annual", "studio", "studio-annual"]);
+const CHECKOUT_PLANS = new Set(Object.keys(PLANS).filter(id => id !== "free"));
 
 function pendingCheckoutPlan(request, returnTo) {
   const fromPath = String(returnTo || "").match(/[?&]plan=([a-z0-9-]+)/i);
@@ -69,12 +82,15 @@ export async function handleApi(request, env) {
       const subject = subjectFor(request, user, setCookie);
       const plan = PLANS[ent.tier] ?? PLANS.free;
       const used = subject ? await pagesUsed(db, subject) : 0;
+      // Packs sit on top of the monthly allowance: remaining = plan pages
+      // left + unused pack pages (packs never expire).
+      const packRemaining = await packPagesRemaining(db, ent.userId);
       return json(
         {
           tier: plan.tier,
           pages_limit: plan.pages_limit,
           pages_used: used,
-          pages_remaining: Math.max(0, plan.pages_limit - used),
+          pages_remaining: Math.max(0, plan.pages_limit - used) + packRemaining,
           resets_at: resetsAt(),
         },
         200,
@@ -94,21 +110,47 @@ export async function handleApi(request, env) {
       const plan = PLANS[ent.tier] ?? PLANS.free;
       const used = await pagesUsed(db, subject);
       const extra = setCookie.value ? anonSetCookie(setCookie.value) : null;
-      if (used >= plan.pages_limit) {
+      // Monthly allowance first; page packs cover the rest (packs spend
+      // after the monthly pages, and never expire). A pack needs a signed-in
+      // buyer: without a user id no pack pages exist, so packRemaining is 0.
+      const monthlyAvailable = Math.max(0, plan.pages_limit - used);
+      const packRemaining = await packPagesRemaining(db, ent.userId);
+      if (pages > monthlyAvailable + packRemaining) {
         return json(
-          { ok: false, pages_used: used, pages_remaining: 0, limit_reached: true },
+          {
+            ok: false,
+            pages_used: used,
+            pages_remaining: monthlyAvailable + packRemaining,
+            limit_reached: true,
+            pack_pages_remaining: packRemaining,
+          },
           403,
           extra ? { "Set-Cookie": extra } : {}
         );
       }
-      const now = Math.min(plan.pages_limit, used + pages);
-      await db
-        .prepare(
-          `INSERT INTO quota_counters (subject, period, pages_used) VALUES (?, ?, ?)
-           ON CONFLICT(subject, period) DO UPDATE SET pages_used = excluded.pages_used`
-        )
-        .bind(subject, monthPeriod(), now)
-        .run();
+      const fromMonthly = Math.min(monthlyAvailable, pages);
+      const fromPack = pages - fromMonthly;
+      if (fromMonthly > 0) {
+        await db
+          .prepare(
+            `INSERT INTO quota_counters (subject, period, pages_used) VALUES (?, ?, ?)
+             ON CONFLICT(subject, period) DO UPDATE SET pages_used = excluded.pages_used`
+          )
+          .bind(subject, monthPeriod(), used + fromMonthly)
+          .run();
+      }
+      if (fromPack > 0) {
+        await db
+          .prepare(
+            `INSERT INTO pack_usage (user_id, pages_used, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(user_id) DO UPDATE SET
+               pages_used = pack_usage.pages_used + excluded.pages_used,
+               updated_at = excluded.updated_at`
+          )
+          .bind(ent.userId, fromPack, new Date().toISOString())
+          .run();
+      }
+      const now = used + fromMonthly;
       // Production measurement: one server-only trial_task row per logical
       // job (backend/trial-task.mjs), derived from the reservation this
       // request just made — the only completion evidence the server holds
@@ -128,8 +170,7 @@ export async function handleApi(request, env) {
             subject,
             path: new URL(request.url).pathname,
             // access from the entitlement actually reserved (incl. packs —
-            // any non-free tier or pack entitlement is paid; the contract
-            // sells no credit pack, so PLANS carries no pack tier here).
+            // any non-free tier or pack entitlement is paid access).
             access: ent.tier === "free" ? "free" : "paid",
             // outcome: a successful reservation means the browser-side OMR
             // already produced a usable result — the only delivery the

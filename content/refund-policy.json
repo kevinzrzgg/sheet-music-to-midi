@@ -13,7 +13,7 @@
     {
       "id": "refunds",
       "title": "Asking for a refund",
-      "body": "If a charge was wrong, doubled, or the tool failed you in a way the playback check could not have caught, ask for a refund through the form on the [contact page](/contact/). Include the email used at checkout and the plan or pack you bought. We review each request and refund through Stripe where it is fair. Requests from accounts that never used the plan at all are approved fastest."
+      "body": "If a charge was wrong, doubled, or the tool failed you in a way the playback check could not have caught, ask for a refund through the form on the [contact page](/contact/). Include the email used at checkout and the plan or pack you bought. We review each request and refund through Waffo where it is fair. Requests from accounts that never used the plan at all are approved fastest."
     },
     {
       "id": "packs",

@@ -1,19 +1,19 @@
 {
   "title": "Sheet Music to MIDI – Cookie Policy",
-  "description": "What cookies sheetmusictomidi.org uses: sign-in sessions and Stripe checkout cookies. Score conversion and playback use none, because they run in your browser.",
+  "description": "How Sheet Music to MIDI uses cookies for page allowances, sign-in and Waffo checkout. Your sheet music stays in your browser.",
   "h1": "Cookie Policy",
-  "heroText": "This site sets as few cookies as a working site can. Converting and playing back scores sets none at all, because both run in your browser.",
+  "heroText": "Your score stays in your browser. Cookies help us count converted pages and keep you signed in.",
   "ctas": [],
   "sections": [
     {
       "id": "what-we-set",
       "title": "Cookies we set",
-      "body": "If you create an account, we set a session cookie so you stay signed in. That is the only cookie the site itself sets. If you never sign in, you browse with no cookies from us."
+      "body": "The [converter](/) uses a browser identifier to count pages against the free allowance. Signing in sets temporary cookies for the Google redirect and a session cookie so you stay signed in."
     },
     {
-      "id": "stripe",
-      "title": "Cookies from Stripe",
-      "body": "Payments are handled by Stripe. During checkout Stripe may set its own cookies to process the payment securely and prevent fraud. Those cookies are governed by [Stripe's privacy policy](https://stripe.com/privacy), not by us."
+      "id": "waffo",
+      "title": "Cookies from Waffo",
+      "body": "Waffo handles payments. During checkout it may set its own cookies to process your payment securely and prevent fraud."
     },
     {
       "id": "no-tracking",

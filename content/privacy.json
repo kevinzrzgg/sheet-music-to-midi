@@ -17,6 +17,11 @@
       "body": "The converter runs optical music recognition in your browser. Your PDF or image is processed on your own device, is never uploaded to a server, and no copy of it or of the MIDI and MusicXML results is kept anywhere. Close the tab and the work is gone unless you saved the files yourself."
     },
     {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    },
+    {
       "id": "what-the-site-stores",
       "title": "What the site does store",
       "body": "Only what a working site needs, and nothing else.",
@@ -31,7 +36,7 @@
         },
         {
           "title": "Payments",
-          "body": "Paid plans are billed through Stripe. The site never sees or stores your card details; Stripe handles the payment and shares only what billing needs, such as your plan and its status."
+          "body": "Paid plans are billed through Waffo. The site never sees or stores your card details; Waffo handles the payment and shares only what billing needs, such as your plan and its status."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI – Request a Refund",
   "description": "How to request a refund for a Sheet Music to MIDI purchase: use the contact form with the checkout email and the plan or pack you bought.",
   "h1": "Request a refund",
-  "heroText": "To ask for a refund, use the message form on the contact page. Include the email address you paid with and the plan or page pack you bought, and say in a line what went wrong. We review requests against the refund & cancellation policy and answer through Stripe where a refund is due.",
+  "heroText": "To ask for a refund, use the message form on the contact page. Include the email address you paid with and the plan or page pack you bought, and say in a line what went wrong. We review requests against the refund & cancellation policy and answer through Waffo where a refund is due.",
   "ctas": [
     {
       "label": "Read the refund policy first",
@@ -23,7 +23,7 @@
       "items": [
         {
           "title": "The checkout email",
-          "body": "The address on the Stripe receipt, which may differ from your sign-in email."
+          "body": "The address on the Waffo receipt, which may differ from your sign-in email."
         },
         {
           "title": "What you bought",
@@ -38,7 +38,7 @@
     {
       "id": "when-to-expect-an-answer",
       "title": "When to expect an answer",
-      "body": "Requests are read by the site's owner, usually within a couple of days. Approved refunds go back to the original payment method through Stripe; Stripe shows the timing on your receipt. If your message is about a conversion result that looks wrong rather than about billing, the [contact page](/contact/) covers what to send."
+      "body": "Requests are read by the site's owner, usually within a couple of days. Approved refunds go back to the original payment method through Waffo; Waffo shows the timing on your receipt. If your message is about a conversion result that looks wrong rather than about billing, the [contact page](/contact/) covers what to send."
     }
   ],
   "schema": {

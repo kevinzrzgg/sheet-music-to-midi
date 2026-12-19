@@ -13,26 +13,21 @@ import { reportPriceView } from "@/lib/events";
 export type PlanItem = { title: string; body: string };
 type Cycle = "monthly" | "annual";
 
-// Contract prices, exactly as the pricing contract states them: the entry
-// offer ($1 first month) leads the monthly Pro card; the annual terms carry
-// the yearly total and its monthly equivalent.
-const CARD_PRICING: Record<string, Record<Cycle, { plan: string; now: string; old?: string; terms: string; cta?: string; className: string }>> = {
-  pro: {
-    monthly: { plan: "pro", now: "$1", old: "$6", terms: "first month, then $6/month", cta: "Get Pro — $1 first month, then $6/month", className: "btn-primary" },
-    annual: { plan: "pro-annual", now: "$60/year", terms: "billed yearly ($5/mo) — 2 months free", cta: "Get Pro yearly — $60/year", className: "btn-ghost" },
-  },
-  studio: {
-    monthly: { plan: "studio", now: "$15", terms: "per month", cta: "Get Studio — $15/month", className: "btn-ghost" },
-    annual: { plan: "studio-annual", now: "$150/year", terms: "billed yearly ($12.50/mo) — 2 months free", cta: "Get Studio yearly — $150/year", className: "btn-ghost" },
-  },
-  // The credit pack is displayed in the owner's four-card grid, but the pricing
-  // contract omits it from selling (decisions: credit_pack omitted, tier_ids [],
-  // ladder one_off_tier_ids []) — no checkout terms and no checkout anchor.
-  "credit-pack": {
-    monthly: { plan: "credit-pack", now: "$9", terms: "one-time", className: "btn-ghost" },
-    annual: { plan: "credit-pack", now: "$9", terms: "one-time", className: "btn-ghost" },
-  },
-};
+import { billingLabels as labels } from '@/lib/ui-strings';
+const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;cta:string;className:string}>> = labels.cycles;
+
+function PackCard() {
+  const [index,setIndex] = useState(0);
+  const pack = labels.packs[index];
+  return <article className="plan-card pack-card">
+    <div className="plan-head"><h3 className="plan-name">{labels.pack}</h3></div>
+    <div className="pack-options" role="group" aria-label={labels.pack}>
+      {labels.packs.map((p,i) => <button key={p.id} type="button" data-shipsite-plan-option="" data-product={p.id} aria-pressed={i===index} onClick={()=>setIndex(i)}><span>{p.pages}</span><strong>{p.price}</strong></button>)}
+    </div>
+    <p className="plan-body" aria-live="polite">{pack.terms}</p>
+    <div className="plan-cta"><CheckoutLink key={pack.id} plan={pack.id} className="btn-primary" moment="page" offer={pack.id}>{pack.cta}</CheckoutLink></div>
+  </article>;
+}
 
 function planKeyFor(item: PlanItem): string | null {
   const t = item.title.toLowerCase();
@@ -71,9 +66,7 @@ function PlanCard({ item }: { item: PlanItem }) {
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const isFree = key === null;
   // Pro and Studio carry both billing variants in the markup at all times; the
-  // card's switch only hides the one that is not selected, so every variant's
-  // price paragraph and checkout link stays in the served HTML. Free and the
-  // credit pack have a single variant and render exactly as before.
+
   const switchable = key === "pro" || key === "studio";
   const variants: Cycle[] = switchable ? ["monthly", "annual"] : ["monthly"];
 
@@ -113,9 +106,6 @@ function PlanCard({ item }: { item: PlanItem }) {
       <div className="plan-cta">
         {isFree ? (
           <a className="btn-ghost" href="/">Convert free</a>
-        ) : key === "credit-pack" ? (
-          // Display-only card: no checkout control for an unsold plan.
-          null
         ) : (
           variants.map((variant) => {
             const price = CARD_PRICING[key as string][variant];
@@ -145,9 +135,10 @@ export default function PlanCards({ items }: { items: PlanItem[] }) {
   }, []);
   return (
     <div className="plans-grid">
-      {items.map((item) => (
-        <PlanCard key={item.title} item={item} />
+      {items.filter(item => ["Free","Pro","Studio"].includes(item.title)).map(item => (
+        <PlanCard key={item.title} item={{...item,body:item.body.replace(/^\$0\. |^\$1 .*?\)\. |^\$12\/mo\. /, "")}} />
       ))}
+      <PackCard />
     </div>
   );
 }

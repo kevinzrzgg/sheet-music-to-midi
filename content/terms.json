@@ -18,12 +18,12 @@
     {
       "id": "payments",
       "title": "Plans and payments",
-      "body": "Paid plans are billed through Stripe. Plan names, prices, monthly usage and page limits are shown on the [pricing page](/pricing/) and are the amounts actually charged. Subscriptions renew each billing period until cancelled; cancelling stops the next renewal and keeps your access to the end of the period you paid for. One-time page packs do not expire."
+      "body": "Paid plans are billed through Waffo. Plan names, prices, monthly usage and page limits are shown on the [pricing page](/pricing/) and are the amounts actually charged. Subscriptions renew each billing period until cancelled; cancelling stops the next renewal and keeps your access to the end of the period you paid for. One-time page packs do not expire."
     },
     {
       "id": "no-affiliation",
       "title": "Independence",
-      "body": "Sheet Music to MIDI is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by MuseScore, Audiveris, Stripe, or any other product or company named on this site. Those names are used descriptively."
+      "body": "Sheet Music to MIDI is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by MuseScore, Audiveris, Waffo, or any other product or company named on this site. Those names are used descriptively."
     },
     {
       "id": "liability",
