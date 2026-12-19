@@ -22,7 +22,15 @@ type ContactContent = {
  * and the words that make the answer concrete. The form sits where the eye lands,
  * directly under the heading; what to write, what we cannot help with and what
  * comes back follow it, in the copy's order. */
-export default function ContactPage({ content, config }: NativeRouteProps) {
+export default function ContactPage({ content, config, route }: NativeRouteProps) {
+  const iso = route?.lastModified;
+  const parsed = iso ? new Date(iso) : null;
+  const updated = iso && parsed && !Number.isNaN(parsed.getTime())
+    ? {
+        dateTime: iso.slice(0, 10),
+        label: parsed.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      }
+    : null;
   const page = content as unknown as ContactContent;
   const sections = page.sections ?? [];
   const byId = new Map(sections.map((section) => [section.id, section]));
@@ -80,6 +88,12 @@ export default function ContactPage({ content, config }: NativeRouteProps) {
 
         {expect ? (
           <Section id={expect.id} title={expect.title} lead={expect.body} />
+        ) : null}
+
+        {updated ? (
+          <p className="page-updated">
+            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
+          </p>
         ) : null}
       </main>
       <SiteFooter config={config} />
