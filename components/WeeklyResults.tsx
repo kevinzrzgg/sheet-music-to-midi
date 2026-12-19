@@ -3,7 +3,8 @@
 // Beside the offers on the pricing page: the number of real conversions the
 // tool completed in the last 7 days, read from the site's own event table
 // (GET /api/public/results). Never a made-up figure: when the count cannot be
-// read, the line is not shown.
+// read, or is 0 (which would read as negative social proof), the line is not
+// shown until a real positive count can honestly be displayed.
 
 import { useEffect, useState } from "react";
 
@@ -21,7 +22,7 @@ export function WeeklyResults() {
       alive = false;
     };
   }, []);
-  if (count === null) return null;
+  if (count === null || count <= 0) return null;
   return (
     <p className="offer-note weekly-results">
       {count} real conversion{count === 1 ? "" : "s"} completed on this site in the last 7 days.
