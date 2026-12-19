@@ -225,18 +225,41 @@ async function bitmapFromTiff(file: File): Promise<ImageBitmap | null> {
   }
 }
 
-function canvasFromBitmap(bitmap: ImageBitmap): HTMLCanvasElement {
+function canvasFromBitmap(bitmap: ImageBitmap, maxWidth: number): HTMLCanvasElement {
   if (bitmap.width * bitmap.height > 40_000_000) {
     bitmap.close?.();
     throw new OmrError("too_large");
   }
-  const canvas = drawToCanvas(bitmap, MAX_IMAGE_WIDTH);
+  const canvas = drawToCanvas(bitmap, maxWidth);
   bitmap.close?.();
   return canvas;
 }
 
-/** Decode any image file, or the first page of a PDF, at working resolution. */
-export async function decodeSource(file: File, onStage: (s: Stage) => void): Promise<HTMLCanvasElement> {
+/** An allocation failure (a huge phone photo, memory pressure) reads to the visitor as a file too large, never as a crash. */
+function isMemoryFailure(error: unknown): boolean {
+  if (error instanceof RangeError) return true;
+  if (error instanceof Error) {
+    const text = `${error.name} ${error.message}`.toLowerCase();
+    return /array buffer allocate|out of memory|allocation failed|oom/.test(text);
+  }
+  return false;
+}
+
+/** Decode any image file, or the first page of a PDF, at working resolution.
+ *  { maxWidth } overrides MAX_IMAGE_WIDTH — the tool's automatic second attempt
+ *  decodes smaller after a failure that looks like memory pressure. */
+export async function decodeSource(file: File, onStage: (s: Stage) => void, options?: { maxWidth?: number }): Promise<HTMLCanvasElement> {
+  const maxWidth = options?.maxWidth ?? MAX_IMAGE_WIDTH;
+  try {
+    return await decodeSourceWork(file, onStage, maxWidth);
+  } catch (error) {
+    if (error instanceof OmrError) throw error;
+    if (isMemoryFailure(error)) throw new OmrError("too_large");
+    throw error;
+  }
+}
+
+async function decodeSourceWork(file: File, onStage: (s: Stage) => void, maxWidth: number): Promise<HTMLCanvasElement> {
   onStage("load");
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
     try {
@@ -246,7 +269,7 @@ export async function decodeSource(file: File, onStage: (s: Stage) => void): Pro
       const doc = await pdfjs.getDocument({ data }).promise;
       const page = await doc.getPage(1);
       const base = page.getViewport({ scale: 1 });
-      const scale = Math.min(3, MAX_IMAGE_WIDTH / base.width);
+      const scale = Math.min(3, maxWidth / base.width);
       const viewport = page.getViewport({ scale });
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(viewport.width);
@@ -265,7 +288,7 @@ export async function decodeSource(file: File, onStage: (s: Stage) => void): Pro
   else if (isKnownRaster(file) || !(file.type || file.name)) bitmap = await bitmapFromFile(file);
   else bitmap = await bitmapFromFile(file);
   if (!bitmap) throw decodeFailure(file);
-  return canvasFromBitmap(bitmap);
+  return canvasFromBitmap(bitmap, maxWidth);
 }
 
 function grayscale(canvas: HTMLCanvasElement): { w: number; h: number; gray: Uint8Array } {
@@ -525,8 +548,20 @@ function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[])
 
 const KEY_NAMES = ["C major", "G major", "D major", "A major", "E major", "B major", "F# major", "C# major"];
 
-/** The full recognition pass over a decoded canvas. */
+/** The full recognition pass over a decoded canvas. An allocation failure
+ *  inside the pass (a huge page, memory pressure) reads to the visitor as a
+ *  file too large, never as a crash; OmrErrors pass through typed. */
 export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): OmrResult {
+  try {
+    return recognizeWork(canvas, onStage);
+  } catch (error) {
+    if (error instanceof OmrError) throw error;
+    if (isMemoryFailure(error)) throw new OmrError("too_large");
+    throw error;
+  }
+}
+
+function recognizeWork(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): OmrResult {
   onStage("scan");
   const { w, h, gray } = grayscale(canvas);
   const bw = binarize(w, h, gray);
