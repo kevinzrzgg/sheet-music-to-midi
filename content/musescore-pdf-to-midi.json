@@ -31,7 +31,7 @@
         },
         {
           "title": "Open it in MuseScore",
-          "body": "In MuseScore, choose Open and pick the MusicXML file. MuseScore Studio is free on Windows, macOS and Linux, and imports MusicXML straight into an editable score."
+          "body": "In MuseScore, choose File → Open (Ctrl+O on Windows, Cmd+O on macOS) and pick the MusicXML file — the score opens straight on the staves, with no import wizard to click through."
         },
         {
           "title": "Fix what the scan blurred",

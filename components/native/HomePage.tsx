@@ -101,9 +101,6 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           <div className="ss-hero-tool">
             <ConvertTool strings={strings} />
           </div>
-          <div className="ss-hero-intro">
-            <p className="hero-lede">{strings.toolUnderHint}</p>
-          </div>
         </section>
 
         {sections.slice(0, sections.length - 1).map((section) =>

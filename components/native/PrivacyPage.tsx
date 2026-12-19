@@ -9,7 +9,16 @@ type SectionShape = { id: string; title: string; body: string };
 export default function PrivacyPage({
   content,
   config,
+  route,
 }: NativeRouteProps) {
+  const iso = route?.lastModified;
+  const parsed = iso ? new Date(iso) : null;
+  const updated = iso && parsed && !Number.isNaN(parsed.getTime())
+    ? {
+        dateTime: iso.slice(0, 10),
+        label: parsed.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      }
+    : null;
   return (
     <>
       <SiteHeader config={config as never} currentPath="/privacy/" />
@@ -45,6 +54,11 @@ export default function PrivacyPage({
             ))}
           </div>
         </div>
+        {updated ? (
+          <p className="page-updated ss-container">
+            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
+          </p>
+        ) : null}
         <Closing
           id="privacy-tool"
           title="See for yourself"

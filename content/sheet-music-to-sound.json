@@ -24,7 +24,7 @@
     {
       "id": "limits",
       "title": "What the reading handles well",
-      "body": "The recognition follows the same optical music recognition approach as the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine (AGPL-3.0): it locates staff lines, noteheads and rhythm symbols on the page and turns them into playable data. It is tuned for printed sheet music — a clean scan or a photo taken straight over the page, evenly lit. Handwritten scores, heavy photocopies and pages with dense markup are where misread notes show up. That is exactly why the playback comes before the download: hear it, compare it, and only keep the files when the reading matches. All of this happens locally in your browser; the page never sends your score anywhere.",
+      "body": "The recognition follows the same optical music recognition approach as the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine (AGPL-3.0): it locates staff lines, noteheads and rhythm symbols on the page and turns them into playable data. It is tuned for printed sheet music — a clean scan or a photo taken straight over the page, evenly lit.",
       "items": [
         {
           "title": "Printed scores read best",
@@ -32,7 +32,7 @@
         },
         {
           "title": "Handwriting is unreliable",
-          "body": "Handwritten notation and worn photocopies produce wrong pitches and missed bars often enough that you should always check the playback first."
+          "body": "Handwritten notation, heavy photocopies and pages with dense markup produce wrong pitches and missed bars often enough that you should always check the playback first — hear it, compare it, and only keep the files when the reading matches."
         },
         {
           "title": "Nothing leaves your device",
