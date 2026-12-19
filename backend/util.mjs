@@ -124,7 +124,7 @@ export async function sessionUser(db, request) {
 }
 
 // The buyer identity for payments: the signed-in user, else the smt_buyer
-// cookie holding the Stripe customer id a past checkout granted.
+// cookie holding the payment-provider customer id a past checkout granted.
 export function buyerCookie(request) {
   return getCookie(request, "smt_buyer");
 }

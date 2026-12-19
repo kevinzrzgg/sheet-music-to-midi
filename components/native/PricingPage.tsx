@@ -25,7 +25,8 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
   const plans = byId.get("plans");
   const comparison = byId.get("comparison");
   const trust = byId.get("trust");
-  const rest = content.sections.filter((section) => !["plans", "comparison", "trust"].includes(section.id));
+  const faqSection = byId.get("faq");
+  const rest = content.sections.filter((section) => !["plans", "comparison", "trust", "faq"].includes(section.id));
 
   return (
     <>
@@ -82,7 +83,8 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
         {content.faq?.length ? (
           <Section
             id="faq"
-            title="Questions about plans"
+            title={faqSection?.title ?? "Questions about plans"}
+            lead={faqSection?.body ? Md({ text: faqSection.body }) : undefined}
             aside={
               <table>
                 <thead>

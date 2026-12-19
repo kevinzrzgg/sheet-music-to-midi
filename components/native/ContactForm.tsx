@@ -11,6 +11,10 @@ type Labels = {
   messagePlaceholder: string;
   send: string;
   sending: string;
+  statusStored: string;
+  statusInvalidEmail: string;
+  statusFailed: string;
+  statusOffline: string;
 };
 
 export default function ContactForm({ labels }: { labels: Labels }) {
@@ -34,17 +38,13 @@ export default function ContactForm({ labels }: { labels: Labels }) {
       });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (res.ok && body?.ok) {
-        setStatus("Thank you — your message is stored and will be answered by email.");
+        setStatus(labels.statusStored);
         form.reset();
       } else {
-        setStatus(
-          body?.error === "invalid_email"
-            ? "That email address does not look right — check it and send again."
-            : "The message could not be stored just now. Please try again in a moment.",
-        );
+        setStatus(body?.error === "invalid_email" ? labels.statusInvalidEmail : labels.statusFailed);
       }
     } catch {
-      setStatus("The message could not be sent. Please try again in a moment.");
+      setStatus(labels.statusOffline);
     } finally {
       setBusy(false);
     }

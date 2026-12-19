@@ -329,7 +329,7 @@
     "path": "/cookies/",
     "contentKey": "cookies",
     "title": "Sheet Music to MIDI – Cookie Policy",
-    "description": "What cookies sheetmusictomidi.org uses: sign-in sessions and Stripe checkout cookies. Score conversion and playback use none, because they run in your browser.",
+    "description": "What cookies sheetmusictomidi.org uses: sign-in sessions and Waffo checkout cookies. Score conversion and playback use none, because they run in your browser.",
     "index": true,
     "canonical": "/cookies/",
     "navLabel": "Sheet Music to MIDI – Cookie Policy",
@@ -390,7 +390,25 @@
     "href": "/pricing/"
   }
 ],
-  "navGroups": [],
+  "navGroups": [
+  {
+    "label": "Tools",
+    "items": [
+    {
+      "label": "PDF to MIDI",
+      "href": "/pdf-to-midi/"
+    },
+    {
+      "label": "PDF to MusicXML",
+      "href": "/pdf-to-musicxml/"
+    },
+    {
+      "label": "Sheet music to sound",
+      "href": "/sheet-music-to-sound/"
+    }
+  ]
+  }
+],
   "navMore": [],
   "design": {
   "background": "#f4f2eb",
@@ -853,7 +871,7 @@
         },
         {
           "type": "prose",
-          "source": "stripe"
+          "source": "waffo"
         },
         {
           "type": "prose",

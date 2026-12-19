@@ -1,9 +1,29 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Container, Section, Points, Cards, Faq } from "@/components/Layout";
+import { Section, Points, Faq, Closing } from "@/components/Layout";
 import { Md } from "./Md";
 
 const PATH = "/musescore-pdf-to-midi/";
+
+type MuseScoreContent = {
+  h1?: string;
+  heroText?: string;
+  ctas?: { label: string; href: string; primary?: boolean }[];
+  sections?: {
+    id: string;
+    title?: string;
+    body?: string;
+    steps?: { title: string; body: string }[];
+    items?: { title: string; body: string }[];
+    table?: {
+      caption?: string;
+      columns?: string[];
+      rows?: { cells?: string[]; sourceUrl?: string; observedAt?: string }[];
+      lastCheckedAt?: string;
+    };
+  }[];
+  faq?: { question: string; answer: string }[];
+};
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -17,130 +37,119 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
   return { dateTime: iso, label: `${d} ${MONTHS[m - 1]} ${y}` };
 }
 
-/** The two routes, as the guide sets them out — one filled block per route,
-    sitting as the hero's aside beside the prose, so no half is empty. */
-function RoutesFigure() {
-  const routes: Array<{ name: string; facts: Array<[string, string]> }> = [
-    {
-      name: "1. MuseScore Studio PDF import",
-      facts: [
-        ["Where it runs", "Desktop software you install"],
-        ["What you get before the MIDI", "An editable score to correct, then export as MIDI"],
-        ["Best when", "You want to fix the recognition by hand"],
-      ],
-    },
-    {
-      name: "2. This site's converter",
-      facts: [
-        ["Where it runs", "Your browser, no sign-up"],
-        ["What you get before the MIDI", "A playback preview to check against the PDF"],
-        ["Best when", "You just need the MIDI file"],
-      ],
-    },
-  ];
-  return (
-    <figure className="routes-figure">
-      <figcaption>The two routes from a MuseScore PDF to a MIDI file</figcaption>
-      <div className="routes-figure-grid">
-        {routes.map((route) => (
-          <article key={route.name} className="routes-figure-route">
-            <p className="routes-figure-name">{route.name}</p>
-            <dl>
-              {route.facts.map(([term, detail]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-        ))}
-      </div>
-    </figure>
-  );
-}
-
-// A guide in the /pricing/ family: the same header, footer, type, palette
-// and section components. Content only — no tool, sign-in, upload or price;
-// the hero's calls to action lead to the site's own converter and guides.
+/** /musescore-pdf-to-midi/ — a guide page in the site's own system: the hero
+ * states the job and hands the visitor to the converter, the four steps carry
+ * the how-to, the table settles what each file does inside MuseScore (with the
+ * handbook as its source), the FAQ answers what remains, and the page ends
+ * back at the tool. No tool on the page: a guide links, it does not embed. */
 export default function MuseScorePdfToMidiPage({ content, config, route }: NativeRouteProps) {
-  const sections = content.sections;
-  const faq = content.faq ?? [];
+  const page = content as unknown as MuseScoreContent;
+  const sections = page.sections ?? [];
+  const faq = page.faq ?? [];
+  const ctas = page.ctas ?? [];
+  const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
   const updated = longDate(route.lastModified);
-  const ctas = content.ctas ?? [];
+
   return (
-    <div className="ss-page">
+    <>
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        {/* The guide's hero: prose in the reading column, the two routes'
-            figure beside it as the section's aside, so no half is empty. */}
-        <Section
-          level={1}
-          className="page-hero"
-          title={content.h1}
-          aside={<RoutesFigure />}
-        >
-          <p className="lead"><Md text={content.heroText} /></p>
-          {ctas.length ? (
-            <p className="lead">
-              {ctas.map((cta, index) => (
-                <span key={cta.href}>
-                  {index ? " · " : ""}
-                  <a className={cta.primary ? "ss-closing-link" : undefined} href={cta.href}>{cta.label}</a>
-                </span>
+        <Section level={1} className="page-hero" title={page.h1}>
+          <p className="lead"><Md text={page.heroText ?? ""} /></p>
+          {primaryCta ? (
+            <p className="ss-cta-row">
+              {ctas.map((cta) => (
+                <a key={cta.href} className={cta.primary ? "btn-primary" : "ss-secondary"} href={cta.href}>
+                  {cta.label}
+                </a>
               ))}
             </p>
           ) : null}
         </Section>
 
-        {sections.map((section) => (
-          <Section
-            key={section.id}
-            id={section.id}
-            title={section.title}
-            lead={section.body ? <Md text={section.body} /> : undefined}
-          >
-            {section.items?.length ? (
-              section.id === "route-1-musescore-studio" ? (
+        {sections.map((section) => {
+          if (section.id === "next-step" && primaryCta) {
+            return (
+              <Closing
+                key={section.id}
+                id={section.id}
+                title={section.title}
+                line={section.body}
+                action={<a className="btn-primary" href={primaryCta.href}>{primaryCta.label}</a>}
+              />
+            );
+          }
+          const table = section.table;
+          return (
+            <Section
+              key={section.id}
+              id={section.id}
+              title={section.title}
+              lead={section.body ? <Md text={section.body} /> : undefined}
+            >
+              {table && table.columns?.length ? (
+                <>
+                  <div className="ss-scroll">
+                    <table>
+                      {table.caption ? <caption>{table.caption}</caption> : null}
+                      <thead>
+                        <tr>
+                          {table.columns.map((column) => (
+                            <th key={column} scope="col">{column}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(table.rows ?? []).map((row, index) => (
+                          <tr key={index}>
+                            {(row.cells ?? []).map((cell, cellIndex) => (
+                              <td key={cellIndex}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {(() => {
+                    const checked = longDate(table.lastCheckedAt);
+                    const source = (table.rows ?? []).find((row) => row.sourceUrl)?.sourceUrl;
+                    if (!checked && !source) return null;
+                    return (
+                      <p className="guide-table-source">
+                        {source ? (
+                          <>Checked against the <a href={source} rel="noopener">MuseScore handbook</a></>
+                        ) : "Checked"}
+                        {checked ? <> on <time dateTime={checked.dateTime}>{checked.label}</time></> : null}.
+                      </p>
+                    );
+                  })()}
+                </>
+              ) : null}
+              {section.steps?.length ? (
                 <Points
                   ordered
+                  items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+                />
+              ) : null}
+              {section.items?.length ? (
+                <Points
                   items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
                 />
-              ) : (
-                <Cards>
-                  {section.items.map((item) => (
-                    <article key={item.title}>
-                      <h3>{item.title}</h3>
-                      <p><Md text={item.body} /></p>
-                    </article>
-                  ))}
-                </Cards>
-              )
-            ) : null}
-          </Section>
-        ))}
-
-        <div className="ss-container">
-          <p className="related-pages">
-            Related pages: the <a href="/">sheet music to MIDI converter</a> on the homepage runs Route 2,
-            the <a href="/pdf-to-midi/">general PDF-to-MIDI guide</a> covers any score PDF, and
-            the <a href="/piano-sheet-to-midi/">piano sheet to MIDI guide</a> helps with keyboard music.
-          </p>
-        </div>
-
-        {faq.length ? (
-          <Section id="questions" title="Questions about MuseScore PDF to MIDI">
-            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
-          </Section>
-        ) : null}
+              ) : null}
+              {section.id === "faq" && faq.length ? (
+                <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
+              ) : null}
+            </Section>
+          );
+        })}
 
         {updated ? (
-          <p className="page-updated">
+          <p className="page-updated ss-container">
             Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
           </p>
         ) : null}
       </main>
       <SiteFooter config={config} />
-    </div>
+    </>
   );
 }

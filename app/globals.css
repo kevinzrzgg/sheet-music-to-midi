@@ -227,6 +227,13 @@ a[data-prose-link],
 }
 .hero-copy .hero-lede a { color: #24ddb1; text-decoration: underline; }
 .hero-ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+/* A tool page's closing actions: the approved ctas, centred at the page's end. */
+.ss-ctas-end { justify-content: center; margin-top: var(--space-4, 32px); }
+/* The page's one picture (the score at the piano beside the reading's limits). */
+.page-figure { margin: 0; max-inline-size: 34rem; }
+.page-figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #d8d4c8); }
+.page-figure figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--ink-soft, #55685e); }
+.page-figure figcaption a { color: inherit; }
 
 /* ---- Tool card ---- */
 .tool-card {
@@ -351,6 +358,45 @@ a[data-prose-link],
   cursor: pointer;
 }
 .btn-play:hover { background: #0a4234; }
+/* How-it-works row, as the comp draws it: the ordered steps (8 of 12) with
+   the photo of a page being photographed beside them (4), sharing one
+   baseline; the figure follows the steps on a phone. */
+.ss-how-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ss-how-row .points { margin-block: 0; }
+@media (max-width: 760px) {
+  .ss-how-row { grid-template-columns: 1fr; }
+}
+.ss-how-figure { margin: 0; }
+.ss-how-figure img {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-card);
+  display: block;
+}
+.ss-how-figure figcaption {
+  font-size: var(--type-small);
+  color: var(--muted);
+  margin-block-start: var(--space-1);
+  line-height: 1.45;
+}
+/* Where your file goes: the lead in measure, its two supporting items as
+   quiet cards beside it. */
+.ss-prose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ss-prose-row .ss-prose-lead { max-inline-size: var(--measure); }
+@media (max-width: 760px) {
+  .ss-prose-row { grid-template-columns: 1fr; }
+}
+
 /* The site's primary action, painted with the accent like .btn-play: it
    appears on the green band sections too (contact, privacy, terms,
    refund-policy closings), where an unpainted anchor would take the band's
@@ -629,6 +675,17 @@ a[data-prose-link],
 .page-hero.ss-section { padding: 48px 0 var(--ss-section); }
 .page-hero h1 { font-size: var(--step-5); /* the kit's display step (frame-theme.css) */ line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
 .page-hero .lead { font-size: 17px; line-height: 1.55; max-width: 44em; margin: 0; }
+
+/* CTA row on guide heroes: primary button and the quiet secondary beside it. */
+.ss-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
+
+/* Contact: the hero introduces; the form lands directly beneath the heading. */
+.contact-hero { padding: 48px 0 8px; }
+.contact-back { margin: 16px 0 0; font-size: 15px; }
+.contact-column { max-width: 640px; }
+
+/* A guide table's checked/source line: one date, the external source beside it. */
+.guide-table-source { font-size: var(--type-small); color: var(--muted); margin: 8px 0 0; }
 
 /* Pricing — per-card Monthly | Annual switch (Pro and Studio) */
 .plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }

@@ -180,7 +180,7 @@ async function markSessionGranted(db, sessionId) {
 }
 
 // The tier a caller holds: their account's active shipsite_plans row, else the
-// plan a past checkout granted to the buyer cookie's Stripe customer.
+// plan a past checkout granted to the buyer cookie's payment-provider customer.
 // What a plan allows, from the same numbers the Worker enforces. A page pack
 // is one-time: its pages carry no monthly period, so it reads pages_total
 // while subscriptions read pages_per_month.
@@ -382,14 +382,10 @@ export async function handlePay(path, request, env, db, user) {
       signed_in: Boolean(user),
       limits: limitsFor(plan),
       monthly_pages: plan.pages_limit,
-      pages_per_month: plan.one_time ? null : plan.pages_limit,
       pages_remaining: Math.max(0, plan.pages_limit - used),
       pages_used: used,
-      max_pages_per_file: plan.max_pdf_pages_per_file ?? 1,
-      batch_upload: (plan.batch_max ?? 1) > 1,
       batch_size: plan.batch_max ?? 1,
       library_enabled: Boolean(plan.library_autosave),
-      credit_packs: Object.values(PLANS).filter((p) => p.one_time).map((p) => ({ id: p.id, name: p.name, tier: p.tier, pages: p.pages_limit, price_usd: p.price_usd })),
       plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
     });
   }

@@ -87,6 +87,18 @@ const primary = {
   toolLibrarySaved: "Saved to your library.",
   toolUpgradeNotNow: "Not now",
 
+  // Contact form
+  contactEmailLabel: "Your email",
+  contactEmailPlaceholder: "you@example.com",
+  contactMessageLabel: "Your message",
+  contactMessagePlaceholder: "What you were converting, and what went wrong",
+  contactSend: "Send message",
+  contactSending: "Sending…",
+  contactStatusStored: "Thank you — your message is stored and will be answered by email.",
+  contactStatusInvalidEmail: "That email address does not look right — check it and send again.",
+  contactStatusFailed: "The message could not be stored just now. Please try again in a moment.",
+  contactStatusOffline: "The message could not be sent. Please try again in a moment.",
+
   // Footer
   footerTagline: "Free sheet music to MIDI and MusicXML conversion, right in your browser.",
   footerExplore: "Explore",

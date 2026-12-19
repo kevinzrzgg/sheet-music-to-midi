@@ -1,69 +1,37 @@
-import { Container, Section, Closing } from "@/components/Layout";
+import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Md } from "./Md";
 import type { NativeRouteProps } from "./registry";
 
 type SectionShape = { id: string; title: string; body: string };
 
-/** The refund policy: the questions a worried subscriber asks, numbered plainly. */
-export default function RefundPolicyPage({
-  content,
-  config,
-}: NativeRouteProps) {
-  const last = content.sections[content.sections.length - 1];
+type RefundContent = {
+  h1?: string;
+  heroText?: string;
+  sections?: SectionShape[];
+};
+
+/** /refund-policy/ — the policy the copy states, in its own order: the hero's
+ * short version, then each clause as prose with its live links (the pricing
+ * page, the contact form). The copy carries no closing action: the refund
+ * clause already links to the contact form, where a refund request goes. */
+export default function RefundPolicyPage({ content, config }: NativeRouteProps) {
+  const page = content as unknown as RefundContent;
+  const sections = page.sections ?? [];
   return (
     <>
-      <SiteHeader config={config as never} currentPath="/refund-policy/" />
+      <SiteHeader config={config} currentPath="/refund-policy/" />
       <main id="main">
         <Container>
           <section className="page-hero">
-            <h1>{content.h1}</h1>
-            <p className="lead"><Md text={content.heroText} /></p>
+            <h1>{page.h1}</h1>
+            <p className="lead">{page.heroText}</p>
           </section>
         </Container>
-        {content.sections.map((section, index) => (
-          <Section
-            key={section.id}
-            id={section.id}
-            title={
-              <>
-                <span className="step-num">{index + 1}. </span>
-                {section.title}
-              </>
-            }
-            lead={Md({ text: section.body })}
-            band={index % 2 === 1}
-            aside={
-              index === 2 ? (
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Step</th>
-                      <th scope="col">What happens</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>You ask</td><td>The contact form, with your receipt number</td></tr>
-                    <tr><td>We approve</td><td>Issued through Waffo to the original payment method</td></tr>
-                    <tr><td>You see it</td><td>Within a few business days</td></tr>
-                  </tbody>
-                </table>
-              ) : undefined
-            }
-          />
+        {sections.map((section) => (
+          <Section key={section.id} id={section.id} title={section.title} lead={section.body} />
         ))}
-        <Closing
-          id="ask"
-          title="Ask for a refund"
-          line="A refund request takes one message through the contact form — the receipt number makes it faster."
-          action={
-            <a className="btn-primary" href="/contact/">
-              Contact us
-            </a>
-          }
-        />
       </main>
-      <SiteFooter config={config as never} />
+      <SiteFooter config={config} />
     </>
   );
 }

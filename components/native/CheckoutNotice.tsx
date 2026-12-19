@@ -9,7 +9,7 @@ const REASON_TEXT: Record<string, string> = {
   payment_not_connected: "Checkout couldn't open because payments aren't available right now. Please try again shortly.",
   price_missing: "This plan isn't open for sale right now. Please try again shortly or pick another plan.",
   unknown_plan: "That plan isn't available. Please pick a plan below.",
-  stripe_error: "We couldn't open checkout just now. Please try again.",
+  signin_required: "Please sign in first — checkout opens right after.",
 };
 
 // The state behind /pricing/?checkout=<reason> (and optionally &plan=<plan>):

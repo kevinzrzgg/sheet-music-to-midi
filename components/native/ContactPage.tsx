@@ -1,113 +1,88 @@
-import { Container, Section, Points, Closing } from "@/components/Layout";
-import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Md } from "./Md";
 import type { NativeRouteProps } from "./registry";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { Section, Points } from "@/components/Layout";
 import ContactForm from "./ContactForm";
+import { uiStringsFor } from "@/lib/ui-strings";
 
-type SectionShape = { id: string; title: string; body: string; items?: { title: string; body: string }[] };
+/** This page's content shape: the approved copy's fields, read defensively so the
+ * renderer always compiles against the registry's shared PageContent type. */
+type ContactContent = {
+  h1?: string;
+  heroText?: string;
+  ctas?: { label: string; href: string; primary?: boolean }[];
+  sections?: {
+    id: string;
+    title?: string;
+    body?: string;
+    items?: { title: string; body: string }[];
+  }[];
+};
 
-export default function ContactPage({
-  content,
-  config,
-}: NativeRouteProps) {
-  const byId = new Map(content.sections.map((section) => [section.id, section]));
+/** /contact/ — the page's job is one: give the visitor the way to reach the owner
+ * and the words that make the answer concrete. The form sits where the eye lands,
+ * directly under the heading; what to write, what we cannot help with and what
+ * comes back follow it, in the copy's order. */
+export default function ContactPage({ content, config }: NativeRouteProps) {
+  const page = content as unknown as ContactContent;
+  const sections = page.sections ?? [];
+  const byId = new Map(sections.map((section) => [section.id, section]));
   const whatToWrite = byId.get("what-to-write");
   const limits = byId.get("limits");
-  const include = byId.get("include");
-  const rest = content.sections.filter(
-    (section) => !["what-to-write", "limits", "include"].includes(section.id),
-  );
+  const expect = byId.get("expect");
+  const back = (page.ctas ?? []).find((cta) => cta.label === "Back to the converter") ?? (page.ctas ?? [])[0];
+  const strings = uiStringsFor(config.language ?? "en");
+  const labels = {
+    emailLabel: strings.contactEmailLabel,
+    emailPlaceholder: strings.contactEmailPlaceholder,
+    messageLabel: strings.contactMessageLabel,
+    messagePlaceholder: strings.contactMessagePlaceholder,
+    send: strings.contactSend,
+    sending: strings.contactSending,
+    statusStored: strings.contactStatusStored,
+    statusInvalidEmail: strings.contactStatusInvalidEmail,
+    statusFailed: strings.contactStatusFailed,
+    statusOffline: strings.contactStatusOffline,
+  };
 
   return (
     <>
-      <SiteHeader config={config as never} currentPath="/contact/" />
+      <SiteHeader config={config} />
       <main id="main">
-        <Container>
-          <section className="page-hero">
-            <h1>{content.h1}</h1>
-            <p className="lead"><Md text={content.heroText} /></p>
-            <p className="page-updated">
-              Last updated <time dateTime="2026-12-07">7 December 2026</time>
-            </p>
-          </section>
-        </Container>
-        <Section
-          id="write-to-us"
-          title="Write to us"
-          lead="Messages go straight to the people who run the tool. You will hear back by email."
-        >
-          <ContactForm
-            labels={{
-              emailLabel: "Your email — for the reply",
-              emailPlaceholder: "you@example.com",
-              messageLabel: "Your message",
-              messagePlaceholder: "What happened, and with which score?",
-              send: "Send message",
-              sending: "Sending…",
-            }}
-          />
-        </Section>
+        <header className="page-hero contact-hero">
+          <div className="ss-container">
+            <h1>{page.h1}</h1>
+            <p className="lead">{page.heroText}</p>
+            {back ? (
+              <p className="contact-back">
+                <a className="ss-secondary" href={back.href}>{back.label}</a>
+              </p>
+            ) : null}
+          </div>
+        </header>
+
+        <div className="ss-container">
+          <div className="contact-column">
+            <ContactForm labels={labels} />
+          </div>
+        </div>
+
         {whatToWrite ? (
-          <Section
-            id={whatToWrite.id}
-            title={whatToWrite.title}
-            lead={Md({ text: whatToWrite.body })}
-            band
-            aside={
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Topic</th>
-                    <th scope="col">What to include</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>Wrong conversion</td><td>The score page and what you expected</td></tr>
-                  <tr><td>Billing</td><td>Your Waffo receipt number</td></tr>
-                  <tr><td>Failing score</td><td>The kind of score and what the tool should do</td></tr>
-                  <tr><td>Privacy</td><td>What is held, or what to delete</td></tr>
-                </tbody>
-              </table>
-            }
-          >
+          <Section id={whatToWrite.id} title={whatToWrite.title} lead={whatToWrite.body}>
             <Points
-              items={(whatToWrite.items ?? []).map((item, index) => ({
-                title: item.title,
-                text: Md({ text: item.body }),
-                key: `w${index}`,
-              }))}
+              items={(whatToWrite.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))}
             />
           </Section>
         ) : null}
-        {include ? (
-          <Section id={include.id} title={include.title} lead={Md({ text: include.body })} />
-        ) : null}
+
         {limits ? (
-          <Section id={limits.id} title={limits.title} lead={Md({ text: limits.body })}>
-            <Points
-              items={(limits.items ?? []).map((item, index) => ({
-                title: item.title,
-                text: Md({ text: item.body }),
-                key: `l${index}`,
-              }))}
-            />
-          </Section>
+          <Section id={limits.id} title={limits.title} lead={limits.body} />
         ) : null}
-        {rest.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title} lead={section.body ? Md({ text: section.body }) : undefined} />
-        ))}
-        <Closing
-          id="convert"
-          title="Or try the tool first"
-          line="Many questions answer themselves once you have run a page through the converter — the result is where a conversation starts."
-          action={
-            <a className="btn-primary" href="/">
-              Convert a page free
-            </a>
-          }
-        />
+
+        {expect ? (
+          <Section id={expect.id} title={expect.title} lead={expect.body} />
+        ) : null}
       </main>
-      <SiteFooter config={config as never} />
+      <SiteFooter config={config} />
     </>
   );
 }
