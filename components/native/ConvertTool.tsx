@@ -23,6 +23,10 @@ type FileState = { file: File; name: string };
 const MAX_FILE_MB = 25;
 const FREE_PAGES = 3;
 const BATCH_MAX = 10;
+// The automatic second attempt decodes smaller: most repeated failures are
+// large phone photos (high resolution + memory pressure), and a lower
+// decode width succeeds.
+const RETRY_IMAGE_WIDTH = 1100;
 
 function messageFor(error: unknown, file: File, t: UiStrings): string {
   if (error instanceof OmrError && error.kind === "no_staff") return t.toolErrorNoStaff;
@@ -354,9 +358,21 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
-      const canvas = await decodeSource(target.file, onStage);
-      setStage("notes");
-      const res: OmrResult = recognize(canvas, onStage);
+      // A failure that is not an unreadable file or a page without staff
+      // (memory pressure on a large phone photo) gets one automatic second
+      // attempt at a smaller decode width before the visitor sees an error.
+      let res: OmrResult;
+      try {
+        const canvas = await decodeSource(target.file, onStage);
+        setStage("notes");
+        res = recognize(canvas, onStage);
+      } catch (e) {
+        // A retry cannot fix an unreadable file or a page with no staff.
+        if (e instanceof OmrError && (e.kind === "decode" || e.kind === "no_staff")) throw e;
+        const canvas = await decodeSource(target.file, onStage, { maxWidth: RETRY_IMAGE_WIDTH });
+        setStage("notes");
+        res = recognize(canvas, onStage);
+      }
       // A page with no notes is still a result: the visitor sees the staff, the
       // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
