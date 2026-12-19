@@ -1,365 +1,521 @@
 {
-  "title": "Sheet Music to MIDI — Convert Sheet Music to MIDI Free Online",
-  "description": "Turn sheet music photos and PDFs into MIDI and MusicXML right in your browser. Free, no signup, full download included.",
+  "title": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
+  "description": "Convert sheet music PDFs and photos to MIDI and MusicXML right in your browser. Free, no sign-up — your file never leaves your device.",
   "brandName": "Sheet Music to MIDI",
-  "domain": "sheet-music-to-midi.shipsite-preview.dev",
+  "domain": "sheetmusictomidi.org",
   "language": "en",
   "locales": [],
   "routes": [
-    {
-      "path": "/",
-      "contentKey": "home",
-      "title": "Sheet Music to MIDI — Convert Free Online",
-      "description": "Convert sheet music to MIDI free in your browser. Upload a photo, scan or PDF of a printed score and download MIDI and MusicXML — no sign-up.",
-      "index": true,
-      "canonical": "/",
-      "navLabel": "Convert",
-      "role": "home",
-      "routeArchetype": "home_tool",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "2a30dd65688b13c28da8b51da09558fb1307247935e6d212e73ac7b81327dd8b",
-      "requiredStates": [
-        "empty",
-        "selected_or_uploaded",
-        "processing",
-        "success",
-        "validation_error",
-        "runtime_error",
-        "reset"
-      ],
-      "requiredActions": [
-        "select_or_upload",
-        "preview_source",
-        "start_or_confirm_processing",
-        "preview_result",
-        "download",
-        "replace_or_reset"
-      ],
-      "copyContractRef": "copy:740fcf42f2b81799a07f24d62a53357bdbb083c37b3d25016ccb84fa53afcc6c",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/pricing/",
-      "contentKey": "pricing",
-      "title": "Pricing — Sheet Music to MIDI",
-      "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
-      "index": true,
-      "canonical": "/pricing/",
-      "navLabel": "Pricing",
-      "role": "pricing",
-      "routeArchetype": "pricing",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/pricing/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "965b4f7730cb8244e34e987cb1a460095c1de7078e66e91b43f0b85430026f64",
-      "requiredStates": [
-        "plans_ready",
-        "checkout_unavailable_or_removed"
-      ],
-      "requiredActions": [
-        "inspect_plan_limits",
-        "select_plan_or_contact"
-      ],
-      "copyContractRef": "copy:cc0427c0c879d43b094022a47c21ca824e129b5233f83d3b790d83dda9b67862",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/contact/",
-      "contentKey": "contact",
-      "title": "Contact — Sheet Music to MIDI",
-      "description": "Write to Sheet Music to MIDI about a conversion that looks wrong, a billing question, a missing feature or a privacy request.",
-      "index": true,
-      "canonical": "/contact/",
-      "navLabel": "Contact",
-      "role": "contact",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/contact/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "a28288004740b31c5721bb4b0e279434a7ecfc66c479732abe3ded73803aead1",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:27862b59197c88a5d07a4ffc9baedc5abf044f72455e96c9e790561d2bde969d",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/refund-policy/",
-      "contentKey": "refund-policy",
-      "title": "Refund Policy — Sheet Music to MIDI",
-      "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Stripe.",
-      "index": false,
-      "canonical": "/refund-policy/",
-      "navLabel": "Refund Policy",
-      "role": "legal",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/refund-policy/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "fa3dfc7b41e3d5894d7173bdbfbd991d54e44a2459f2fdac3fe2368132fb62ae",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:69fb37e733f1c9a9d26ffa7d25372009b73375e8cb1113334bca3267d3140896",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/privacy/",
-      "contentKey": "privacy",
-      "title": "Privacy Policy — Sheet Music to MIDI",
-      "description": "What Sheet Music to MIDI stores, what it never uploads, and how to reach us about your data.",
-      "index": false,
-      "canonical": "/privacy/",
-      "navLabel": "Privacy",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/privacy/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "5b5575882ce9dfc348d60a89c3b876b2f27969b9a538512a1d4a79c6921b601a",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:fe5429eebccc78020514be03989814160312e501c79afb8d1ec3af9537bdc60d",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/terms/",
-      "contentKey": "terms",
-      "title": "Terms of Service — Sheet Music to MIDI",
-      "description": "The terms that govern use of Sheet Music to MIDI: your score rights, what the tool does and does not promise, accounts and liability.",
-      "index": false,
-      "canonical": "/terms/",
-      "navLabel": "Terms",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/terms/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "822d2396d8c72829c5ca1c4755f371a208a9d1a59a8b35ef0266433b4648e0e6",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:1712847f0dad9cbdf8e01be298e2f70f75cea0dbd9a5705eb09d5ce0e0112d50",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-15"
-    },
-    {
-      "path": "/piano-sheet-to-midi/",
-      "contentKey": "piano-sheet-to-midi",
-      "role": "tool_adjacent",
-      "title": "Piano Sheet Music to MIDI — Free, Hands Split",
-      "description": "Convert piano sheet music (PDF or photo) to MIDI free in your browser. Left and right hands exported as separate tracks — no upload, no sign-up.",
-      "index": true,
-      "navLabel": "Piano to MIDI",
-      "lastModified": "2026-12-17",
-      "canonical": "/piano-sheet-to-midi/"
-    },
-    {
-      "path": "/musescore-pdf-to-midi/",
-      "contentKey": "musescore-pdf-to-midi",
-      "role": "guide",
-      "title": "MuseScore PDF to MIDI — Two Ways to Convert a Score PDF",
-      "description": "How to turn a MuseScore PDF (or any score PDF) into a MIDI file: via MuseScore Studio's PDF import, or with this site's free in-browser converter.",
-      "index": true,
-      "navLabel": "MuseScore PDF to MIDI",
-      "lastModified": "2026-12-18",
-      "canonical": "/musescore-pdf-to-midi/"
-    },
-    {
-      "path": "/pdf-to-midi/",
-      "contentKey": "pdf-to-midi",
-      "role": "tool_adjacent",
-      "title": "PDF to MIDI Converter — Convert PDF to MIDI Free Online",
-      "description": "Convert PDF to MIDI free in your browser. This PDF to MIDI converter turns a PDF of sheet music into a playable MIDI file — no signup, recognition on your own device, with real sample output as proof.",
-      "index": true,
-      "navLabel": "PDF to MIDI",
-      "lastModified": "2026-12-18",
-      "canonical": "/pdf-to-midi/"
-    },
-    {
-      "path": "/pdf-to-musicxml/",
-      "contentKey": "pdf-to-musicxml",
-      "role": "tool_adjacent",
-      "title": "PDF to MusicXML — Convert a PDF Score Free Online",
-      "description": "Convert a PDF of sheet music to MusicXML free, in your browser with no sign-up, and open it in MuseScore, Sibelius, Finale, Dorico, Flat or Notion.",
-      "index": true,
-      "navLabel": "PDF to MusicXML",
-      "lastModified": "2026-12-18",
-      "canonical": "/pdf-to-musicxml/"
-    },
-    {
-      "path": "/sheet-music-to-sound/",
-      "contentKey": "sheet-music-to-sound",
-      "role": "tool_adjacent",
-      "title": "Sheet Music to Sound — Hear It Play Free Online",
-      "description": "Upload a page of sheet music and hear it play in your browser. The recognised notes sound on the page, then download MIDI and MusicXML free, no signup.",
-      "index": true,
-      "navLabel": "Sheet Music to Sound",
-      "lastModified": "2026-12-18",
-      "canonical": "/sheet-music-to-sound/"
-    }
-  ],
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
+    "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Free for 3 pages a month, no sign-up, and your file never leaves your device.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Convert",
+    "role": "tool",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "d4cbe54a56719ac4c8955bf207d6fbcea2158b2f4b2c4d11420c071e6244bb16",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:410ae31193a2b24d0f54a302fe8cc8399850a8d292161a461f03828e16acd6a7",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Sheet Music to MIDI Pricing – Free, Pro & Page Packs",
+    "description": "A free monthly allowance to try, Pro and Studio subscriptions for volume, and one-time page packs. Prices and limits, plainly.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:acdbb09c1a4674358b15c4befcf7752b27b31b551f32d15ea5c0d805fc557a44",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/pdf-to-midi/",
+    "contentKey": "pdf-to-midi",
+    "title": "PDF to MIDI Converter – Free, Online, No Sign-Up",
+    "description": "Convert a PDF of printed sheet music to MIDI and MusicXML in your browser. Free for 3 pages a month, no account, with playback to check the result.",
+    "index": true,
+    "canonical": "/pdf-to-midi/",
+    "navLabel": "PDF to MIDI",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pdf-to-midi/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "a2f94457e5698c394d71d72e635f2ef0d5f9fdea8e23f0778c428b17c341ea58",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:fe2487d2c9482c1c69b6c4100bc1dd47e1134ed5fd73c328311ce70c94298083",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/pdf-to-musicxml/",
+    "contentKey": "pdf-to-musicxml",
+    "title": "PDF to MusicXML – Convert Sheet Music PDFs Online",
+    "description": "Convert a PDF to MusicXML in your browser, free and with no sign-up. Check the recognized notes by ear, then download the MusicXML and MIDI files.",
+    "index": true,
+    "canonical": "/pdf-to-musicxml/",
+    "navLabel": "PDF to MusicXML",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pdf-to-musicxml/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "6e2811c55e0bb3a8b0451a6b69de13f34d12cc906a1435fe9b3ab51f8abc7608",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:bc4410bb1c2238916349f97f44206869dab5bce0664150e0fcbe40bfd698cecc",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/piano-sheet-to-midi/",
+    "contentKey": "piano-sheet-to-midi",
+    "title": "Piano Sheet Music to MIDI – Convert Piano Sheets Online",
+    "description": "Convert piano sheet music to MIDI free in your browser, no sign-up. Both hands of a printed score are recognized — play the result back, then download the MIDI.",
+    "index": true,
+    "canonical": "/piano-sheet-to-midi/",
+    "navLabel": "Piano to MIDI",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/piano-sheet-to-midi/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "6aff446ed81602aaa0668f7fcc5e2a0ac27d86663957d49ea54a34683f781db8",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:4fd4abe0a06293a98ba84d695ede37f2649d6b69ee76d4f7a47c590abe1f5667",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/sheet-music-to-sound/",
+    "contentKey": "sheet-music-to-sound",
+    "title": "Sheet Music to MIDI – Sheet Music to Sound, Free Playback",
+    "description": "Upload a page of printed music and hear it played back in your browser, with the key, time signature and note count shown. Then download the MIDI and MusicXML files.",
+    "index": true,
+    "canonical": "/sheet-music-to-sound/",
+    "navLabel": "Score Playback",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/sheet-music-to-sound/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "db56f4c215d3f95dddc97c3ca0478607a354968f32c6f807891a274d7986460d",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:4c98b7e1356378cc9562925bf2c10f1338ea59f0f5b799e621dc7024f53289ab",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/musescore-pdf-to-midi/",
+    "contentKey": "musescore-pdf-to-midi",
+    "title": "MuseScore PDF to MIDI – Import a Score, Step by Step",
+    "description": "Turn a PDF of sheet music into MIDI and MusicXML, then import it into MuseScore. Step-by-step guide with playback checks and fixes for common recognition errors.",
+    "index": true,
+    "canonical": "/musescore-pdf-to-midi/",
+    "navLabel": "MuseScore Guide",
+    "role": "guide",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/musescore-pdf-to-midi/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "b359da21ba302b84d1c36e1ac8a29c1933964d61d413a5ff11fb7eeffef0cb7f",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:92da90481c8ee2cd5cefb4f59f1f902644cd0f7c756216c882f5e419254bc3ad",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact & Support – Sheet Music to MIDI",
+    "description": "Write to the people behind Sheet Music to MIDI: report a wrong result, ask about a missing feature, a paid plan or your privacy. Every message reaches the owner directly.",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "14c5baeaf85fdf1805b7b9583a0f14c08bd933d8831cf7bd56cbba5d10fe3851",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:8a6f7770eed659f41c816b41a3c55ecd87bd2a5865b32c2fbc1ca4ad6f48ba29",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy Policy – Sheet Music to MIDI",
+    "description": "What Sheet Music to MIDI stores and what it never does: your sheet music is processed in your browser and never uploaded. Contact, accounts and payments explained plainly.",
+    "index": true,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "05a0165d9164466348e9237c864c4ce1f757331e5fc7d811f87fe88f232ea10a",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:aa1e12ddcadfe69dca68f98a5decf6a69a76edd1c919dafa1cb382dcb8c6240e",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Sheet Music to MIDI – Terms of Service",
+    "description": "The terms for using Sheet Music to MIDI: what the tool does, how your uploads are handled, how paid plans are billed, and the limits of our liability.",
+    "index": true,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "ad7739f6494d59395b068c21c611ba5b844d5d888f8850508483e656554e96d7",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:69ca770d2870e103c05fa0e6cde0e4398248e97f38cf4fe4cb1ed7a48db3a1f4",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/refund-policy/",
+    "contentKey": "refund-policy",
+    "title": "Sheet Music to MIDI – Refund & Cancellation Policy",
+    "description": "How refunds and cancellations work on Sheet Music to MIDI: cancelling a subscription, one-time page packs, and how to ask for a refund through the contact form.",
+    "index": true,
+    "canonical": "/refund-policy/",
+    "navLabel": "Refunds",
+    "role": "legal",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund-policy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "aa6b16369bb6f69a497ec2e09918652459f2a885537e92db9fcdee7f368708c1",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:511856f012d0cbb158dac46e492e8f096cf4d2f619c591e4565992c67ada4a14",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Sheet Music to MIDI – Cookie Policy",
+    "description": "What cookies sheetmusictomidi.org uses: sign-in sessions and Stripe checkout cookies. Score conversion and playback use none, because they run in your browser.",
+    "index": true,
+    "canonical": "/cookies/",
+    "navLabel": "Sheet Music to MIDI – Cookie Policy",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "313beaf8e5086301c1b8d8e391f516b53aeee911fd30e7bd2e21bbb51672e0e7",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:b10a1ed48b74db1b62b3533591c3b744664aefce76c2c3723ee2f48eb6964773",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Sheet Music to MIDI – Request a Refund",
+    "description": "How to request a refund for a Sheet Music to MIDI purchase: use the contact form with the checkout email and the plan or pack you bought.",
+    "index": false,
+    "canonical": "/refund/",
+    "navLabel": "Sheet Music to MIDI – Request a Refund",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "f8b0e2e280fb5a827aec7489afde8bbe1c1f3f7c8c12745b78cc3a400d94be83",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:8ad28fe359fd0c4f025faa61a7cc4a79398c81bd23993fa481e8905d108c00d7",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-19"
+  }
+],
   "nav": [
-    {
-      "label": "Convert",
-      "href": "/"
-    },
-    {
-      "label": "Pricing",
-      "href": "/pricing/"
-    }
-  ],
-  "navGroups": [
-    {
-      "label": "Tools",
-      "items": [
-        {
-          "label": "Piano to MIDI",
-          "href": "/piano-sheet-to-midi/"
-        },
-        {
-          "label": "MuseScore PDF to MIDI",
-          "href": "/musescore-pdf-to-midi/"
-        },
-        {
-          "label": "PDF to MIDI",
-          "href": "/pdf-to-midi/"
-        },
-        {
-          "label": "PDF to MusicXML",
-          "href": "/pdf-to-musicxml/"
-        },
-        {
-          "label": "Sheet Music to Sound",
-          "href": "/sheet-music-to-sound/"
-        }
-      ]
-    }
-  ],
+  {
+    "label": "Convert",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
   "navMore": [],
   "design": {
+  "background": "#f4f2eb",
+  "surface": "#ffffff",
+  "text": "#102d26",
+  "accent": "#0e5a48",
+  "font": "Public Sans, sans-serif"
+},
+  "visual": {
+  "navigationModel": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "iconLanguage": "",
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [],
+  "typeScale": 1.25,
+  "headingWeight": 800,
+  "headingCase": "none",
+  "contentMeasure": 80,
+  "maxWidth": 1200,
+  "colors": {
     "background": "#f4f2eb",
     "surface": "#ffffff",
-    "text": "#20261f",
+    "text": "#102d26",
     "accent": "#0e5a48",
-    "font": "system-ui, sans-serif"
+    "secondary": "#467464",
+    "gradient": {
+      "angle": 165,
+      "from": "#d8e0d7",
+      "to": "#afc4ba"
+    },
+    "font": "Public Sans, sans-serif",
+    "headingFont": "Bitter, serif"
   },
-  "visual": {
-    "layoutArchetype": "A full-width spruce band stages the first screen's headline",
-    "navigationModel": "Header: mark left, Convert / Pricing / Contact grouped besid",
-    "heroComposition": "One compact Bitter headline line on the spruce band, then th",
-    "radiusFamily": "14px on the tool card and photographs, 10px on buttons, fiel",
-    "buttonGeometry": "48px tall primary, 10px corners, one flat spruce fill with w",
-    "surfaceTreatment": "Panels are flat white or one tone step off the cream ground;",
-    "backgroundTexture": "None: flat cream and flat spruce; the only drawn marks are t",
-    "dataDisplay": "Readouts (key, time signature, note count) as plain labelled",
-    "iconLanguage": "No icon tiles; single-weight 2px line only for the upload ar",
-    "sectionSequence": [
-      "tool",
-      "how-it-works",
-      "sample-output",
-      "closing"
-    ],
-    "density": "comfortable",
-    "motion": "subtle",
-    "motionMotifs": [
-      "the playhead travels the staff strip while playback runs and",
-      "result elements arrive with a short opacity rise when the st",
-      "presses answer within 150ms ease-out"
-    ],
-    "typeScale": 1.5,
-    "headingWeight": 600,
-    "headingCase": "none",
-    "contentMeasure": 70,
-    "maxWidth": 1180,
-    "colors": {
-      "background": "#f4f2eb",
-      "surface": "#ffffff",
-      "text": "#20261f",
-      "accent": "#0e5a48",
-      "secondary": "#8a5a12",
-      "gradient": {
-        "angle": 165,
-        "from": "#d8e0d7",
-        "to": "#afc4ba"
-      },
-      "font": "'Public Sans', 'Segoe UI', Arial, sans-serif",
-      "headingFont": "Bitter, Georgia, 'Times New Roman', serif"
-    },
-    "variantDefaults": {
-      "hero": "one compact display line, nothing else above the tool",
-      "tool": "one white workbench card: input left, result right, download",
-      "cards": "titled paragraphs on the surface tone, no icons",
-      "media": "framed photograph at column width, credit in small quiet typ",
-      "steps": "plain numbers at text size, one sentence each"
-    },
-    "aestheticDirection": "engraved staff paper",
-    "customDialect": {
-      "space": {
-        "related": 0.9,
-        "group": 1,
-        "section": 1.15
-      },
-      "headingTracking": "-0.01em",
-      "displayFloorBoost": 1,
-      "textureOpacity": 0,
-      "motion": {
-        "duration": 1,
-        "distance": 1,
-        "ease": "cubic-bezier(0.3,0,0.2,1)"
-      }
-    },
-    "firstScreenBrief": "",
-    "brandVoice": {
-      "headline": "Hear the page you're holding.",
-      "lede": "Drop in a photo or PDF of printed sheet music and download the MIDI and MusicXML — free, in your browser, no sign-up."
-    },
-    "signatureObject": "",
-    "subjectInventory": []
+  "variantDefaults": {
+    "tool": "",
+    "faq": ""
   },
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1.1,
+      "section": 1
+    },
+    "headingTracking": "-0.03em",
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 1,
+      "distance": 1,
+      "ease": "ease-out"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "What does this page sound like?",
+    "lede": "Hear your printed score in the browser and download the recognized notes as MIDI and MusicXML."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
   "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "hero"
+      },
+      {
+        "type": "group",
+        "variant": "同一白色转换框的输入与听校结果",
+        "children": [
+          {
+            "type": "tool",
+            "capability": "convert"
+          },
+          {
+            "type": "tool",
+            "variant": "只在识别完成后出现的听校谱行",
+            "capability": "listen"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "steps",
+            "source": "how-it-works",
+            "span": 8
+          },
+          {
+            "type": "media",
+            "source": "how-it-works",
+            "span": 4
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "source": "privacy-and-limits"
+      },
+      {
+        "type": "faq",
+        "source": "faq"
+      },
+      {
+        "type": "actions",
+        "source": "convert-now"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
     "root": {
       "type": "shell",
       "children": [
@@ -367,57 +523,20 @@
           "type": "nav"
         },
         {
-          "type": "hero",
-          "variant": "spruce band: one compact headline line, nothing else above t",
-          "emphasis": "lead"
+          "type": "hero"
         },
         {
-          "type": "tool",
-          "variant": "one white workbench card on the spruce band: drop well and f",
-          "source": "tool",
-          "capability": "omr-convert"
+          "type": "cards",
+          "source": "plans"
         },
         {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "steps",
-                  "variant": "plain numbers at text size, one sentence each",
-                  "source": "how-it-works"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "media",
-                  "variant": "framed photograph at column width, credit in small quiet typ",
-                  "source": "how-it-works"
-                }
-              ]
-            }
-          ]
+          "type": "table",
+          "source": "comparison",
+          "mobilePresentation": "cards"
         },
         {
-          "type": "group",
-          "source": "sample-output",
-          "children": [
-            {
-              "type": "media",
-              "variant": "small framed figure under the section heading",
-              "motion": "none"
-            },
-            {
-              "type": "cards",
-              "variant": "titled paragraphs on the surface tone, no icons"
-            }
-          ]
+          "type": "faq",
+          "source": "faq"
         },
         {
           "type": "footer"
@@ -425,561 +544,836 @@
       ]
     }
   },
-  "routeCompositions": {
-    "/pricing/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "one headline line plus the copy's one lede sentence",
-            "emphasis": "lead"
-          },
-          {
-            "type": "cards",
-            "variant": "plan cards side by side: Free, Pro (recommended, accent band",
-            "source": "plans"
-          },
-          {
-            "type": "table",
-            "variant": "four-row comparison, recommended column tinted, tabular figu",
-            "source": "comparison"
-          },
-          {
-            "type": "prose",
-            "variant": "one quiet trust line with the refund-policy link",
-            "source": "trust"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/contact/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "headline plus one lede line",
-            "emphasis": "lead"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "prose",
-                    "variant": "short before-you-send note under the form",
-                    "source": "include"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "titled paragraphs, no icons",
-                    "source": "what-to-write"
-                  },
-                  {
-                    "type": "cards",
-                    "variant": "same card family, quieter headings",
-                    "source": "limits"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/refund-policy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "source": "cancelling"
-          },
-          {
-            "type": "prose",
-            "source": "asking"
-          },
-          {
-            "type": "prose",
-            "source": "payment"
-          },
-          {
-            "type": "prose",
-            "source": "law"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/privacy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "source": "free-tier"
-          },
-          {
-            "type": "prose",
-            "source": "paid-tier"
-          },
-          {
-            "type": "prose",
-            "source": "payments"
-          },
-          {
-            "type": "prose",
-            "source": "analytics"
-          },
-          {
-            "type": "prose",
-            "source": "rights"
-          },
-          {
-            "type": "prose",
-            "source": "changes"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/terms/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "source": "scores"
-          },
-          {
-            "type": "prose",
-            "source": "accuracy"
-          },
-          {
-            "type": "prose",
-            "source": "use"
-          },
-          {
-            "type": "prose",
-            "source": "accounts"
-          },
-          {
-            "type": "prose",
-            "source": "liability"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "spruce band: one compact headline line, nothing else above t",
-            "emphasis": "lead"
-          },
-          {
-            "type": "tool",
-            "variant": "one white workbench card on the spruce band: drop well and f",
-            "source": "tool",
-            "capability": "omr-convert"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "steps",
-                    "variant": "plain numbers at text size, one sentence each",
-                    "source": "how-it-works"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "framed photograph at column width, credit in small quiet typ",
-                    "source": "how-it-works"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "source": "sample-output",
-            "children": [
-              {
-                "type": "media",
-                "variant": "small framed figure under the section heading",
-                "motion": "none"
-              },
-              {
-                "type": "cards",
-                "variant": "titled paragraphs on the surface tone, no icons"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
+  "/pdf-to-midi/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "convert"
+        },
+        {
+          "type": "tool",
+          "capability": "listen"
+        },
+        {
+          "type": "steps",
+          "source": "how-to"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "actions"
+        },
+        {
+          "type": "footer"
+        }
+      ]
     }
   },
+  "/pdf-to-musicxml/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "convert"
+        },
+        {
+          "type": "tool",
+          "capability": "listen"
+        },
+        {
+          "type": "steps",
+          "source": "how-to"
+        },
+        {
+          "type": "prose",
+          "source": "what-musicxml-gives"
+        },
+        {
+          "type": "prose",
+          "source": "source-file"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "actions"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/piano-sheet-to-midi/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "convert"
+        },
+        {
+          "type": "tool",
+          "capability": "listen"
+        },
+        {
+          "type": "steps",
+          "source": "how-to"
+        },
+        {
+          "type": "prose",
+          "source": "what-midi-gives"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "actions"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/sheet-music-to-sound/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "convert"
+        },
+        {
+          "type": "tool",
+          "capability": "listen"
+        },
+        {
+          "type": "prose",
+          "source": "what-you-hear"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "prose",
+          "source": "after-playback"
+        },
+        {
+          "type": "actions",
+          "source": "hear-it-now"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/musescore-pdf-to-midi/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "steps",
+          "source": "from-pdf-to-import"
+        },
+        {
+          "type": "table",
+          "source": "in-musescore"
+        },
+        {
+          "type": "prose",
+          "source": "when-to-use-this-tool"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "next-step"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "actions",
+          "variant": "真实联系表单 data-shipsite-contact 和发送回执"
+        },
+        {
+          "type": "prose",
+          "source": "what-to-write"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "prose",
+          "source": "expect"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "scores-stay-local"
+        },
+        {
+          "type": "prose",
+          "source": "what-the-site-stores"
+        },
+        {
+          "type": "prose",
+          "source": "cookies-and-tracking"
+        },
+        {
+          "type": "prose",
+          "source": "changes"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "using-the-site"
+        },
+        {
+          "type": "prose",
+          "source": "your-uploads"
+        },
+        {
+          "type": "prose",
+          "source": "payments"
+        },
+        {
+          "type": "prose",
+          "source": "no-affiliation"
+        },
+        {
+          "type": "prose",
+          "source": "liability"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "what-we-set"
+        },
+        {
+          "type": "prose",
+          "source": "stripe"
+        },
+        {
+          "type": "prose",
+          "source": "no-tracking"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund-policy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "cancelling"
+        },
+        {
+          "type": "prose",
+          "source": "refunds"
+        },
+        {
+          "type": "prose",
+          "source": "packs"
+        },
+        {
+          "type": "prose",
+          "source": "intro-offer"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "what-to-include"
+        },
+        {
+          "type": "prose",
+          "source": "when-to-expect-an-answer"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "group",
+          "variant": "同一白色转换框的输入与听校结果",
+          "children": [
+            {
+              "type": "tool",
+              "capability": "convert"
+            },
+            {
+              "type": "tool",
+              "variant": "只在识别完成后出现的听校谱行",
+              "capability": "listen"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "steps",
+              "source": "how-it-works",
+              "span": 8
+            },
+            {
+              "type": "media",
+              "source": "how-it-works",
+              "span": 4
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "privacy-and-limits"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "convert-now"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
   "capabilities": [],
   "toolSpecs": [
-    {
-      "id": "omr-convert",
-      "title": "Sheet music to MIDI converter",
-      "jtbd": "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes.",
-      "inputs": [
-        {
-          "id": "score",
-          "kind": "file",
-          "label": "Score photo, scan or PDF",
-          "required": true
+  {
+    "id": "convert",
+    "title": "Convert my sheet music",
+    "jtbd": "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes.",
+    "inputs": [
+      {
+        "id": "score",
+        "kind": "file",
+        "label": "Choose file",
+        "required": true,
+        "typical": {
+          "kind": "score",
+          "profile": "One printed page, 2 MB PNG or PDF",
+          "content": "printed score"
         }
-      ],
-      "output": {
-        "label": "MIDI and MusicXML downloads beside the staff-strip result"
-      },
-      "acceptance": [
-        {
-          "id": "basic",
-          "given": {},
-          "expect": [
-            {
-              "kind": "non-empty"
-            }
-          ],
-          "files": {
-            "score": {
-              "name": "score-sample.png",
-              "mimeType": "image/png",
-              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-            }
-          }
-        },
-        {
-          "id": "unreadable",
-          "given": {},
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "could not be read"
-            }
-          ],
-          "files": {
-            "score": {
-              "name": "blank.png",
-              "mimeType": "image/png",
-              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-            }
-          }
-        },
-        {
-          "id": "musicxml-export",
-          "given": {},
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "MusicXML"
-            }
-          ],
-          "files": {
-            "score": {
-              "name": "score-sample.png",
-              "mimeType": "image/png",
-              "base64": "aVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-            }
-          }
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The score is processed on the visitor's device and never uploaded. Free tier: 3 pages a month; printed scores only, handwriting is outside what the engine reads reliably."
-    }
-  ],
-  "runtimeRequirements": {
-    "requiresCapability": true,
-    "requiredCapabilityOperations": [],
-    "toolPromises": [
-      "Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes."
+      }
     ],
-    "requiresAuth": true,
-    "requiresBilling": true
+    "output": {
+      "label": "Download MIDI",
+      "description": "本地逐页识别，显示调号、拍号、音符数、播放及 Download MIDI 和 Download MusicXML，首次加载报实际字节与进度。"
+    },
+    "acceptance": [
+      {
+        "id": "staff",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "4 notes"
+          }
+        ],
+        "actions": [
+          {
+            "do": "upload",
+            "target": "score",
+            "fixture": "score-png"
+          },
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "success",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "download",
+            "target": "Download MIDI",
+            "type": "midi"
+          },
+          {
+            "do": "download",
+            "target": "Download MusicXML",
+            "type": "musicxml"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "同源加载识别库，谱页留在浏览器。"
   },
+  {
+    "id": "listen",
+    "title": "Play",
+    "jtbd": "Play the recognized notes of the uploaded page back in the visitor's browser with key, time signature and note count shown, so the visitor can check the result against the original before downloading.",
+    "inputs": [
+      {
+        "id": "score",
+        "kind": "file",
+        "label": "Choose file",
+        "required": true,
+        "typical": {
+          "kind": "score",
+          "profile": "One printed page, 2 MB PNG or PDF",
+          "content": "printed score"
+        }
+      }
+    ],
+    "output": {
+      "label": "Play",
+      "description": "同一识别结果的谱面和本地声音，显示 Key、Time 和音符数，播放时切换 Pause。"
+    },
+    "acceptance": [
+      {
+        "id": "hear",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "4 notes"
+          },
+          {
+            "kind": "contains",
+            "value": "Key:"
+          },
+          {
+            "kind": "contains",
+            "value": "Time:"
+          }
+        ],
+        "actions": [
+          {
+            "do": "upload",
+            "target": "score",
+            "fixture": "score-png"
+          },
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "success",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "click",
+            "target": "Play"
+          },
+          {
+            "do": "expect-audio"
+          },
+          {
+            "do": "click",
+            "target": "Pause"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "同源载入播放器，浏览器合成声音，不发送谱面。"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Given an image or PDF of printed sheet music, run optical music recognition in the visitor's browser and return a playable, downloadable MIDI file and a MusicXML file of the recognized notes.","Play the recognized notes of the uploaded page back in the visitor's browser with key, time signature and note count shown, so the visitor can check the result against the original before downloading."],"requiresAuth":true,"requiresBilling":true},
   "publicSalesAllowed": true,
-  "runtimePrivacy": {
-    "analytics": "aggregate",
-    "requiresConsent": false
-  },
-  "demandSelectionHash": "0d66755eb6e3b615bb4e50d9cf167d353caf3754e2dd7f18c46651cf22b8a61b",
+  "freeFirstLaunch": null,
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "4030a376bba3a4d1701e3a229a0a5589c91e6cd1cfbb5b4f0585740b754fe93f",
   "assetPlan": [
-    {
-      "path": "/images/score-at-the-piano.png",
-      "subject": "A hand turns pages of printed sheet music on an upright piano",
-      "purpose": "",
-      "alt": "Open sheet music on a stand beside a piano, a hand turning a page",
-      "source": "https://images.pexels.com/photos/18940652/pexels-photo-18940652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/",
-      "license": "pexels-license",
-      "attribution": "Галина Ласаева via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "sample-output",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Set at column width in a 14px-radius frame under the sample-output heading, photographer credit in small quiet type on the next line; the photograph sits in the",
-      "caption": "Printed scores like this one convert in a few seconds on the page."
-    },
-    {
-      "path": "/images/scoring-a-page.png",
-      "subject": "A woman at a digital keyboard with printed sheet music on the stand and a phone mounted to scan it",
-      "purpose": "",
-      "alt": "A keyboard player with printed sheet music on the stand and a phone mounted to photograph it",
-      "source": "https://images.pexels.com/photos/6670809/pexels-photo-6670809.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/a-woman-playing-an-electronic-keyboard-6670809/",
-      "license": "pexels-license",
-      "attribution": "Tima Miroshnichenko via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "how-it-works",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Framed at column width beside the three steps, credit in small quiet type"
-    },
-    {
-      "path": "/images/entities/pricing-pages-per-month.svg",
-      "subject": "Pages per month",
-      "purpose": "",
-      "alt": "Pages per month",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-pages-per-month",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-files-per-batch.svg",
-      "subject": "Files per batch",
-      "purpose": "",
-      "alt": "Files per batch",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-files-per-batch",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-autosaved-library.svg",
-      "subject": "Autosaved library",
-      "purpose": "",
-      "alt": "Autosaved library",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-autosaved-library",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-priority-support.svg",
-      "subject": "Priority email support",
-      "purpose": "",
-      "alt": "Priority email support",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-priority-support",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    }
-  ],
-  "recipeCss": ":root{--background:#f4f2eb;--surface:#ffffff;--surface-alt:#fbfaf5;--text:#20261f;--muted:#5b635b;--accent:#0e5a48;--accent-deep:#0b4a3b;--on-accent:#ffffff;--secondary:#8a5a12;--line:#ddd8c9;--radius:14px;--radius-btn:10px;--font-heading:'Bitter',Georgia,'Times New Roman',serif;--font-body:'Public Sans','Segoe UI',Arial,sans-serif;color-scheme:light}html{background:var(--background);color:var(--text);font-family:var(--font-body);line-height:1.6}h1,h2,h3{font-family:var(--font-heading);font-weight:600;line-height:1.15;letter-spacing:-0.01em}a{color:var(--accent)}:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}::selection{background:var(--accent);color:var(--on-accent)}.ss-tool{background:var(--surface);border-radius:var(--radius)}.ss-band{background:var(--accent);color:var(--on-accent)}.ss-drop{border:2px dashed var(--accent);background:var(--surface-alt)}button.ss-primary{background:var(--accent);color:var(--on-accent);border-radius:var(--radius-btn)}button.ss-primary:hover{background:var(--accent-deep)}button.ss-primary:active{background:#093d31}button.ss-primary[aria-disabled='true']{opacity:.55;cursor:not-allowed}.ss-btn-secondary{border:1.5px solid var(--accent);color:var(--accent);border-radius:var(--radius-btn);background:transparent}.ss-btn-secondary:hover{background:var(--surface-alt)}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
+  {
+    "path": "/images/score-at-the-piano.png",
+    "subject": "",
+    "purpose": "",
+    "alt": "A hand turning printed music at an upright piano",
+    "source": "https://images.pexels.com/photos/18940652/pexels-photo-18940652.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/",
+    "license": "pexels-license",
+    "attribution": "Галина Ласаева via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "how-it-works",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": ""
+  },
+  {
+    "path": "/images/entities/plan-free.svg",
+    "subject": "Free",
+    "purpose": "",
+    "alt": "Free",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-free",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-pro.svg",
+    "subject": "Pro",
+    "purpose": "",
+    "alt": "Pro",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-pro",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-pro-annual.svg",
+    "subject": "Pro yearly",
+    "purpose": "",
+    "alt": "Pro yearly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-pro-annual",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-studio.svg",
+    "subject": "Studio",
+    "purpose": "",
+    "alt": "Studio",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-studio",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-studio-annual.svg",
+    "subject": "Studio yearly",
+    "purpose": "",
+    "alt": "Studio yearly",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-studio-annual",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-packs.svg",
+    "subject": "Page packs",
+    "purpose": "",
+    "alt": "Page packs",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-packs",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/musicxml-in-musescore.svg",
+    "subject": "MusicXML",
+    "purpose": "",
+    "alt": "MusicXML",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "musicxml-in-musescore",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/midi-in-musescore.svg",
+    "subject": "MIDI",
+    "purpose": "",
+    "alt": "MIDI",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "midi-in-musescore",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#f4f2eb;--surface:#ffffff;--surface-alt:#e2f2ec;--accent:#0e5a48;--text:#102d26;--on-accent:#fff;--line:#467464;--radius:12px}body{margin:0;background:var(--background);color:var(--text);font-family:'Public Sans',sans-serif;line-height:1.6}h1,h2,h3,.ss-brand{font-family:Bitter,serif;font-weight:800;letter-spacing:-.03em;text-wrap:balance}.ss-hero{background:var(--accent);color:white;text-align:center}.ss-hero-intro p{margin-inline:auto}.ss-tool{background:white;color:var(--text);border-radius:16px}.ss-drop{background:var(--surface-alt);border:2px dashed var(--line);border-radius:10px}.ss-drop:hover,.ss-drop.drag-over{background:#c4e9db;border:2px solid var(--text)}button,.ss-primary,.ss-secondary{font:700 var(--step-0) 'Public Sans',sans-serif;background:var(--accent);color:white;border:2px solid transparent;border-radius:8px;cursor:pointer;transition:background-color .14s}.ss-secondary{background:white;color:var(--accent);border-color:currentColor}:is(button,.ss-primary,.ss-secondary):hover{background:#083c30;color:white}:is(button,.ss-primary,.ss-secondary):active{background:#041e19;color:white;transform:translateY(2px)}:is(button,.ss-primary,.ss-secondary):is(:disabled,[aria-disabled=true]){background:#d0e4dd;color:#38584e;opacity:1}button[aria-label=Pause]{background:#102d26}a{text-underline-offset:.22em}a:hover{text-decoration-thickness:3px}:focus-visible{outline:3px solid #996000;outline-offset:3px}.ss-hero :focus-visible{outline-color:white}.ss-tool :focus-visible{outline-color:#996000}input:not([type=file]),select,textarea{box-sizing:border-box;border:2px solid var(--line);border-radius:8px;accent-color:var(--accent)}:is(input,select,textarea):hover{border-color:var(--text)}[aria-invalid=true]{outline:2px solid #9d2335}progress{appearance:none;background:#d0e4dd;border:none}progress::-webkit-progress-bar{background:#d0e4dd}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}[data-tool-output][data-state=success]{animation:enter .2s ease-out}@keyframes enter{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-    "executableCapabilityIds": [
-      "omr-convert"
-    ],
-    "authE2E": true,
-    "billingE2E": false,
-    "backendMode": "WORKER_REQUIRED"
-  },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Bitter:wght@400;700&display=swap"
+  "executableCapabilityIds": [
+    "convert",
+    "listen"
   ],
+  "authE2E": true,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Bitter:wght@400;700&display=swap"],
   "ogImage": "/images/score-at-the-piano.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-    {
-      "title": "Tool",
-      "links": [
-        {
-          "label": "Convert sheet music",
-          "href": "/"
-        },
-        {
-          "label": "Piano sheet to MIDI",
-          "href": "/piano-sheet-to-midi/"
-        },
-        {
-          "label": "MuseScore PDF to MIDI",
-          "href": "/musescore-pdf-to-midi/"
-        },
-        {
-          "label": "PDF to MIDI",
-          "href": "/pdf-to-midi/"
-        },
-        {
-          "label": "PDF to MusicXML",
-          "href": "/pdf-to-musicxml/"
-        },
-        {
-          "label": "Sheet Music to Sound",
-          "href": "/sheet-music-to-sound/"
-        }
-      ]
-    },
-    {
-      "title": "Plans",
-      "links": [
-        {
-          "label": "Pricing",
-          "href": "/pricing/"
-        },
-        {
-          "label": "Refund policy",
-          "href": "/refund-policy/"
-        }
-      ]
-    },
-    {
-      "title": "Help",
-      "links": [
-        {
-          "label": "Contact",
-          "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Legal",
-      "links": [
-        {
-          "label": "Privacy policy",
-          "href": "/privacy/"
-        },
-        {
-          "label": "Terms of service",
-          "href": "/terms/"
-        }
-      ]
-    }
-  ],
-  "footerNote": "Questions about a conversion or a subscription: hello@sheetmusictomidi.org. Sheet Music to MIDI is an independent site and is not affiliated with Audiveris, ScanScore, Songscription, Soundslice or PlayScore.",
-  "analyticsTags": {
-    "ga4": "G-ZWRKV6HG8K",
-    "clarity": "zpmm1c9gqw",
-    "cloudflare": "2efe7115748040a7a0414d0afa8c02de",
-    "gtm": "GTM-NWL95SZC",
-    "plausible": {
-      "src": "https://plausible.shipsolo.io/js/script.js",
-      "domain": "sheetmusictomidi.org"
-    }
+  {
+    "title": "Convert",
+    "links": [
+      {
+        "label": "Sheet Music to MIDI",
+        "href": "/"
+      },
+      {
+        "label": "PDF to MIDI",
+        "href": "/pdf-to-midi/"
+      },
+      {
+        "label": "PDF to MusicXML",
+        "href": "/pdf-to-musicxml/"
+      },
+      {
+        "label": "Piano to MIDI",
+        "href": "/piano-sheet-to-midi/"
+      },
+      {
+        "label": "Score Playback",
+        "href": "/sheet-music-to-sound/"
+      }
+    ]
+  },
+  {
+    "title": "Help",
+    "links": [
+      {
+        "label": "MuseScore Guide",
+        "href": "/musescore-pdf-to-midi/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Request a refund",
+        "href": "/refund/"
+      }
+    ]
+  },
+  {
+    "title": "Policies",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refund-policy/"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies/"
+      }
+    ]
   }
+],
+  "footerNote": "Sheet Music to MIDI is independent and is not affiliated with MuseScore or Audiveris."
 }

@@ -4,10 +4,14 @@
     "/images/scoring-a-page.png",
     "/images/vision-manifest.json",
     "/images/worn-photocopy.png",
-    "/images/entities/pricing-pages-per-month.svg",
-    "/images/entities/pricing-files-per-batch.svg",
-    "/images/entities/pricing-autosaved-library.svg",
-    "/images/entities/pricing-priority-support.svg"
+    "/images/entities/plan-free.svg",
+    "/images/entities/plan-pro.svg",
+    "/images/entities/plan-pro-annual.svg",
+    "/images/entities/plan-studio.svg",
+    "/images/entities/plan-studio-annual.svg",
+    "/images/entities/plan-packs.svg",
+    "/images/entities/musicxml-in-musescore.svg",
+    "/images/entities/midi-in-musescore.svg"
   ],
   "missing": []
 }

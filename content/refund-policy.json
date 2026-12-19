@@ -1,43 +1,35 @@
 {
-  "title": "Refund Policy — Sheet Music to MIDI",
-  "description": "How cancellations and refunds work for Sheet Music to MIDI subscriptions, paid through Waffo.",
-  "h1": "Refund policy",
-  "heroText": "This page explains when a refund is given and how to ask for one. Payments and refunds run through Waffo; this site never sees your card number.",
+  "title": "Sheet Music to MIDI – Refund & Cancellation Policy",
+  "description": "How refunds and cancellations work on Sheet Music to MIDI: cancelling a subscription, one-time page packs, and how to ask for a refund through the contact form.",
+  "h1": "Refund & Cancellation Policy",
+  "heroText": "Short version: you can cancel a subscription anytime, one-time packs never expire, and if a purchase went wrong we make it right. The details are below.",
   "ctas": [],
   "sections": [
     {
       "id": "cancelling",
-      "title": "Cancelling",
-      "body": "You can cancel a subscription at any time. Your plan stays active until the end of the period you already paid for, then stops renewing. Cancelling alone does not refund periods already underway."
+      "title": "Cancelling a subscription",
+      "body": "Cancel anytime. Cancelling stops the next renewal charge and keeps your plan working to the end of the period you already paid for. Current plan prices and what each one includes are on the [pricing page](/pricing/)."
     },
     {
-      "id": "asking",
+      "id": "refunds",
       "title": "Asking for a refund",
-      "body": "Refund requests are handled case by case through the [contact form](/contact/). Charges made in error, duplicate charges and charges after a cancellation are refunded. Other cases — for example a plan bought and heavily used — are decided on their own facts; the recognition engine is the same on every plan, and a paid plan does not promise a better conversion quality, which is worth knowing before you subscribe."
+      "body": "If a charge was wrong, doubled, or the tool failed you in a way the playback check could not have caught, ask for a refund through the form on the [contact page](/contact/). Include the email used at checkout and the plan or pack you bought. We review each request and refund through Stripe where it is fair. Requests from accounts that never used the plan at all are approved fastest."
     },
     {
-      "id": "payment",
-      "title": "How a refund is paid",
-      "body": "Approved refunds are issued through Waffo to the original payment method. Depending on your bank, the amount appears within a few business days."
+      "id": "packs",
+      "title": "One-time page packs",
+      "body": "Page packs are one-time purchases whose pages do not expire, so they are not refunded for simply going unused. If a pack was bought by mistake or double-charged, write to us through the contact form and we will sort it out."
     },
     {
-      "id": "law",
-      "title": "Your statutory rights",
-      "body": "Nothing here limits rights you have under the law that applies to your purchase."
+      "id": "intro-offer",
+      "title": "The first-month offer",
+      "body": "New customers' discounted first month bills like any other month: after it ends the plan renews at the regular monthly price shown beside it at checkout. Cancelling before the renewal avoids the next charge. The exact prices are on the [pricing page](/pricing/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Refund policy",
-        "url": "https://site.example/refund-policy/",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "Sheet Music to MIDI"
-        }
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Refund & Cancellation Policy",
+    "url": "https://sheetmusictomidi.org/refund-policy/"
   }
 }

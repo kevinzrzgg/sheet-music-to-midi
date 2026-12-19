@@ -1,73 +1,82 @@
 {
-  "title": "Sheet Music to Sound — Hear It Play Free Online",
-  "description": "Upload a page of sheet music and hear it play in your browser. The recognised notes sound on the page, then download MIDI and MusicXML free, no signup.",
-  "h1": "Sheet music to sound: hear the page you scanned",
-  "heroText": "Upload a page of sheet music and hear the recognised notes play right here — before you download anything.",
-  "ctas": [],
+  "title": "Sheet Music to MIDI – Sheet Music to Sound, Free Playback",
+  "description": "Upload a page of printed music and hear it played back in your browser, with the key, time signature and note count shown. Then download the MIDI and MusicXML files.",
+  "h1": "Sheet music to sound: hear your score play back",
+  "heroText": "Drop in a page of printed music and this page plays it back as MIDI, right in your browser. You hear which notes were recognized, see the key, time signature and note count, and check the reading against the original before you download anything. No sign-up, and nothing is uploaded — the whole conversion runs on your device.",
+  "ctas": [
+    {
+      "label": "Play back a score now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the free allowance",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "hear-it-first",
-      "title": "Hear it before you download",
-      "body": "Most pages for this search describe a converter. This one hands you the converter: upload a page of music above and the recognised notes sound on this page, on the spot. That's a check no ranking page for this search lets you make — you don't have to trust a screenshot, you judge the result with your own ears."
-    },
-    {
-      "id": "converter",
-      "title": "Choose a page of music",
-      "body": "The converter sits right above this text. Drop in a PDF of printed music or a photo of a page from a score book. Recognition runs in your browser — no account, no sign-up, no install. When it finishes, the result is ready to play and ready to download, and nothing has left your device."
-    },
-    {
       "id": "what-you-hear",
-      "title": "What you hear: the recognised notes, played back",
-      "body": "After conversion, the page plays the recognised result directly — the notes the engine found, sounded through your device. This is the honest check of the conversion: if the playback sounds like the piece you scanned, the recognition is good; if a passage sounds off, you know where to look before you commit to a file."
+      "title": "What the playback shows",
+      "body": "The playback is there to answer one question: did the reading get it right? While the score plays, the page shows the key it detected, the time signature and how many notes it recognized. Follow along with your original and you will hear a wrong pitch, a missing bar or a rhythm the reader miscounted immediately."
     },
     {
-      "id": "from-sound-to-files",
-      "title": "From sound to files: MIDI and MusicXML",
-      "body": "When the playback sounds right, download the same recognition as a MIDI file and a MusicXML export — both downloads are free and included. MIDI takes the notes to your DAW or player; MusicXML carries the notation itself into MuseScore, Sibelius, Finale, Dorico and the rest. If your source is a PDF and notation is the goal, [PDF to MusicXML](/pdf-to-musicxml/) covers that job directly; if a playable MIDI file is all you're after, the [PDF to MIDI guide](/pdf-to-midi/) walks through it. And when the page is a two-stave piano score, the [piano sheet to MIDI page](/piano-sheet-to-midi/) is the variant that puts each hand on its own track.",
+      "id": "limits",
+      "title": "What the reading handles well",
+      "body": "The recognition follows the same optical music recognition approach as the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine (AGPL-3.0): it locates staff lines, noteheads and rhythm symbols on the page and turns them into playable data. It is tuned for printed sheet music — a clean scan or a photo taken straight over the page, evenly lit. Handwritten scores, heavy photocopies and pages with dense markup are where misread notes show up. That is exactly why the playback comes before the download: hear it, compare it, and only keep the files when the reading matches. All of this happens locally in your browser; the page never sends your score anywhere.",
       "items": [
         {
-          "title": "MIDI",
-          "body": "Note and timing data your DAW, player or practice app can use as-is."
+          "title": "Printed scores read best",
+          "body": "Engraved sheet music, clean scans and sharp phone photos give the clearest reading. Tidy lighting and a straight angle matter more than a fancy scanner."
         },
         {
-          "title": "MusicXML",
-          "body": "Staves, clefs, rests and beaming, so the score arrives in your notation software as editable notation."
+          "title": "Handwriting is unreliable",
+          "body": "Handwritten notation and worn photocopies produce wrong pitches and missed bars often enough that you should always check the playback first."
+        },
+        {
+          "title": "Nothing leaves your device",
+          "body": "The conversion and the playback both run in your browser. No upload, no account, no server copy of your score."
         }
       ]
     },
     {
-      "id": "clean-scores",
-      "title": "Clean printed scores sound best",
-      "body": "Honest expectation-setting, before you upload:",
-      "items": [
-        {
-          "title": "Clean printed pages play back truest",
-          "body": "A straight, well-lit scan or photo of printed music — even page, clear noteheads — is what the recognition handles best."
-        },
-        {
-          "title": "Crumpled, handwritten or dim pages are harder",
-          "body": "Wrinkled paper, handwriting and poor lighting confuse recognition. The playback is where you find out: it sounds exactly as good as the read was."
-        }
-      ]
+      "id": "after-playback",
+      "title": "After the playback: the files",
+      "body": "When the reading checks out, download the result as two files. The MIDI file plays anywhere — drop it into your [DAW](/pdf-to-midi/) to edit tempo, instruments and individual parts. The MusicXML file opens in MuseScore and most notation programs, so you can correct the odd wrong note by hand and reprint the score ([PDF to MusicXML](/pdf-to-musicxml/) explains that route in detail). Piano players get a dedicated walk-through on [piano sheet music to MIDI](/piano-sheet-to-midi/)."
     },
     {
-      "id": "questions",
-      "title": "Questions",
-      "body": "Still deciding? [Hear a page of yours](#converter) — upload it above and press play."
+      "id": "hear-it-now",
+      "title": "Hear your score",
+      "body": "The converter is at the top of this page — drop a page in and listen."
     }
   ],
   "faq": [
     {
-      "question": "Does the sound play before I download anything?",
-      "answer": "Yes. A play button appears with the recognised result, so listening comes before saving, not after."
+      "question": "Will the playback sound like a real recording of the piece?",
+      "answer": "No. It is a plain piano sound built from the recognized notes, so you can check pitches, rhythm and bar lines. It does not reproduce a performance's dynamics, pedal or phrasing. Think of it as a proof-listen, not a rendition."
     },
     {
-      "question": "What file types can I upload?",
-      "answer": "A PDF of printed music, or a photo or scan of a printed page as a JPG or PNG."
+      "question": "Do I need an account to hear a score played back?",
+      "answer": "No. Playback and downloads work without sign-up, and a monthly free allowance covers trying the tool. The [pricing page](/pricing/) lists what the free allowance includes and what the paid plans add."
     },
     {
-      "question": "Where does the sound come from?",
-      "answer": "Your browser generates it from the notes the recognition found — there's no recording of your page and no audio file, just the recognised notation sounded on your device."
+      "question": "Can I get sheet music to sound from a photo I took with my phone?",
+      "answer": "Yes, if the photo is sharp, straight-on and evenly lit. Poor light, a slanted page or glare on the paper is the most common cause of wrong notes, so reshoot the page if the playback sounds off."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Sheet Music to MIDI",
+        "url": "https://sheetmusictomidi.org/sheet-music-to-sound/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (runs in the browser)",
+        "description": "Play a page of printed sheet music back as MIDI in your browser, check the recognized notes, then download the MIDI and MusicXML files.",
+        "browserRequirements": "Requires a modern desktop or mobile browser."
+      }
+    ]
+  }
 }

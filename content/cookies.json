@@ -1,0 +1,30 @@
+{
+  "title": "Sheet Music to MIDI – Cookie Policy",
+  "description": "What cookies sheetmusictomidi.org uses: sign-in sessions and Stripe checkout cookies. Score conversion and playback use none, because they run in your browser.",
+  "h1": "Cookie Policy",
+  "heroText": "This site sets as few cookies as a working site can. Converting and playing back scores sets none at all, because both run in your browser.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-we-set",
+      "title": "Cookies we set",
+      "body": "If you create an account, we set a session cookie so you stay signed in. That is the only cookie the site itself sets. If you never sign in, you browse with no cookies from us."
+    },
+    {
+      "id": "stripe",
+      "title": "Cookies from Stripe",
+      "body": "Payments are handled by Stripe. During checkout Stripe may set its own cookies to process the payment securely and prevent fraud. Those cookies are governed by [Stripe's privacy policy](https://stripe.com/privacy), not by us."
+    },
+    {
+      "id": "no-tracking",
+      "title": "No tracking",
+      "body": "We run no advertising cookies and no third-party analytics that follow you across sites. Your scores never reach our servers — conversion and playback happen in your browser — so there is nothing about your sheets to track. See the [privacy policy](/privacy/) for the full picture, or [contact us](/contact/) about this policy."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "url": "https://sheetmusictomidi.org/cookies/"
+  }
+}

@@ -1,214 +1,183 @@
 {
-  "title": "Sheet music to MIDI converter pricing — Free, Pro and Studio plans",
-  "description": "Free conversions with no sign-up, or upgrade for more pages a month, batch uploads and an autosaved library. Pro starts at $1 for your first month.",
-  "h1": "Plans and pricing",
-  "heroText": "Three ways to pay for printed scores turned into MIDI and MusicXML: use it free, or subscribe to Pro or Studio (monthly or annual). Every option runs the same recognition engine — the difference is how much you convert and what the site keeps for you.",
+  "title": "Sheet Music to MIDI Pricing – Free, Pro & Page Packs",
+  "description": "A free monthly allowance to try, Pro and Studio subscriptions for volume, and one-time page packs. Prices and limits, plainly.",
+  "h1": "Sheet Music to MIDI pricing",
+  "heroText": "These plans are for people who convert printed music regularly. The free tool needs no account; sign up only when you want more pages, bigger PDFs, or a one-time pack.",
   "ctas": [
     {
-      "label": "Convert free",
-      "href": "/",
-      "primary": false
-    },
-    {
-      "label": "Start Pro — $1 first month",
-      "href": "/api/pay/checkout?plan=pro",
+      "label": "Start Pro for $1",
+      "href": "/pricing/",
       "primary": true,
       "action": "checkout",
-      "product": "pro",
-      "provider": "waffo"
+      "product": "pro"
     },
     {
-      "label": "Get Studio",
-      "href": "/api/pay/checkout?plan=studio",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "waffo"
+      "label": "Convert for free first",
+      "href": "/",
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "plans",
-      "title": "Choose your plan",
-      "body": "",
+      "title": "Plans and page packs",
+      "body": "Pick a monthly or yearly plan, or buy pages once when you only need a few extra.",
       "items": [
         {
-          "title": "Free — try it out",
-          "body": "$0. 3 pages a month, one file at a time, full MIDI and MusicXML downloads, no sign-up."
+          "title": "Free",
+          "body": "$0. Up to 3 pages a month, PDFs of 1 page, MIDI and MusicXML downloads. No sign-up."
         },
         {
-          "title": "Pro — for weekly scorers · Recommended",
-          "body": "60 pages a month, batch uploads of up to 10 files, and a library that saves every conversion automatically."
+          "title": "Pro",
+          "body": "$1 for your first month (new customers, then $5/mo). 30 pages a month, PDFs up to 12 pages — multi-page scores without splitting them."
         },
         {
-          "title": "Studio — for teachers and ensembles",
-          "body": "200 pages a month, batch uploads of up to 40 files, the autosaved library, and priority email support."
+          "title": "Pro yearly",
+          "body": "$4.08/mo, billed $49 yearly. Save 18% against monthly billing. Same 30 pages a month, PDFs up to 12 pages."
         },
         {
-          "title": "Credit pack — pay once, no subscription",
-          "body": "A one-time purchase of 25 pages for the visitor who converts a few times a year: spend them whenever a heavy score comes up."
+          "title": "Studio",
+          "body": "$12/mo. 120 pages a month, PDFs up to 40 pages — a whole piece in one file."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "$9.92/mo, billed $119 yearly. Save 17% against monthly billing. Same 120 pages a month, PDFs up to 40 pages."
+        },
+        {
+          "title": "10-page pack",
+          "body": "$4 one-time. Converts files up to 12 pages, no subscription."
+        },
+        {
+          "title": "40-page pack",
+          "body": "$12 one-time. Converts files up to 12 pages, no subscription."
+        },
+        {
+          "title": "100-page pack",
+          "body": "$25 one-time. Converts files up to 40 pages — a whole long piece. No subscription."
+        },
+        {
+          "title": "Payments",
+          "body": "Checkout is hosted by our payment provider with verified payment methods. Card details are held there, never on this site."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "What differs between plans",
-      "body": "Only these rows change from plan to plan.",
+      "title": "What separates the plans",
+      "body": "The numbers that decide between them.",
       "table": {
-        "caption": "Plan comparison",
+        "caption": "Plan limits at a glance",
         "columns": [
-          "Free",
-          "Pro",
-          "Studio",
-          "Credit pack"
+          "Plan",
+          "Pages a month",
+          "Pages per PDF",
+          "Billing"
         ],
         "rows": [
           {
             "cells": [
-              "Pages per month",
+              "Free",
               "3",
-              "60",
-              "200",
-              "25 (one-time)"
-            ],
-            "status": "working",
-            "recordKey": "pricing-pages-per-month",
-            "observedAt": "2026-12-08"
-          },
-          {
-            "cells": [
-              "Files per batch",
               "1",
-              "10",
+              "$0"
+            ],
+            "status": "working",
+            "recordKey": "plan-free"
+          },
+          {
+            "cells": [
+              "Pro",
+              "30",
+              "12",
+              "$1 first month, then $5/mo"
+            ],
+            "status": "working",
+            "recordKey": "plan-pro"
+          },
+          {
+            "cells": [
+              "Pro yearly",
+              "30",
+              "12",
+              "$49/yr"
+            ],
+            "status": "working",
+            "recordKey": "plan-pro-annual"
+          },
+          {
+            "cells": [
+              "Studio",
+              "120",
               "40",
-              "1"
+              "$12/mo"
             ],
             "status": "working",
-            "recordKey": "pricing-files-per-batch",
-            "observedAt": "2026-12-08"
+            "recordKey": "plan-studio"
           },
           {
             "cells": [
-              "Autosaved library",
-              "—",
-              "Included",
-              "Included",
-              "—"
+              "Studio yearly",
+              "120",
+              "40",
+              "$119/yr"
             ],
             "status": "working",
-            "recordKey": "pricing-autosaved-library",
-            "observedAt": "2026-12-08"
+            "recordKey": "plan-studio-annual"
           },
           {
             "cells": [
-              "Priority email support",
-              "—",
-              "Included",
-              "Included",
-              "—"
+              "Page packs",
+              "one-time",
+              "12 (40 for the 100-page pack)",
+              "$4 / $12 / $25"
             ],
             "status": "working",
-            "recordKey": "pricing-priority-support",
-            "observedAt": "2026-12-08"
-          },
-          {
-            "cells": [
-              "Pages never expire",
-              "—",
-              "—",
-              "—",
-              "Yes"
-            ],
-            "status": "working",
-            "recordKey": "pricing-pages-never-expire",
-            "observedAt": "2026-12-08"
+            "recordKey": "plan-packs"
           }
-        ]
+        ],
+        "lastCheckedAt": "2026-12-19"
       }
     },
     {
-      "id": "trust",
-      "title": "Trust",
-      "body": "Secure checkout by Waffo · Cancel anytime · [Refund policy](/refund-policy/)"
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The four things buyers ask before checkout."
     }
   ],
   "faq": [
     {
-      "question": "How am I billed?",
-      "answer": "Monthly plans renew each month and yearly plans once a year, through the payment provider's checkout. Your card details go to the payment provider, never to this site."
+      "question": "What happens when I use up my monthly pages?",
+      "answer": "The allowance resets at the start of each month. If you need extra pages before then, a one-time page pack covers the gap without changing your plan."
     },
     {
-      "question": "Can I cancel?",
-      "answer": "Yes, any time. Your plan stays active to the end of the period you paid for, then simply stops renewing."
+      "question": "Can I cancel my subscription?",
+      "answer": "Yes, any time, and you keep what you paid for until the end of that billing period. What can and cannot be refunded is set out on the [refund page](/refund-policy/)."
     },
     {
-      "question": "How do refunds work?",
-      "answer": "Send a request through the [contact form](/contact/); requests are handled case by case and paid back to your original payment method. The details are in our [refund policy](/refund-policy/)."
+      "question": "How does the $1 first month work?",
+      "answer": "New customers pay $1 for the first month of Pro, then the regular $5/mo unless you cancel before it renews. The same figure appears at checkout, so the price you see is the price you pay."
     },
     {
-      "question": "Do paid plans improve recognition quality?",
-      "answer": "No. Every plan runs the same recognition engine, free included. Paid plans add monthly pages, batch size, the autosaved library and support."
-    },
-    {
-      "question": "What happens when I reach my monthly page allowance?",
-      "answer": "New conversions pause until your allowance resets at the start of the next month. Files you have already converted stay yours to play and download."
+      "question": "Do I need an account to use the free tool?",
+      "answer": "No. The free allowance works without signing up. An account is only needed to buy a plan or a pack, and a [billing question](/contact/) can be sent through the contact form."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Plans and pricing",
-        "url": "https://site.example/pricing/",
-        "isPartOf": {
-          "@type": "WebSite",
-          "name": "Sheet Music to MIDI"
-        }
-      },
-      {
-        "@type": "Product",
-        "name": "Sheet Music to MIDI Pro and Studio plans",
-        "description": "Paid plans for the Sheet Music to MIDI converter: 60 or 200 pages a month, batch uploads, autosaved library.",
-        "brand": {
-          "@type": "Organization",
-          "name": "Sheet Music to MIDI"
-        },
-        "offers": [
-          {
-            "@type": "Offer",
-            "name": "Pro",
-            "price": "6.00",
-            "priceCurrency": "USD",
-            "description": "$1 for the first month for new customers, then $6/mo. 60 pages a month, batch of 10, autosaved library.",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Pro yearly",
-            "price": "60.00",
-            "priceCurrency": "USD",
-            "description": "Billed $60 yearly ($5/mo equivalent, 2 months free).",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "15.00",
-            "priceCurrency": "USD",
-            "description": "200 pages a month, batch of 40, autosaved library, priority email support.",
-            "url": "https://site.example/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio yearly",
-            "price": "150.00",
-            "priceCurrency": "USD",
-            "description": "Billed $150 yearly ($12.50/mo equivalent, 2 months free).",
-            "url": "https://site.example/pricing/"
-          }
-        ]
-      }
-    ]
+    "@type": "Product",
+    "name": "Sheet Music to MIDI plans",
+    "description": "Free monthly allowance, Pro and Studio subscriptions, and one-time page packs for converting printed sheet music to MIDI and MusicXML.",
+    "url": "https://sheetmusictomidi.org/pricing/",
+    "brand": {
+      "@type": "Brand",
+      "name": "Sheet Music to MIDI"
+    },
+    "offers": {
+      "@type": "AggregateOffer",
+      "lowPrice": "0",
+      "highPrice": "119",
+      "priceCurrency": "USD",
+      "offerCount": "8"
+    }
   }
 }
