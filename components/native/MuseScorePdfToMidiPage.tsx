@@ -18,7 +18,7 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 }
 
 /** The two routes, as the guide sets them out — one filled block per route,
-    stacked so their text reads in Section's 20rem aside column. */
+    sitting side by side under the hero prose on the full feature line. */
 function RoutesFigure() {
   const routes: Array<{ name: string; facts: Array<[string, string]> }> = [
     {
@@ -70,13 +70,12 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
     <div className="ss-page">
       <SiteHeader config={config} currentPath={PATH} />
       <main id="main">
-        {/* The guide's hero: the two routes' table beside the prose, so the
-            first screen never leaves an empty half (Section's aside). */}
+        {/* The guide's hero: prose first, then the two routes' table across
+            the full feature line, so no narrow column is left empty. */}
         <Section
           level={1}
           className="page-hero"
           title={content.h1}
-          aside={<RoutesFigure />}
         >
           <p className="lead"><Md text={content.heroText} /></p>
           {ctas.length ? (
@@ -89,6 +88,7 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
               ))}
             </p>
           ) : null}
+          <RoutesFigure />
         </Section>
 
         {sections.map((section) => (

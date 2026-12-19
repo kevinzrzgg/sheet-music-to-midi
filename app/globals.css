@@ -580,12 +580,11 @@ a[data-prose-link],
 .ss-diagram-figure svg { width: 100%; height: auto; display: block; background: #f4f2eb; border-radius: 8px; border: 1px solid var(--line, #ddd); }
 .ss-diagram-figure figcaption { font-size: var(--type-small); color: var(--muted); margin-top: 8px; }
 
-/* The MuseScore guide's hero aside: the two routes, one filled block each,
-   stacked so their text reads in the kit's 20rem aside column. */
-.routes-figure { margin: 0; }
-.routes-figure figcaption { font-size: var(--type-small); color: var(--muted); margin: 0 0 10px; }
+/* The MuseScore guide's hero figure: the two routes, one filled block each,
+   side by side across the hero's full feature line. */
+.routes-figure { margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
+.routes-figure figcaption { grid-column: 1 / -1; font-size: var(--type-small); color: var(--muted); margin: 0 0 10px; }
 .routes-figure-route { background: var(--surface-alt, #fbfaf5); border-radius: 8px; padding: 14px 16px; }
-.routes-figure-route + .routes-figure-route { margin-top: 12px; }
 .routes-figure-name { margin: 0 0 8px; font-weight: 600; color: var(--accent); font-size: var(--type-body-s); }
 .routes-figure-route dl { margin: 0; font-size: var(--type-small); }
 .routes-figure-route dl > div + div { margin-top: 6px; }
