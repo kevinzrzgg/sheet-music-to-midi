@@ -30,9 +30,39 @@
       ]
     },
     {
-      "id": "scanned-vs-exported",
-      "title": "Scanned PDFs and exported PDFs",
-      "body": "A scanned PDF is a picture of the page, so the converter reads the staff lines the way it reads a photo. An exported PDF from notation software is usually cleaner: straight staves, even contrast, and fewer smudges. Both can become MIDI here. A text-only PDF with no music on the page cannot, because there is no notation to read."
+      "id": "scanned-or-exported",
+      "title": "Scanned or exported PDF: which should you use?",
+      "body": "This PDF to MIDI converter reads both. An exported PDF comes straight out of notation software — MuseScore, Sibelius, Finale — so the staves are straight, the contrast is even and the noteheads are crisp. A scanned PDF is a picture of paper, so the converter reads its staff lines the way it reads a photo. When you still hold the notation file, export a PDF and drop that in. When all you have is paper, scan or photograph the page flat in even light and convert PDF to MIDI from that. A text-only PDF with no music on the page cannot convert, because there is no notation to read.",
+      "items": [
+        {
+          "title": "Exported PDF",
+          "body": "Drawn by notation software: straight staves, even ink, exact spacing. The cleanest input for the converter."
+        },
+        {
+          "title": "Scanned PDF",
+          "body": "A picture of the page: tilt, gray toner, smudges. Converts fine when the staves stay readable — flat, straight and at about 300 dpi."
+        }
+      ]
+    },
+    {
+      "id": "same-bars-two-pdfs",
+      "title": "Same bars, two PDFs: what to listen for",
+      "body": "You can run this comparison yourself on any score you still hold as a notation file. Export a PDF of the page from your notation program, then print that exact page, scan it flat at about 300 dpi and save the scan as PDF too. Convert both files on this page, play each result with the page's play control, and compare each against the score you already know. Listen at fixed points rather than in general — the table below is the check list. The exported PDF should agree with the score at every point; where the scanned PDF differs, that difference is exactly what the next section helps you fix — or patch in the MIDI after you download it."
+    },
+    {
+      "id": "rescan-or-edit",
+      "title": "When to rescan and when to edit the notes",
+      "body": "A defect from the scan repeats; a recognition slip is isolated. Where the same kind of error comes back on every system, the source is the problem: rescan the page flat, straight and at higher contrast and convert again, rather than patching the MIDI bar by bar. Where the error is one wrong pitch in one bar with the rest of the system correct, that is an isolated note edit: download the MIDI and change it in your DAW, or take the MusicXML from the same result and fix the note in a notation editor (the [PDF to MusicXML page](/pdf-to-musicxml/) covers that export).",
+      "items": [
+        {
+          "title": "Rescan when the defect repeats",
+          "body": "Every tie re-strikes, the bass line lands late on all systems, or one voice drops out from a bar onward because its staff sat close to the page edge. Fix the scan, not the notes."
+        },
+        {
+          "title": "Edit the notes when it is isolated",
+          "body": "One wrong pitch, one missing rest, one accidental in an otherwise correct system. Download the MIDI and correct that note in your DAW or notation editor."
+        }
+      ]
     },
     {
       "id": "parts-to-tracks",

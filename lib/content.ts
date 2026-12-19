@@ -116,13 +116,18 @@ const VISITOR_PIPELINE_SENTENCE = /\b(?:validation[- ]preview|bounded(?: validat
 function destutterHeading(value: string): string {
   const words = value.trim().split(/\s+/);
   if (words.length < 4) return value.trim();
+  // Only an adjacent repeat is a draft stutter ("How to convert How to
+  // convert"). A phrase recurring later in a heading is normal parallel
+  // wording, not a stutter: "When to rescan and when to edit the notes" and
+  // "Convert PDF to MIDI Free Online" both repeat a short phrase on purpose,
+  // and stripping the second occurrence deleted real copy (and the page's
+  // keyword) at render time.
   for (let n = Math.min(4, Math.floor(words.length / 2)); n >= 2; n -= 1) {
-    for (let i = 0; i + n < words.length; i += 1) {
+    for (let i = 0; i + 2 * n <= words.length; i += 1) {
       const phrase = words.slice(i, i + n).map((word) => word.toLowerCase()).join(" ");
-      for (let j = i + n; j + n <= words.length; j += 1) {
-        if (words.slice(j, j + n).map((word) => word.toLowerCase()).join(" ") === phrase) {
-          return [...words.slice(0, j), ...words.slice(j + n)].join(" ");
-        }
+      const j = i + n;
+      if (words.slice(j, j + n).map((word) => word.toLowerCase()).join(" ") === phrase) {
+        return [...words.slice(0, j), ...words.slice(j + n)].join(" ");
       }
     }
   }
