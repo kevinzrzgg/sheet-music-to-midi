@@ -142,7 +142,21 @@
     {
       "id": "after-playback",
       "title": "After the playback: the files",
-      "body": "When the reading checks out, download the result as two files. The MIDI file plays anywhere — drop it into your [DAW](/pdf-to-midi/) to edit tempo, instruments and individual parts. The MusicXML file opens in MuseScore and most notation programs, so you can correct the odd wrong note by hand and reprint the score ([PDF to MusicXML](/pdf-to-musicxml/) explains that route in detail). Piano players get a dedicated walk-through on [piano sheet music to MIDI](/piano-sheet-to-midi/).",
+      "body": "When the reading checks out, download the result as two files.",
+      "items": [
+        {
+          "title": "The MIDI file",
+          "body": "Plays anywhere — drop it into your [DAW](/pdf-to-midi/) to edit tempo, instruments and individual parts."
+        },
+        {
+          "title": "The MusicXML file",
+          "body": "Opens in MuseScore and most notation programs, so you can correct the odd wrong note by hand and reprint the score. [PDF to MusicXML](/pdf-to-musicxml/) explains that route in detail."
+        },
+        {
+          "title": "Piano players",
+          "body": "Get a dedicated walk-through on [piano sheet music to MIDI](/piano-sheet-to-midi/)."
+        }
+      ],
       "heading": "Export MusicXML to your notation software",
       "lead": "Choose the MusicXML download, then use File → Open in MuseScore to select the saved file. Compare the key, clefs and first measure with the scan. Save an editable copy before printing or exporting corrected MIDI."
     },
