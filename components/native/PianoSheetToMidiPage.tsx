@@ -21,6 +21,8 @@ type ToolContent = {
     items?: { title: string; body: string }[];
     image?: ContentImage;
   }[];
+  guides: Guide[];
+  faqTitle: string;
   faq?: { question: string; answer: string }[];
 };
 
@@ -70,6 +72,8 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
   const byId = new Map(sections.map((section) => [section.id, section]));
+  const staff = byId.get("grand-staff");
+  const free = byId.get("free-conversion");
   const howTo = byId.get("how-to");
   const gives = byId.get("what-midi-gives");
   const limits = byId.get("limits");
@@ -87,7 +91,8 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
-        <ScoreGuide guides={(page as typeof page & { guides: Guide[] }).guides} piano />
+        {staff && <Section id={staff.id} title={staff.title} lead={staff.body} />}
+        <ScoreGuide guides={page.guides} piano />
 
         {howTo ? (
           <Section id={howTo.id} title={howTo.title} lead={howTo.body}>
@@ -115,8 +120,10 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
           </Section>
         ) : null}
 
+        {free && <Section id={free.id} title={free.title} lead={free.body} />}
+
         {faq.length ? (
-          <Section id="faq">
+          <Section id="faq" title={page.faqTitle}>
             <Faq
               items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
             />
