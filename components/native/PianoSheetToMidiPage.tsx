@@ -1,3 +1,4 @@
+import { ScoreGuide, type Guide } from "./ScoreGuide";
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Points, Faq } from "@/components/Layout";
@@ -86,6 +87,7 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
+        <ScoreGuide guides={(page as typeof page & { guides: Guide[] }).guides} piano />
 
         {howTo ? (
           <Section id={howTo.id} title={howTo.title} lead={howTo.body}>

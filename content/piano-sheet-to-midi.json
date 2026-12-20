@@ -2,7 +2,7 @@
   "title": "Piano Sheet Music to MIDI – Convert Piano Sheets Online",
   "description": "Convert piano sheet music to MIDI free in your browser, no sign-up. Both hands of a printed score are recognized — play the result back, then download the MIDI.",
   "h1": "Piano sheet to MIDI – convert piano scores in your browser",
-  "heroText": "Drop in a page of printed piano sheet music and get a MIDI file of both hands, playable on this page and downloadable. The conversion runs on your device and needs no sign-up, and the playback with the detected key and time signature lets you check the result against your sheet first.",
+  "heroText": "Read both hands of a grand staff in your browser. Listen to check the notes, then download MIDI free.",
   "ctas": [
     {
       "label": "Convert a piano sheet now",
@@ -110,5 +110,60 @@
     "operatingSystem": "Any (runs in the browser)",
     "url": "https://sheetmusictomidi.org/piano-sheet-to-midi/",
     "description": "Convert printed piano sheet music to a MIDI file in the browser, with both hands recognized and playback to check the result."
-  }
+  },
+  "guides": [
+    {
+      "title": "One piano page: compare recognition for both hands",
+      "text": "For a piano sheet to MIDI check, photograph the whole grand staff straight on. Keep both clefs and the connecting brace in frame. This worked example uses a 1,600-pixel-wide scan so you can repeat it without camera glare.",
+      "example": [
+        "Detail of the printed keyboard score, Bach’s Invention No. 5",
+        "Bach, Invention No. 5. Listen to the first four detected pitches at 80 BPM.",
+        "Original scan via Audiveris",
+        "D sharp 5, C sharp 5, G sharp 4, B4",
+        "Download JPG",
+        "Download MIDI"
+      ],
+      "rows": [
+        [
+          "Detected staff",
+          "First four pitches",
+          "Start beat (from zero)"
+        ],
+        [
+          "Upper",
+          "D♯5, C♯5, G♯4, B4",
+          "0"
+        ],
+        [
+          "Lower",
+          "C♯4, C♯5, E5, A4",
+          "152"
+        ]
+      ],
+      "note": "The sheet to MIDI pass found 435 note shapes, but the lower line plays after the upper one. A staff is not a hand label. Compare vertically aligned notes with the page and line up the parts in a MIDI editor before practising together."
+    },
+    {
+      "title": "Slow piano practice with MIDI: loop a passage and change tempo",
+      "text": "After converting your practice sheets to MIDI, import one file into a sequencer with loop playback. Pick two bars where the hands meet and set the loop end at the start of the third bar.",
+      "rows": [
+        [
+          "Tempo",
+          "Practice goal"
+        ],
+        [
+          "60 BPM",
+          "Count aloud and play one hand with the recording."
+        ],
+        [
+          "65 BPM",
+          "Add the other hand. Listen for both hands landing on beat one."
+        ],
+        [
+          "70 BPM",
+          "After three clean repeats, turn off the loop and play into the next bar."
+        ]
+      ],
+      "note": "Change the project tempo, not the pitch. If the same note sounds early even at half speed, check its start time against the printed bar before practising it again."
+    }
+  ]
 }

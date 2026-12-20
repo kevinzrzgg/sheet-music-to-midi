@@ -2,7 +2,7 @@
   "title": "PDF to MusicXML – Convert Sheet Music PDFs Online",
   "description": "Convert a PDF to MusicXML in your browser, free and with no sign-up. Check the recognized notes by ear, then download the MusicXML and MIDI files.",
   "h1": "PDF to MusicXML, straight from your score",
-  "heroText": "Drop a PDF score of printed sheet music in above: this page converts your PDF to MusicXML and MIDI right in your browser. No sign-up, nothing uploaded — the recognition runs on your device. Listen to the result to check it against the original, then download both files.",
+  "heroText": "Convert a score page to MusicXML and MIDI locally in your browser. Listen, check and download free without signing up.",
   "ctas": [
     {
       "label": "Convert a PDF score",
@@ -109,5 +109,120 @@
     "operatingSystem": "Any (runs in the browser)",
     "url": "https://sheetmusictomidi.org/pdf-to-musicxml/",
     "description": "Convert a PDF of printed sheet music into MusicXML and MIDI files in the browser, with playback to check the recognized notes."
-  }
+  },
+  "guides": [
+    {
+      "title": "One real score page: compare the original, playback and MusicXML",
+      "text": "Try this PDF to MusicXML converter on the single-page PDF below. It wraps a scan of Bach’s Invention No. 5. We got 436 note detections. Here’s how the first four sound and how the file spells them.",
+      "example": [
+        "Detail of the printed keyboard score, Bach’s Invention No. 5",
+        "Bach, Invention No. 5. Listen to the first four detected pitches at 80 BPM.",
+        "Original scan via Audiveris",
+        "D sharp 5, C sharp 5, G sharp 4, B4",
+        "Download PDF",
+        "Download MusicXML"
+      ],
+      "rows": [
+        [
+          "Beat",
+          "Pitch",
+          "MusicXML step, alter, octave"
+        ],
+        [
+          "1",
+          "D♯5",
+          "D, 1, 5"
+        ],
+        [
+          "2",
+          "C♯5",
+          "C, 1, 5"
+        ],
+        [
+          "3",
+          "G♯4",
+          "G, 1, 4"
+        ],
+        [
+          "4",
+          "B4",
+          "B, no alteration, 4"
+        ]
+      ],
+      "note": "All four came out as quarter notes. Compare that steady pulse with the beamed notes on the page. The file is an editable draft, not a faithful performance."
+    },
+    {
+      "title": "Open and edit your MusicXML in MuseScore",
+      "text": "In MuseScore Studio, choose File → Open and select the downloaded .musicxml file. Keep the original PDF beside the score and start with one bar.",
+      "rows": [
+        [
+          "Check",
+          "What to do"
+        ],
+        [
+          "Pitch",
+          "Select a wrong note and use the up or down arrow to move it by a semitone."
+        ],
+        [
+          "Rhythm",
+          "Check the time signature first. Select a note and choose its duration on the toolbar, then check where the next beat falls."
+        ],
+        [
+          "Playback",
+          "Select the first note and press Space to listen. Press Space again to stop."
+        ]
+      ],
+      "note": "Save a MuseScore copy (.mscz) to keep your edits. Use File → Export and choose MusicXML to share the corrected notation."
+    },
+    {
+      "title": "Free conversion or a paid transcription service?",
+      "text": "If you can proofread a draft, convert PDF to MusicXML here. If you need a performance-ready part, ask a human transcriber what their fee covers.",
+      "rows": [
+        [
+          "Task",
+          "Free converter",
+          "Human service"
+        ],
+        [
+          "Reading",
+          "Local browser recognition",
+          "A person interprets the score"
+        ],
+        [
+          "Proofreading",
+          "You check notes and voices",
+          "Ask if a second pass is included"
+        ],
+        [
+          "Delivery",
+          "MusicXML and MIDI",
+          "Agree on editable files and revisions first"
+        ]
+      ],
+      "note": "Paid plans here increase capacity. They do not include human transcription."
+    },
+    {
+      "title": "Convert a multi-page score one page at a time",
+      "text": "For a one-page file limit, open the original in your PDF viewer and use Print → Save as PDF with a single page selected. Skip covers and blank pages.",
+      "rows": [
+        [
+          "Stage",
+          "Example"
+        ],
+        [
+          "Split",
+          "Save the first two music pages as 01.pdf and 02.pdf."
+        ],
+        [
+          "Convert",
+          "Choose 01.pdf, convert it, check playback and save 01.musicxml. Repeat for 02.pdf within your page allowance."
+        ],
+        [
+          "Join",
+          "Open both in MuseScore. Append empty measures to the first score and copy the second score’s measures into them."
+        ]
+      ],
+      "note": "Play across the join. Check for a split bar, a missing tie or a repeated pickup before adding the next page."
+    }
+  ]
 }
