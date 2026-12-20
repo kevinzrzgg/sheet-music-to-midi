@@ -30,9 +30,25 @@ export default function TermsPage({
           </section>
         </Container>
         <div className="doc-narrow">
-          {content.sections.map((section) => (
-            <Section key={section.id} id={section.id} title={section.title} lead={Md({ text: section.body })} />
-          ))}
+          {content.sections.map((section) => {
+            // One clause per section; a body may carry "- " bullet lines
+            // under its opening sentence so a long clause stays scannable.
+            // sanitizeProse collapses newlines, so match both the raw
+            // "\n- " marker and the sanitized " - " form.
+            const [leadLine, ...items] = section.body.split(/\n- | - /);
+            if (!items.length) {
+              return <Section key={section.id} id={section.id} title={section.title} lead={Md({ text: section.body })} />;
+            }
+            return (
+              <Section key={section.id} id={section.id} title={section.title} lead={Md({ text: leadLine })}>
+                <ul>
+                  {items.map((item, i) => (
+                    <li key={i}><Md text={item} /></li>
+                  ))}
+                </ul>
+              </Section>
+            );
+          })}
         </div>
         <Closing
           id="convert"
