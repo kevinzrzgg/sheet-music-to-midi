@@ -82,6 +82,16 @@
         "credit": "Галина Ласаева via Pexels",
         "sourceUrl": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/"
       }
+    },
+    {
+      "id": "grand-staff",
+      "title": "Piano sheet to MIDI: what the converter picks up from two staves",
+      "body": "The brace at the left joins two staves into a grand staff. When you convert a piano sheet to MIDI, the converter reads pitches and rhythms on each staff separately. It usually finds the melody on the upper staff and the accompaniment on the lower one. Both go into one MIDI track, so check where the two lines meet."
+    },
+    {
+      "id": "free-conversion",
+      "title": "Sheet to MIDI free: what the free conversion includes",
+      "body": "Convert up to 3 pages a month without signing up. Use a one-page PDF, photo or scan. You can play back the result and download both MIDI for practice and MusicXML for editing. For more pages, see [plans and one-off packs](/pricing/)."
     }
   ],
   "faq": [
@@ -113,8 +123,8 @@
   },
   "guides": [
     {
-      "title": "One piano page: compare recognition for both hands",
-      "text": "For a piano sheet to MIDI check, photograph the whole grand staff straight on. Keep both clefs and the connecting brace in frame. This worked example uses a 1,600-pixel-wide scan so you can repeat it without camera glare.",
+      "title": "Sheet to MIDI on a real piano page, checked by ear",
+      "text": "For a piano sheet to MIDI check, photograph the whole grand staff straight on. Keep both clefs and the connecting brace in frame. This worked example uses a 1,600-pixel-wide scan so you can repeat it without camera glare. To convert the same sheet to MIDI free, download the JPG and choose it above. Compare the first four notes you hear with the clip below.",
       "example": [
         "Detail of the printed keyboard score, Bach’s Invention No. 5",
         "Bach, Invention No. 5. Listen to the first four detected pitches at 80 BPM.",
@@ -143,6 +153,28 @@
       "note": "The sheet to MIDI pass found 435 note shapes, but the lower line plays after the upper one. A staff is not a hand label. Compare vertically aligned notes with the page and line up the parts in a MIDI editor before practising together."
     },
     {
+      "title": "Left hand, right hand and pedal: check in this order",
+      "text": "Pick a bar where both hands play together. Replay it three times, following one part of the score each time.",
+      "rows": [
+        [
+          "Pass",
+          "What to listen for"
+        ],
+        [
+          "1. Melody",
+          "Hum the tune as you listen. Follow it even if it moves from the right hand to the left. Check the first pitch that sounds off against the printed accidentals."
+        ],
+        [
+          "2. Bass",
+          "Count the beats under the melody. If a left-hand note sits directly below a right-hand note, check that they start together."
+        ],
+        [
+          "3. Sustain pedal",
+          "Listen for notes that cut off too soon or ring into the next chord. The converter may miss pedal markings. Add the pedal presses and releases in your MIDI editor."
+        ]
+      ]
+    },
+    {
       "title": "Slow piano practice with MIDI: loop a passage and change tempo",
       "text": "After converting your practice sheets to MIDI, import one file into a sequencer with loop playback. Pick two bars where the hands meet and set the loop end at the start of the third bar.",
       "rows": [
@@ -165,5 +197,6 @@
       ],
       "note": "Change the project tempo, not the pitch. If the same note sounds early even at half speed, check its start time against the printed bar before practising it again."
     }
-  ]
+  ],
+  "faqTitle": "Piano conversion questions"
 }
