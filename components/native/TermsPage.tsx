@@ -9,7 +9,9 @@ type SectionShape = { id: string; title: string; body: string };
 export default function TermsPage({
   content,
   config,
+  route,
 }: NativeRouteProps) {
+  const updated = route?.lastModified?.slice(0, 10);
   return (
     <>
       <SiteHeader config={config as never} currentPath="/terms/" />
@@ -18,6 +20,13 @@ export default function TermsPage({
           <section className="page-hero">
             <h1>{content.h1}</h1>
             <p className="lead"><Md text={content.heroText} /></p>
+            {updated && (
+              <p className="page-updated">
+                Last updated <time dateTime={updated}>{new Date(updated).toLocaleDateString("en-GB", {
+                  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+                })}</time>
+              </p>
+            )}
           </section>
         </Container>
         <div className="doc-narrow">

@@ -59,8 +59,15 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
 
         {sections.filter(section => section !== hearItNow).map(section => {
           const [headers, ...rows] = section.scanGrid ?? [];
+          const split = section.lead && section.body;
+          const details = (
+            <>
+              {section.title && <h3>{section.title}</h3>}
+              {section.body && <p><Md text={section.body} /></p>}
+            </>
+          );
           return (
-            <Section key={section.id} id={section.id} title={section.heading}>
+            <Section key={section.id} id={section.id} title={section.heading} aside={split ? details : undefined}>
               {section.lead && <p><Md text={section.lead} /></p>}
               {section.id === "what-you-hear" && <p>{page.heroText}</p>}
               {headers && (
@@ -78,8 +85,7 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
                   </table>
                 </div>
               )}
-              {section.title && <h3>{section.title}</h3>}
-              {section.body && <p><Md text={section.body} /></p>}
+              {!split && details}
               {section.items && <Points items={section.items.map(item => ({ key: item.title, title: item.title, text: item.body }))} />}
             </Section>
           );
