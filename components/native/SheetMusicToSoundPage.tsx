@@ -10,9 +10,14 @@ import { Md } from "./Md";
 type ToolContent = {
   h1?: string;
   heroText?: string;
+  hint?: string;
+  faqTitle?: string;
   ctas?: { label: string; href: string; primary?: boolean }[];
   sections?: {
     id: string;
+    heading?: string;
+    lead?: string;
+    scanGrid?: string[][];
     title?: string;
     body?: string;
     items?: { title: string; body: string }[];
@@ -32,17 +37,10 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
   };
 }
 
-/** /sheet-music-to-sound/ — the converter (its playback is the page's subject) first,
- * then what the playback shows, what the reading handles well, where the files come
- * in, the closing band back at the converter, and the questions. */
 export default function SheetMusicToSoundPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const whatYouHear = byId.get("what-you-hear");
-  const limits = byId.get("limits");
-  const afterPlayback = byId.get("after-playback");
-  const hearItNow = byId.get("hear-it-now");
+  const hearItNow = sections.find(section => section.id === "hear-it-now");
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -54,26 +52,44 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
     <>
       <SiteHeader config={config} />
       <main id="main">
-        <HeroTool id="convert" title={page.h1} intro={page.heroText}>
+        <HeroTool id="convert" title={page.h1}>
+          <p className="ss-hint">{page.hint}</p>
           <ConvertTool strings={strings} />
         </HeroTool>
 
-        {whatYouHear ? (
-          <Section id={whatYouHear.id} title={whatYouHear.title}>
-            <p>{whatYouHear.body}</p>
-          </Section>
-        ) : null}
+        {sections.filter(section => section !== hearItNow).map(section => {
+          const [headers, ...rows] = section.scanGrid ?? [];
+          return (
+            <Section key={section.id} id={section.id} title={section.heading}>
+              {section.lead && <p><Md text={section.lead} /></p>}
+              {section.id === "what-you-hear" && <p>{page.heroText}</p>}
+              {headers && (
+                <div className="ss-scroll">
+                  <table aria-label={section.heading}>
+                    <thead><tr>{headers.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+                    <tbody>
+                      {rows.map(([label, ...cells]) => (
+                        <tr key={label}>
+                          <th scope="row">{label}</th>
+                          {cells.map((cell, index) => <td key={headers[index + 1]}>{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {section.title && <h3>{section.title}</h3>}
+              {section.body && <p><Md text={section.body} /></p>}
+              {section.items && <Points items={section.items.map(item => ({ key: item.title, title: item.title, text: item.body }))} />}
+            </Section>
+          );
+        })}
 
-        {limits ? (
-          <Section id={limits.id} title={limits.title}>
-            <p><Md text={limits.body ?? ""} /></p>
-            <Points items={(limits.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
-          </Section>
-        ) : null}
-
-        {afterPlayback ? (
-          <Section id={afterPlayback.id} title={afterPlayback.title}>
-            <p><Md text={afterPlayback.body ?? ""} /></p>
+        {faq.length ? (
+          <Section id="faq" title={page.faqTitle}>
+            <Faq
+              items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
+            />
           </Section>
         ) : null}
 
@@ -93,14 +109,6 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
               </>
             }
           />
-        ) : null}
-
-        {faq.length ? (
-          <Section id="faq">
-            <Faq
-              items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
-            />
-          </Section>
         ) : null}
 
         {updated ? (
