@@ -1,0 +1,122 @@
+{
+  "title": "Scanned Sheet Music to MIDI – From Scan or Photo",
+  "description": "How to turn a scan or photo of sheet music into a playable MIDI file: shoot it right, check what the reader got wrong, and take away MIDI and MusicXML.",
+  "h1": "Scanned Sheet Music to MIDI: Turn a Scan or Photo into Playable MIDI",
+  "heroText": "A scan or a phone photo of a printed score can become a MIDI file in a few minutes, without installing anything or sending the page anywhere. The recognition runs in your browser, so the whole job is: shoot the page well, let the converter read it, listen back to catch what it misread, and take away MIDI and MusicXML. This guide walks through each step, including how to fix the occasional wrong note honestly instead of hoping it wasn't there.",
+  "ctas": [
+    {
+      "label": "Convert a scan now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Working from a PDF instead?",
+      "href": "/pdf-to-midi/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-scans-are-harder",
+      "title": "Why a scan is harder to read than a PDF",
+      "body": "A native PDF carries the notes as data: every pitch and duration is already written down, and the converter just has to translate it. A scan or photo carries the notes as pixels, and the reader has to interpret them — which is why it makes different mistakes than a PDF conversion does.",
+      "items": [
+        {
+          "title": "What trips up a photo or scan",
+          "body": "Skewed or wrinkled pages, uneven lighting and blur each make staff lines wobble or noteheads smear. Handwritten fingerings, pencil marks and coffee stains give the reader extra ink to guess at. None of these ruin the conversion by themselves, but the more of them a page has, the more the playback check at step four matters."
+        },
+        {
+          "title": "Printed notation only",
+          "body": "The converter reads printed notation, not handwriting. A handwritten manuscript or a fully hand-copied chart will not convert; a printed score with a few handwritten pencil marks usually will, and the marks may show up as stray artifacts you can ignore."
+        }
+      ]
+    },
+    {
+      "id": "shoot-it-well",
+      "title": "Photograph or scan the page well",
+      "body": "Most bad conversions are caused by the capture, not the reader. Four habits produce a page the converter can read cleanly the first time.",
+      "items": [
+        {
+          "title": "Even light, no glare",
+          "body": "Shoot near a window or under steady room light so the whole page is lit the same, and angle away from lamps or glossy laminated covers so no white spot washes out part of the staff."
+        },
+        {
+          "title": "Page lying flat",
+          "body": "Press the page flat — a book spine that curls the staff into a curve is the most common source of wrong rhythms. On a book, hold or weigh the opposite page down."
+        },
+        {
+          "title": "Whole page in frame, straight on",
+          "body": "Get the top and bottom systems in shot and shoot from directly above, not from an angle. Cropped edges and tilted staves both read as wrong notes."
+        },
+        {
+          "title": "One page at a time",
+          "body": "The converter reads a single page per conversion. Photograph each page separately rather than squeezing two onto one image, and convert them one after another."
+        }
+      ]
+    },
+    {
+      "id": "convert-in-the-browser",
+      "title": "Upload the scan to the converter",
+      "body": "Open the converter at the top of the home page and drop in your photo or scan. Optical music recognition runs entirely in your browser: the file is never uploaded to a server, and you don't need an account to convert or download. It takes a moment to read the page — that's the reader interpreting pixels rather than translating data, and the playback preview that follows is worth the wait."
+    },
+    {
+      "id": "check-the-recognition",
+      "title": "Check the recognition before trusting it",
+      "body": "A scan conversion is a good first draft, not a finished transcription. The player next to the result gives you three quick ways to spot where the reader misread the page.",
+      "items": [
+        {
+          "title": "Play it back",
+          "body": "Listen to the result and follow along on the paper. Your ear catches wrong pitches and rhythms faster than your eye catches them in notation."
+        },
+        {
+          "title": "Read the summary",
+          "body": "The key signature, time signature and note count shown next to the player should match the printed page. A mismatched key or time signature is the clearest sign the reader misinterpreted the page, and it tells you which measures to look at."
+        }
+      ]
+    },
+    {
+      "id": "fix-the-misreads",
+      "title": "Fix misreads the honest way",
+      "body": "When the playback reveals something wrong, there are two honest fixes — no silent guessing required.",
+      "items": [
+        {
+          "title": "Reshoot and convert again",
+          "body": "If the culprit is a blurry or angled capture, retake the photo with the habits from step two and convert again. This is the right fix whenever the page itself is the problem, because no amount of editing beats a clean capture."
+        },
+        {
+          "title": "Correct the file in notation software",
+          "body": "If the capture was good and the reader misread an odd note, download the MusicXML and open it in notation software such as MuseScore to fix that one note. Keep the correction small: fix what you heard was wrong, and trust the rest."
+        }
+      ]
+    },
+    {
+      "id": "use-the-midi",
+      "title": "Put the MIDI to work",
+      "body": "Every conversion gives you both files: a MIDI file for playing and a MusicXML file for editing. Download both — they cost nothing extra, and the MusicXML saves you reconverting if you later decide to fix notation.",
+      "items": [
+        {
+          "title": "Keep the in-browser playback",
+          "body": "The player on the page keeps working after conversion, so you can hear the score any time without opening another program — handy for checking a passage before practice."
+        },
+        {
+          "title": "Open the MIDI in your music software",
+          "body": "Import the MIDI file into your practice app or digital audio workstation to play along with it, slow it down, or use it as a backing track for the piece you're learning."
+        }
+      ]
+    },
+    {
+      "id": "native-pdf-instead",
+      "title": "If you have a PDF instead of a scan",
+      "body": "If your score started life as a digital PDF rather than a photo of paper, use the PDF converter page instead: it's the same tool tuned for PDFs, and because the PDF carries the notes as data rather than pixels, it usually converts more cleanly than any scan. See [/pdf-to-midi/](/pdf-to-midi/) for that path."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I convert handwritten sheet music?",
+      "answer": "No — see the first section above. The reader is built for printed notation, so a handwritten manuscript won't produce usable output. A printed score with handwritten pencil marks generally still converts, though the marks may appear as stray artifacts."
+    },
+    {
+      "question": "Can I do all of this on my phone?",
+      "answer": "Yes. The converter runs in the browser, so you can photograph a page, convert it, and listen back on the same phone. Shooting from directly above with even light matters even more on a phone, where the camera sits close to the page."
+    }
+  ]
+}

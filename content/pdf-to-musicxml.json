@@ -52,7 +52,7 @@
     },
     {
       "question": "Does the conversion work on scanned photocopies?",
-      "answer": "If the photocopy is legible to you, it usually converts. Very worn copies with broken staff lines produce errors, and the playback lets you hear where the reading went wrong."
+      "answer": "If the photocopy is legible to you, it usually converts. Very worn copies with broken staff lines produce errors, and the playback lets you hear where the reading went wrong. Taking the page straight from paper? The [scan-to-MIDI guide](/scanned-sheet-music-to-midi/) covers photographing it so it converts cleanly."
     },
     {
       "question": "Is there a page limit?",

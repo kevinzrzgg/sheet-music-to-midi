@@ -18,7 +18,7 @@
       "steps": [
         {
           "title": "Add your PDF",
-          "body": "Pick a PDF of printed sheet music, or a photo of a score. One file is enough to start."
+          "body": "Pick a PDF of printed sheet music, or a photo of a score. One file is enough to start. Starting from paper? The [scan-to-MIDI guide](/scanned-sheet-music-to-midi/) covers photographing the page so it converts cleanly."
         },
         {
           "title": "Check the result on the page",

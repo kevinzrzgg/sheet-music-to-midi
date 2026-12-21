@@ -380,6 +380,17 @@
       "copyContractRef": "copy:cd2b45298ba052d83e2a03a9fcbe50f0163a79773df7456b119b496447ba00af",
       "verdict": "not_applicable",
       "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/scanned-sheet-music-to-midi/",
+      "contentKey": "scanned-sheet-music-to-midi",
+      "role": "guide",
+      "title": "Scanned Sheet Music to MIDI – From Scan or Photo",
+      "description": "How to turn a scan or photo of sheet music into a playable MIDI file: shoot it right, check what the reader got wrong, and take away MIDI and MusicXML.",
+      "index": true,
+      "navLabel": "Scanned sheet music",
+      "lastModified": "2026-12-21",
+      "canonical": "/scanned-sheet-music-to-midi/"
     }
   ],
   "nav": [
@@ -1266,6 +1277,10 @@
         {
           "label": "Convert",
           "href": "/"
+        },
+        {
+          "label": "Scanned sheet music",
+          "href": "/scanned-sheet-music-to-midi/"
         },
         {
           "label": "PDF to MIDI",
