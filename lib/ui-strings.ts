@@ -18,20 +18,26 @@ const primary = {
   menuClose: "Close menu",
 
   // Tool: input
-  toolChooseLabel: "Choose a page of music",
-  toolChooseHint: "PNG, JPG, HEIC, TIFF, WebP or PDF. Stays on your device.",
+  toolChooseLabel: "Drop printed sheet music here",
+  toolChooseHint: "Photo, scan or PDF",
   toolUnderHint: "PNG, JPG, HEIC, TIFF, WebP or PDF. Stays on your device.",
   toolFormats: "PNG · JPG · HEIC · TIFF · WebP · PDF",
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
-  toolSample: "Load the sample page",
+  toolSample: "Load demo page",
   toolRemove: "Remove file",
 
   // Tool: primary action states
   toolStartIdle: "Add a page to convert",
-  toolStartReady: "Convert page",
+  toolStartReady: "Convert my sheet music",
   toolStartWorking: "Reading the notation…",
   toolStartAriaIdle: "Add a page of sheet music to convert",
+
+  // Play tool (smt-play): same engine, the page's own verb
+  toolPlayStartIdle: "Add a page to play",
+  toolPlayStartReady: "Play this page",
+  toolAudioPassTitle: "Playing your file",
+  toolAudioPassLine: "That file is audio, not printed music — there are no notes to read. It plays below, as it is.",
 
   // Tool: progress stages
   toolStageLoad: "Loading the page",
@@ -46,10 +52,12 @@ const primary = {
   toolTime: "Time",
   toolPlay: "Play",
   toolPause: "Pause",
+  toolStop: "Stop",
+  toolCancel: "Cancel",
   toolSeek: "Playback position",
   toolDownloadMidi: "Download MIDI",
   toolDownloadXml: "Download MusicXML",
-  toolReset: "Convert another page",
+  toolReset: "Change file",
   toolQuotaLeft: "{n} of {m} free pages left this month",
   toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
   toolCheckHeading: "Check the notes",
@@ -65,22 +73,22 @@ const primary = {
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
   toolErrorQuota: "You have used all {n} free pages this month.",
-  toolUpgradeCta: "Get Pro — $1 first month, then $5/month",
-  toolUpgradeTitle: "Keep converting — Pro is $1 your first month, then $5/month",
+  toolUpgradeCta: "Get Pro — $1 first month, then $9/month",
+  toolUpgradeTitle: "Keep converting — Pro is $1 your first month, then $9/month",
   toolFreeWorkaround: "Free stays free: 3 pages a month, full MIDI and MusicXML, no sign-up.",
   toolRetry: "Try again",
-  toolUpgradeTerms: "then $5/month",
-  toolProBulletBatch: "Convert whole songbooks in one sitting — upload up to 10 files per batch",
-  toolProBulletPages: "60 pages a month (20× the free tier)",
-  toolProBulletLibrary: "Autosaved score library — never lose a conversion again",
-  toolUpgradeCompare: "Studio annual $119/yr vs the regular $12/mo · saves $25/yr — see all plans",
+  toolUpgradeTerms: "then $9/month",
+  toolProBulletBatch: "Long songbooks — up to 10 pages per file",
+  toolProBulletPages: "50 pages a month — the free tier is 3",
+  toolProBulletLibrary: "Saved score library — your conversions kept in one place",
+  toolUpgradeCompare: "Studio annual $190/yr vs the regular $19/mo · saves $38/yr — see all plans",
   toolQuotaWorkaround: "Free pages reset at the start of each month.",
   toolLimitPagesTitle: "You have used all {n} free pages this month",
-  toolLimitBatchTitle: "Free converts 1 file at a time. Pro takes up to 10 per batch.",
-  toolLimitBatchWorkaround: "Your first file is ready — convert it now on the free plan.",
+  toolLimitBatchTitle: "The free plan converts one page at a time.",
+  toolLimitBatchWorkaround: "Your first file is ready — convert it now, then queue the next one.",
   toolLimitLibraryTitle: "The score library is Pro only. Free pages download from this page.",
   toolLimitLibraryWorkaround: "Download the MIDI and MusicXML now; they are not saved on the free plan.",
-  toolBatchMax: "Pro converts up to {n} files per batch; the rest were left out.",
+  toolBatchMax: "{n} files were left out of this batch.",
   toolNotesCount: "{n} notes",
   toolBatchSkipped: "{n} more files left unconverted.",
   toolSaveLibrary: "Save to library",
@@ -134,21 +142,23 @@ export function formatPrice(amount: number, currency: string, language: string):
   return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }
 
+// The pricing contract, in the words the cards and buttons render. Every
+// figure here is the contract's: the checkout charges exactly these amounts.
+// Pro carries the entry offer ($1 first month, then $9/month); the annual
+// plans are billed once a year at their equivalent monthly figure.
 export const billingLabels = {
-  pack:'Credit pack',
-  packs:[
-    {id:'pack-10', pages:'10-page pack', price:'$4', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $4 for 10 pages'},
-    {id:'pack-40', pages:'40-page pack', price:'$12', terms:'One-time purchase. PDFs up to 12 pages.', cta:'Pay $12 for 40 pages'},
-    {id:'pack-100', pages:'100-page pack', price:'$25', terms:'One-time purchase. PDFs up to 40 pages.', cta:'Pay $25 for 100 pages'},
+  pack: "Credit pack",
+  packs: [
+    { id: "pack-10", pages: "10-page pack", price: "$6", terms: "One-time purchase. 10 pages, never expires.", cta: "Pay $6 for 10 pages" },
   ],
-  cycles:{
-    pro:{
-      monthly:{plan:'pro',now:'$1',old:'$5',terms:'First month for new customers, then $5/month',cta:'Start Pro for $1',className:'btn-primary'},
-      annual:{plan:'pro-annual',now:'$4.08',terms:'per month, billed $49 yearly. Saves $7 in the first year vs monthly billing with the $1 intro ($56).',cta:'Get Pro for $49/year',className:'btn-primary'},
+  cycles: {
+    pro: {
+      monthly: { plan: "pro", now: "$1", old: "$9", terms: "First month for new customers, then $9/month", save: "Save $18 a year with annual billing", cta: "Start Pro — $1 first month", className: "btn-primary" },
+      annual: { plan: "pro-annual", now: "$7.50", terms: "per month, billed $90 a year", save: "Save $18 compared to paying monthly", cta: "Get Pro — $90/year", className: "btn-primary" },
     },
-    studio:{
-      monthly:{plan:'studio',now:'$12',terms:'per month',cta:'Get Studio for $12/month',className:'btn-ghost'},
-      annual:{plan:'studio-annual',now:'$9.92',terms:'per month, billed $119 yearly. Saves $25 a year vs the regular $12/month billed monthly.',cta:'Get Studio for $119/year',className:'btn-ghost'},
-    }
-  }
+    studio: {
+      monthly: { plan: "studio", now: "$19", terms: "per month — 200 pages a month, up to 30 pages per file", save: "Save $38 a year with annual billing", cta: "Get Studio — $19/month", className: "btn-ghost" },
+      annual: { plan: "studio-annual", now: "$15.83", terms: "per month, billed $190 a year", save: "Save $38 compared to paying monthly", cta: "Get Studio — $190/year", className: "btn-ghost" },
+    },
+  },
 };

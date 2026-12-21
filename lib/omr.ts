@@ -377,11 +377,27 @@ function findStaves(bw: Uint8Array, w: number, h: number): { staves: OmrStaff[];
     const mean = gaps.reduce((a, b) => a + b, 0) / 4;
     const spread = Math.max(...gaps) - Math.min(...gaps);
     if (mean >= 5 && mean <= 40 && spread <= mean * 0.35) {
+      // The staff's true ink extent comes from its own line rows, so the clef
+      // zone is measured from where the staff starts, not from the page edge.
+      let left = w;
+      let right = 0;
+      for (const band of five) {
+        const rows = [band.start, Math.min(band.end, h - 1)];
+        for (const y of rows) {
+          for (let x = 0; x < w; x++) {
+            if (bw[y * w + x]) { if (x < left) left = x; break; }
+          }
+          for (let x = w - 1; x >= 0; x--) {
+            if (bw[y * w + x]) { if (x > right) right = x; break; }
+          }
+        }
+      }
+      if (left >= right) { left = 0; right = w - 1; }
       staves.push({
         top: five[0].start,
         bottom: five[4].end,
-        left: 0,
-        right: w,
+        left,
+        right,
         spacing: (centers[4] - centers[0]) / 4,
       });
       i += 4;
@@ -453,7 +469,8 @@ function removeStems(bw: Uint8Array, w: number, h: number, spacing: number): voi
 }
 
 /** Diatonic index (0 = E4, one staff half-step each) to a MIDI note number. */
-const DIATONIC_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+// Semitones above E4 per staff position: E F G A B C D — not the C-major scale.
+const DIATONIC_SEMITONES = [0, 1, 3, 5, 7, 8, 10];
 function diatonicToMidi(d: number): number {
   // E4 is diatonic index 0; diatonic index -7 is E3, etc.
   const octave = Math.floor(d / 7);
@@ -487,6 +504,33 @@ function noteheadTemplate(spacing: number): { tw: number; th: number; mask: Uint
 }
 
 /**
+ * Left edge where the notehead search starts. The clef, key signature and time
+ * signature are dense ink at the staff's left end and match the filled-oval
+ * template well enough to invent notes, so their zone is skipped. A clef
+ * announces itself by ink above or below the staff within its first few spaces
+ * (a notehead never leaves the staff by more than about a space); only then is
+ * the wide skip applied. Measured from the staff's own left edge, not the page
+ * edge, so scans with wide margins skip the same zone.
+ */
+function headSearchX0(bw: Uint8Array, w: number, h: number, staff: OmrStaff): number {
+  const sp = staff.spacing;
+  let clefInk = 0;
+  const xStart = Math.max(0, Math.round(staff.left));
+  const xEnd = Math.min(w, Math.round(staff.left + sp * 4));
+  const yAbove0 = Math.max(0, Math.round(staff.top - sp * 1.4));
+  const yBelow1 = Math.min(h - 1, Math.round(staff.bottom + sp * 1.4));
+  for (let x = xStart; x < xEnd && clefInk < 3; x++) {
+    for (let y = yAbove0; y < staff.top && clefInk < 3; y++) {
+      if (bw[y * w + x]) clefInk++;
+    }
+    for (let y = staff.bottom + 1; y <= yBelow1 && clefInk < 3; y++) {
+      if (bw[y * w + x]) clefInk++;
+    }
+  }
+  return Math.max(0, Math.round(staff.left + (clefInk >= 3 ? 8 : 1.2) * sp));
+}
+
+/**
  * Noteheads by template correlation on the untouched binary image. Staff lines
  * stay in the picture, so a head sitting on a line still scores; the clef and
  * barlines do not match a filled oval closely enough to pass the cutoff.
@@ -502,7 +546,7 @@ function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[])
     if (ink < 8) continue;
     const y0 = Math.max(0, Math.round(staff.top - staff.spacing * 1.6));
     const y1 = Math.min(h - th, Math.round(staff.bottom + staff.spacing * 1.6));
-    const x0 = Math.max(0, Math.round(staff.left + staff.spacing * 1.2));
+    const x0 = headSearchX0(bw, w, h, staff);
     const x1 = Math.min(w - tw, Math.round(staff.right - staff.spacing * 0.4));
     const step = Math.max(1, Math.round(staff.spacing * 0.22));
     const hits: Array<{ x: number; y: number; score: number }> = [];
@@ -581,7 +625,13 @@ function recognizeWork(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): 
     const cy = (b.y0 + b.y1) / 2;
     const cx = (b.x0 + b.x1) / 2;
     const half = staff.spacing / 2;
-    const d = Math.round((staff.bottom - cy) / half) - 1;
+    // Pitches read in half-steps from the bottom staff line's CENTER (E4 in
+    // treble clef). top/bottom are ink-band edges, so the line thickness
+    // t = (bottom - top) - 4*spacing puts that center at top + t/2 + 4*spacing;
+    // measuring from the edge would drop every head one diatonic step.
+    const t = staff.bottom - staff.top - 4 * staff.spacing;
+    const bottomCenter = staff.top + t / 2 + 4 * staff.spacing;
+    const d = Math.round((bottomCenter - cy) / half);
     const whole = (b.x1 - b.x0 + 1) / (b.y1 - b.y0 + 1) > 1.5;
     return { x: cx, midi: Math.max(21, Math.min(108, diatonicToMidi(d))), duration: whole ? 4 : 1, staff: staffOf[i], beat: 0 };
   });
@@ -786,4 +836,44 @@ export function writeMusicXml(result: OmrResult, tempo = 100): string {
   out.push("</score-partwise>");
   void esc;
   return out.join("\n");
+}
+
+/** Dev-only: raw template hits for the OMR lab under .cache/ (removed before ship). */
+export function omrDebug(canvas: HTMLCanvasElement): unknown {
+  const { w, h, gray } = grayscale(canvas);
+  const bw = binarize(w, h, gray);
+  const { staves } = findStaves(bw, w, h);
+  const perStaff = staves.map((staff, si) => {
+    const { tw, th, mask } = noteheadTemplate(staff.spacing);
+    let ink = 0;
+    for (let i = 0; i < mask.length; i++) ink += mask[i];
+    let best = { x: -1, y: -1, score: 0 };
+    const y0 = Math.max(0, Math.round(staff.top - staff.spacing * 1.6));
+    const y1 = Math.min(h - th, Math.round(staff.bottom + staff.spacing * 1.6));
+    const x0 = headSearchX0(bw, w, h, staff);
+    const x1 = Math.min(w - tw, Math.round(staff.right - staff.spacing * 0.4));
+    const step = Math.max(1, Math.round(staff.spacing * 0.22));
+    const hits: Array<{ x: number; y: number; score: number }> = [];
+    for (let y = y0; y <= y1; y += step) {
+      for (let x = x0; x <= x1; x += step) {
+        let hit = 0;
+        let miss = 0;
+        for (let ty = 0; ty < th; ty++) {
+          const row = (y + ty) * w + x;
+          const mrow = ty * tw;
+          for (let tx = 0; tx < tw; tx++) {
+            if (!mask[mrow + tx]) continue;
+            if (bw[row + tx]) hit++;
+            else miss++;
+          }
+        }
+        const score = (hit - miss * 0.35) / ink;
+        if (score > best.score) best = { x, y, score };
+        if (score >= 0.3) hits.push({ x, y, score });
+      }
+    }
+    hits.sort((a, b) => b.score - a.score);
+    return { si, spacing: staff.spacing, top: staff.top, bottom: staff.bottom, tw, th, best, hits: hits.slice(0, 80) };
+  });
+  return { w, h, staves: staves.length, perStaff, bw };
 }

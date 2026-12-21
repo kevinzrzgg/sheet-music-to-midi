@@ -54,7 +54,7 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
       <main id="main">
         <HeroTool id="convert" title={page.h1}>
           <p className="ss-hint">{page.hint}</p>
-          <ConvertTool strings={strings} />
+          <ConvertTool strings={strings} capability="smt-play" />
         </HeroTool>
 
         {sections.filter(section => section !== hearItNow).map(section => {

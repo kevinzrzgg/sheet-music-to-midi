@@ -8,27 +8,27 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Pick a plan by how many pages you convert each month. Every plan uses the same converter and returns the same MIDI and MusicXML export; the plans differ only in volume. If you are new to this, the [step-by-step guide](/how-to-convert-sheet-music-to-midi/) shows what a conversion looks like.",
+      "body": "Pick a plan by how many pages you convert each month. Every plan uses the same converter and returns the same MIDI and MusicXML export; the plans differ only in volume. If you are new to this, the [step-by-step guide](/musescore-pdf-to-midi/) shows what a conversion looks like.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Use the converter in your browser, no account needed. 3 conversions per day, up to 3 pages per file. Good for trying a scan before you pay for anything."
+          "body": "$0. Use the converter in your browser, no account needed. 3 pages a month, up to 1 page per file. Good for trying a scan before you pay for anything."
         },
         {
           "title": "Pro",
-          "body": "$9 a month. First month $1 for new customers, then $9/mo, cancel anytime. 50 conversions per month, up to 10 pages per file. For regular practice and arrangement work."
+          "body": "$9 a month. First month $1 for new customers, then $9/mo, cancel anytime. 50 pages a month, up to 10 pages per file. For regular practice and arrangement work."
         },
         {
           "title": "Pro yearly",
-          "body": "$90 a year, billed yearly. Works out to $7.50 a month, a 17% saving against monthly billing. Same limits as Pro monthly: 50 conversions per month, 10 pages per file."
+          "body": "$90 a year, billed yearly. Works out to $7.50 a month, a 17% saving against monthly billing. Same limits as Pro monthly: 50 pages a month, 10 pages per file."
         },
         {
           "title": "Studio",
-          "body": "$19 a month. 200 conversions per month, up to 30 pages per file. For long scores, full pieces and teachers converting whole sets."
+          "body": "$19 a month. 200 pages a month, up to 30 pages per file. For long scores, full pieces and teachers converting whole sets."
         },
         {
           "title": "Studio yearly",
-          "body": "$190 a year, billed yearly. Works out to about $15.83 a month, a 17% saving against monthly billing. Same limits as Studio monthly: 200 conversions per month, 30 pages per file."
+          "body": "$190 a year, billed yearly. Works out to about $15.83 a month, a 17% saving against monthly billing. Same limits as Studio monthly: 200 pages a month, 30 pages per file."
         },
         {
           "title": "10-Page Pack",
@@ -51,7 +51,7 @@
         "columns": [
           "Plan",
           "Price",
-          "Conversions",
+          "Pages",
           "Max pages per file",
           "Billing"
         ],
@@ -60,8 +60,8 @@
             "cells": [
               "Free",
               "$0",
-              "Free monthly page allowance",
-              "3 pages",
+              "3 pages a month",
+              "1 page",
               "None"
             ],
             "status": "working",
@@ -73,7 +73,7 @@
             "cells": [
               "Pro",
               "$9/mo, first month $1",
-              "50 per month",
+              "50 pages a month",
               "10 pages",
               "Monthly or $90 yearly"
             ],
@@ -86,7 +86,7 @@
             "cells": [
               "Studio",
               "$19/mo",
-              "200 per month",
+              "200 pages a month",
               "30 pages",
               "Monthly or $190 yearly"
             ],
@@ -141,7 +141,7 @@
       {
         "@type": "Product",
         "name": "Sheet Music to MIDI Pro",
-        "description": "Monthly plan for the browser sheet music to MIDI converter: 50 conversions per month, 10 pages per file. First month $1 for new customers.",
+        "description": "Monthly plan for the browser sheet music to MIDI converter: 50 pages a month, 10 pages per file. First month $1 for new customers.",
         "offers": {
           "@type": "Offer",
           "price": "9.00",
@@ -152,7 +152,7 @@
       {
         "@type": "Product",
         "name": "Sheet Music to MIDI Studio",
-        "description": "Monthly plan for heavy use: 200 conversions per month, 30 pages per file.",
+        "description": "Monthly plan for heavy use: 200 pages a month, 30 pages per file.",
         "offers": {
           "@type": "Offer",
           "price": "19.00",

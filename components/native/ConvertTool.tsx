@@ -146,7 +146,7 @@ function staffSvg(result: OmrResult, playhead: { system: number; x: number } | n
   );
 }
 
-export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { strings: UiStrings; primaryDownload?: "midi" | "musicxml" }) {
+export default function ConvertTool({ strings: t, primaryDownload = "midi", capability = "smt-convert" }: { strings: UiStrings; primaryDownload?: "midi" | "musicxml"; capability?: "smt-convert" | "smt-play" }) {
   const [fileState, setFileState] = useState<FileState | null>(null);
   const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
   const [stage, setStage] = useState<Stage | null>(null);
@@ -166,6 +166,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0); // seconds
   const [dragOver, setDragOver] = useState(false);
+  // The play tool answers an audio upload by playing the file itself: audio is
+  // not printed music, so no recognition runs and no metered page is spent.
+  const [passAudio, setPassAudio] = useState<{ url: string; name: string } | null>(null);
 
   // An upgrade prompt (a limit just hit) is brought to where the visitor is
   // looking on a phone, where the result's own card can sit below the fold.
@@ -227,6 +230,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     setPhase("idle");
     setStage(null);
     setPosition(0);
+    setPassAudio(null);
     if (inputRef.current) inputRef.current.value = "";
   }, [stopAudio]);
 
@@ -245,6 +249,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     setDecodeFailed(false);
     setPhase("idle");
     setPosition(0);
+    setPassAudio(null);
     setFileState({ file, name: file.name });
     setBatch([{ file, name: file.name }]);
   };
@@ -376,27 +381,26 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       // A page with no notes is still a result: the visitor sees the staff, the
       // downloads and the retry, instead of a run that ends with nothing.
       // Meter the free pages once the page has actually been read: a paid
-      // buyer's /api/quota/spend succeeds because their limit is higher.
-      let spent: { ok?: boolean; pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number } | null = null;
+      // buyer's POST /api/quota succeeds because their limit is higher.
+      let spent: { ok?: boolean; pages_used?: number; pages_remaining?: number; limit_reached?: boolean; pages_limit?: number; allowed?: boolean } | null = null;
       try {
         // One stable id per logical job (per metered page): the server derives
         // its production-measurement row from it, so a replay of the same job
         // settles the same row instead of a second one. The sample page is the
         // demo, never a measured conversion.
         const jobId = `job-${crypto.randomUUID()}`;
-        const spend = await fetch("/api/quota/spend", {
+        const spend = await fetch("/api/quota", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ pages: 1, job_id: jobId, ...(target.name === "sample-page.png" ? { sample: true } : {}) }),
         });
         spent = await spend.json().catch(() => null);
-        // Only a real metered refusal (402/403 + limit_reached) stops the page.
-        // A 200 that also sets limit_reached, a 400, a 429 or a 500 is not a
-        // paywall: the visitor keeps the result they just got.
+        // Only a real metered refusal (402 quota_exhausted) stops the page.
+        // A 401 (signed-out visitor; metering stays local), a 400, a 429 or a
+        // 500 is not a paywall: the visitor keeps the result they just got.
         const refused =
-          (spend.status === 403 || spend.status === 402) &&
-          spent?.limit_reached === true &&
-          spent.ok !== true;
+          (spend.status === 402 || spend.status === 403) &&
+          ((spent?.limit_reached === true && spent.ok !== true) || spent?.allowed === false);
         if (refused) {
           const q = await fetch("/api/quota").then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (q) setQuota(q);
@@ -446,6 +450,22 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
     // press reconverts the same file and refreshes the result.
     const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
     if (!queue.length) return;
+    // The play tool answers an audio file honestly: it is not printed music,
+    // so there are no notes to recognize — the file itself plays below.
+    if (capability === "smt-play" && queue.length === 1 && isAudioFile(queue[0])) {
+      stopAudio();
+      const url = URL.createObjectURL(queue[0].file);
+      urlsRef.current.push(url);
+      setResult(null);
+      setMidiUrl(null);
+      setXmlUrl(null);
+      setError(null);
+      setPrompt(null);
+      setLibraryState("idle");
+      setPhase("done");
+      setPassAudio({ url, name: queue[0].name });
+      return;
+    }
     setPhase("working");
     setError(null);
     setLimitHit(false);
@@ -557,6 +577,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   };
 
   const ready = Boolean(fileState);
+  const startIdle = capability === "smt-play" ? t.toolPlayStartIdle : t.toolStartIdle;
+  const startReady = capability === "smt-play" ? t.toolPlayStartReady : t.toolStartReady;
   const working = phase === "working";
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
   // ONE timeline: the playhead, the seek slider and the time label are all
@@ -593,7 +615,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
   })();
 
   return (
-    <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability="smt-convert" data-operation="convert">
+    <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability={capability} data-operation={capability === "smt-play" ? "play" : "convert"}>
       <div className="tool-input">
         <label
           className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}`}
@@ -609,8 +631,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
             aria-label={t.toolChooseLabel}
             type="file"
             multiple
-            data-tool-input="source"
-            accept="image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp"
+            data-tool-input="f"
+            accept={capability === "smt-play" ? "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp,audio/*,.mp3,.wav,.m4a,.ogg,.flac" : "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp"}
             onChange={(e) => pickFiles(e.target.files)}
           />
           <span className="tool-choose-title">{t.toolChooseLabel}</span>
@@ -639,7 +661,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
               void convert(fileState);
             }}
           >
-            {working ? t.toolStartWorking : ready ? t.toolStartReady : t.toolStartIdle}
+            {working ? t.toolStartWorking : ready ? startReady : startIdle}
           </button>
           <button type="button" className="link-quiet" onClick={loadSample}>
             {t.toolSample}
@@ -699,14 +721,25 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
 
       {result || phase === "error" || phase === "working" || phase === "done" ? (
         <div className="tool-result" data-tool-output data-state={phase === "done" ? "success" : phase === "error" ? "error" : "working"}>
-          <h3 className="tool-result-heading">{t.toolResultHeading}</h3>
-          {result ? staffSvg(result, playhead) : <p className="tool-playback-hint">{stageLabel ?? t.toolStartWorking}</p>}
-          <dl className="tool-stats">
-            <div><dt>{t.toolNotes}</dt><dd>{result ? result.noteCount : "—"}</dd></div>
-            <div><dt>{t.toolKey}</dt><dd>{result ? result.keyName : "—"}</dd></div>
-            <div><dt>{t.toolTime}</dt><dd>{result ? result.timeSig : "—"}</dd></div>
-          </dl>
-          <p className="tool-playback-hint">{t.toolPlaybackHint}</p>
+          <h3 className="tool-result-heading">{passAudio ? t.toolAudioPassTitle : t.toolResultHeading}</h3>
+          {result ? staffSvg(result, playhead) : passAudio ? null : <p className="tool-playback-hint">{stageLabel ?? t.toolStartWorking}</p>}
+          {result ? (
+            <p className="tool-stats">
+              <strong>{formatMessage(t.toolNotesCount, { n: result.noteCount })}</strong>
+              {" · "}
+              <span>{t.toolKey}: {result.keyName}</span>
+              {" · "}
+              <span>{t.toolTime}: {result.timeSig}</span>
+            </p>
+          ) : null}
+          {passAudio ? (
+            <div className="tool-passaudio">
+              <p className="tool-playback-hint">{t.toolAudioPassLine}</p>
+              <audio controls src={passAudio.url} className="tool-audio" data-tool-audio />
+            </div>
+          ) : null}
+          {passAudio ? null : <p className="tool-playback-hint">{t.toolPlaybackHint}</p>}
+          {passAudio ? null : (
           <div className="tool-playback">
             <button type="button" className="btn-play" aria-label={playing ? t.toolPause : t.toolPlay} aria-pressed={playing} onClick={togglePlay}>
               {playing ? (
@@ -726,6 +759,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
             />
             <output className="tool-position">{formatTime(position)}</output>
           </div>
+          )}
           {result && result.notes.length > 0 ? (
             <div className="note-check" role="region" aria-label={t.toolCheckHeading}>
               <h4 className="note-check-title">{t.toolCheckHeading}</h4>
@@ -765,6 +799,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
               </div>
             </div>
           ) : null}
+          {result ? (
           <div className="tool-downloads">
             {primaryDownload === "musicxml" ? (
               <>
@@ -787,6 +822,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
             </button>
             <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
           </div>
+          ) : null}
           {libraryState === "saved" ? <p className="tool-quota" role="status">{t.toolLibrarySaved}</p> : null}
           {libraryState === "failed" ? (
             <div className="tool-error-row" role="alert">
@@ -833,6 +869,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi" }: { 
       ) : null}
     </div>
   );
+}
+
+function isAudioFile(f: { file: File; name: string }): boolean {
+  return f.file.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|oga|flac|mid|midi)$/i.test(f.name);
 }
 
 function pitchName(midi: number): string {

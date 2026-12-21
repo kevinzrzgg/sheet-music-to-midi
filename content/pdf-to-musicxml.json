@@ -2,7 +2,7 @@
   "title": "PDF to MusicXML – Convert Sheet Music PDFs Online",
   "description": "Convert a sheet music PDF to MusicXML in your browser and open the result in MuseScore, Sibelius, Dorico or Finale. Free to try, no sign-up.",
   "h1": "PDF to MusicXML, converted online",
-  "heroText": "This page turns a PDF of printed sheet music into a MusicXML file: an editable score you can open in notation software and correct there. The recognition runs in your browser and the file stays on your device. Not sure whether you want MusicXML or MIDI? [The difference, explained](/midi-vs-musicxml/).",
+  "heroText": "This page turns a PDF of printed sheet music into a MusicXML file: an editable score you can open in notation software and correct there. The recognition runs in your browser and the file stays on your device. Not sure whether you want MusicXML or MIDI? [The difference, explained](#musicxml-or-midi).",
   "ctas": [
     {
       "label": "See plans",
@@ -33,7 +33,7 @@
     {
       "id": "musicxml-or-midi",
       "title": "MusicXML or MIDI?",
-      "body": "Both come from the same recognition. Choose by what happens after the download: editing the score calls for MusicXML; producing with your own instruments calls for a midi file. [A fuller comparison](/midi-vs-musicxml/) covers when each one fits."
+      "body": "Both come from the same recognition. Choose by what happens after the download: editing the score calls for MusicXML; producing with your own instruments calls for a midi file. [A fuller comparison](#musicxml-or-midi) covers when each one fits."
     },
     {
       "id": "closing",

@@ -12,39 +12,29 @@ export const PLANS = {
     priority_support: false, midi_download: true, musicxml_download: true,
   },
   pro: {
-    id: "pro", tier: "pro", name: "Pro", price_usd: 5, period: "month",
-    pages_limit: 30, max_pdf_pages_per_file: 12, batch_max: 1, library_autosave: true,
+    id: "pro", tier: "pro", name: "Pro", price_usd: 9, period: "month",
+    pages_limit: 50, max_pdf_pages_per_file: 10, batch_max: 1, library_autosave: true,
     priority_support: false, midi_download: true, musicxml_download: true,
     intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
-    id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 49, period: "year",
-    pages_limit: 30, max_pdf_pages_per_file: 12, batch_max: 1, library_autosave: true,
+    id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 90, period: "year",
+    pages_limit: 50, max_pdf_pages_per_file: 10, batch_max: 1, library_autosave: true,
     priority_support: false, midi_download: true, musicxml_download: true,
   },
   studio: {
-    id: "studio", tier: "studio", name: "Studio", price_usd: 12, period: "month",
-    pages_limit: 120, max_pdf_pages_per_file: 40, batch_max: 10, library_autosave: true,
-    priority_support: true, midi_download: true, musicxml_download: true,
+    id: "studio", tier: "studio", name: "Studio", price_usd: 19, period: "month",
+    pages_limit: 200, max_pdf_pages_per_file: 30, batch_max: 1, library_autosave: true,
+    priority_support: true, midi_download: true, musicxml_download: true, commercial_license: true,
   },
   "studio-annual": {
-    id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 119, period: "year",
-    pages_limit: 120, max_pdf_pages_per_file: 40, batch_max: 10, library_autosave: true,
-    priority_support: true, midi_download: true, musicxml_download: true,
+    id: "studio-annual", tier: "studio", name: "Studio annual", price_usd: 190, period: "year",
+    pages_limit: 200, max_pdf_pages_per_file: 30, batch_max: 1, library_autosave: true,
+    priority_support: true, midi_download: true, musicxml_download: true, commercial_license: true,
   },
   "pack-10": {
-    id: "pack-10", tier: "pack-10", name: "Page pack · 10 pages", price_usd: 4, period: "onetime",
-    pages_limit: 10, max_pdf_pages_per_file: 12, batch_max: 1, one_time: true,
-    midi_download: true, musicxml_download: true,
-  },
-  "pack-40": {
-    id: "pack-40", tier: "pack-40", name: "Page pack · 40 pages", price_usd: 12, period: "onetime",
-    pages_limit: 40, max_pdf_pages_per_file: 12, batch_max: 1, one_time: true,
-    midi_download: true, musicxml_download: true,
-  },
-  "pack-100": {
-    id: "pack-100", tier: "pack-100", name: "Page pack · 100 pages", price_usd: 25, period: "onetime",
-    pages_limit: 100, max_pdf_pages_per_file: 40, batch_max: 1, one_time: true,
+    id: "pack-10", tier: "pack-10", name: "Page pack · 10 pages", price_usd: 6, period: "onetime",
+    pages_limit: 10, max_pdf_pages_per_file: 1, batch_max: 1, one_time: true,
     midi_download: true, musicxml_download: true,
   },
 };
@@ -55,8 +45,6 @@ const PRICE_VAR = {
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
   "pack-10": "WAFFO_PRICE_PACK_10",
-  "pack-40": "WAFFO_PRICE_PACK_40",
-  "pack-100": "WAFFO_PRICE_PACK_100",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The
@@ -193,6 +181,7 @@ export function limitsFor(plan) {
     batch_size: plan.batch_max ?? 1,
     autosaved_library: Boolean(plan.library_autosave),
     priority_support: Boolean(plan.priority_support),
+    commercial_license: Boolean(plan.commercial_license),
     library: Boolean(plan.library_autosave),
     midi_download: Boolean(plan.midi_download),
     musicxml_download: Boolean(plan.musicxml_download),

@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
   "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Hear it back, check it, download both files. Free for 3 pages, no sign-up.",
   "h1": "Sheet music to MIDI, in your browser",
-  "heroText": "Upload a photo, scan or PDF of printed sheet music and this free online converter reads the notes on your own device, plays them back for you to check, and gives you both a MIDI file and a MusicXML file to download. It runs in your browser, so nothing is uploaded, and your first 3 pages are free with no sign-up. If you would rather read the method first, the guide walks through it step by step: [how to convert sheet music to MIDI](/how-to-convert-sheet-music-to-midi/).",
+  "heroText": "Upload a photo, scan or PDF of printed sheet music and this free online converter reads the notes on your own device, plays them back for you to check, and gives you both a MIDI file and a MusicXML file to download. It runs in your browser, so nothing is uploaded, and your first 3 pages are free with no sign-up. If you would rather read the method first, the guide walks through it step by step: [how to convert sheet music to MIDI](/musescore-pdf-to-midi/).",
   "ctas": [
     {
       "label": "Convert my sheet music",
@@ -65,7 +65,7 @@
         },
         {
           "title": "Transcription accuracy depends on the scan",
-          "body": "A sharp, flat, evenly lit page reads far better than a wrinkled or angled photo. Transcription accuracy is never a guarantee — that is exactly why playback comes before download, so your ears sign off on the result. The guide lists what makes a page read well: [how to convert sheet music to MIDI](/how-to-convert-sheet-music-to-midi/)."
+          "body": "A sharp, flat, evenly lit page reads far better than a wrinkled or angled photo. Transcription accuracy is never a guarantee — that is exactly why playback comes before download, so your ears sign off on the result. The guide lists what makes a page read well: [how to convert sheet music to MIDI](/musescore-pdf-to-midi/)."
         },
         {
           "title": "Audio is not transcribed",

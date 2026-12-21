@@ -1,40 +1,25 @@
 {
-  "title": "Sheet Music to MIDI – Request a Refund",
-  "description": "Request a refund for a Sheet Music to MIDI plan or pack. Tell us the order date and what went wrong, and we will review it.",
-  "h1": "Request a refund",
-  "heroText": "Use the message form on this page to ask for a refund. Every request is read by the site's owner, usually within a couple of days.",
-  "ctas": [
-    {
-      "label": "Read the refund policy first",
-      "href": "/refund-policy/",
-      "primary": false
-    }
-  ],
+  "title": "Refund Policy — Sheet Music to MIDI",
+  "description": "Refund Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for Sheet Music to MIDI. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "what-to-include",
-      "title": "What to include",
-      "body": "So your request can be acted on, the message should carry three things: the email address the purchase was made with, the date you were charged, and what went wrong — for example a page that would not convert, or a plan bought by mistake."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "what-happens-next",
-      "title": "What happens next",
-      "body": "We check the request against the refund policy and reply through the same form. Approved refunds go back to the original payment method. If the request is unclear, we reply with a question before deciding anything."
-    },
-    {
-      "id": "not-covered-here",
-      "title": "Not about money?",
-      "body": "Conversion problems that are not tied to a charge belong on the contact page instead, where you can also describe a result that looks wrong and what you expected."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Request a refund",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Sheet Music to MIDI",
-      "url": "https://sheetmusictomidi.org/"
-    }
+    "name": "Refund Policy",
+    "dateModified": "2026-12-21"
   }
 }

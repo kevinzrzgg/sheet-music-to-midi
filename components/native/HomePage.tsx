@@ -96,10 +96,12 @@ export default function HomePage({ content, config }: NativeRouteProps) {
         <section id="tool" aria-labelledby="tool-title" className="ss-hero ss-lines">
           <div className="ss-hero-head">
             <h1 id="tool-title">{content.h1}</h1>
-            <p className="hero-lede">{renderCopy(content.heroText)}</p>
           </div>
           <div className="ss-hero-tool">
             <ConvertTool strings={strings} />
+          </div>
+          <div className="ss-hero-intro">
+            <p>{renderCopy(content.heroText)}</p>
           </div>
         </section>
 

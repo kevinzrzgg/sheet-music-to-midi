@@ -14,17 +14,18 @@ export type PlanItem = { title: string; body: string };
 type Cycle = "monthly" | "annual";
 
 import { billingLabels as labels } from '@/lib/ui-strings';
-const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;cta:string;className:string}>> = labels.cycles;
+const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;save:string;cta:string;className:string}>> = labels.cycles;
 
 function PackCard() {
-  const [index,setIndex] = useState(0);
-  const pack = labels.packs[index];
+  // The contract sells one one-time pack (pack-10, $6). A real product card:
+  // what it is, its once price, and a filled button straight to its checkout.
+  const pack = labels.packs[0];
   return <article className="plan-card pack-card">
     <div className="plan-head"><h3 className="plan-name">{labels.pack}</h3></div>
-    <div className="pack-options" role="group" aria-label={labels.pack}>
-      {labels.packs.map((p,i) => <button key={p.id} type="button" data-shipsite-plan-option="" data-product={p.id} aria-pressed={i===index} onClick={()=>setIndex(i)}><span>{p.pages}</span><strong>{p.price}</strong></button>)}
-    </div>
-    <p className="plan-body" aria-live="polite">{pack.terms}</p>
+    <p className="plan-price" data-shipsite-plan-option="" data-product={pack.id}>
+      {pack.price}
+      <span className="plan-terms">{pack.terms}</span>
+    </p>
     <div className="plan-cta"><CheckoutLink key={pack.id} plan={pack.id} className="btn-primary" moment="page" offer={pack.id}>{pack.cta}</CheckoutLink></div>
   </article>;
 }
@@ -110,16 +111,17 @@ function PlanCard({ item }: { item: PlanItem }) {
           variants.map((variant) => {
             const price = CARD_PRICING[key as string][variant];
             return (
-              <CheckoutLink
-                key={price.plan}
-                plan={price.plan}
-                className={price.className}
-                moment="page"
-                offer={price.plan === "pro" ? "pro-intro" : price.plan}
-                hidden={switchable && cycle !== variant}
-              >
-                {price.cta}
-              </CheckoutLink>
+              <span key={price.plan} className="plan-cta-slot" hidden={switchable && cycle !== variant}>
+                <CheckoutLink
+                  plan={price.plan}
+                  className={price.className}
+                  moment="page"
+                  offer={price.plan === "pro" ? "pro-intro" : price.plan}
+                >
+                  {price.cta}
+                </CheckoutLink>
+                <span className="plan-save">{price.save}</span>
+              </span>
             );
           })
         )}
@@ -136,7 +138,7 @@ export default function PlanCards({ items }: { items: PlanItem[] }) {
   return (
     <div className="plans-grid">
       {items.filter(item => ["Free","Pro","Studio"].includes(item.title)).map(item => (
-        <PlanCard key={item.title} item={{...item,body:item.body.replace(/^\$0\. |^\$1 .*?\)\. |^\$12\/mo\. /, "")}} />
+        <PlanCard key={item.title} item={{...item,body:item.body.replace(/^\$[\d.]+ (a month|a year, billed yearly|once)\. /, "")}} />
       ))}
       <PackCard />
     </div>

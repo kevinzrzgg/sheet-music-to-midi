@@ -52,16 +52,14 @@ SHIPSITE_ENVIRONMENT = "preview"
 # Waffo products are created in test mode and published, so one product id
 # serves both environments; the private key below charges test buyers only.
 WAFFO_STORE_ID = "STO_7RvulWIRt2EXJJyA6POUny"
-WAFFO_PRICE_PRO = "PROD_67PmrtK1LUHZh3oOH7BYRU"
-WAFFO_PRICE_PRO_ANNUAL = "PROD_73cqQPUkekV0TyOy40IMkE"
-WAFFO_PRICE_STUDIO = "PROD_0aN67wj6CmJ0dVHnjfQXoC"
-WAFFO_PRICE_STUDIO_ANNUAL = "PROD_6p2PB0A3e6qVmNZbUe7V1p"
+WAFFO_PRICE_PRO = "PROD_59x9ps7HexyBwZwbyrKc3L"
+WAFFO_PRICE_PRO_ANNUAL = "PROD_0bowYLfLVuDA3yLFIBIs1f"
+WAFFO_PRICE_STUDIO = "PROD_06OfljnyyIBGzCiclgJAEX"
+WAFFO_PRICE_STUDIO_ANNUAL = "PROD_196OdFrJVUG7sRRUXazOPP"
+WAFFO_PRICE_PACK_10 = "PROD_0NEkYMkwV3IuXPprOy5vTZ"
 # Waffo promotion code for the Pro intro ($1.00 for the first month, then
-# $5.00); the same code is set in the production block.
-WAFFO_PRICE_PACK_10 = "PROD_49TaNH9j1HpE0R1m1wFQ60"
-WAFFO_PRICE_PACK_40 = "PROD_3AdCr3oi1xPWUew9ZeKAgS"
-WAFFO_PRICE_PACK_100 = "PROD_0t0qPWmOrN7c5nGuh4g3de"
-WAFFO_INTRO_PROMO = "PROFIRST1"
+# $9.00); the same code is set in the production block.
+WAFFO_INTRO_PROMO = "PROFIRST9"
 
 [env.production]
 name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to"
@@ -92,13 +90,11 @@ SHIPSITE_ENVIRONMENT = "production"
 # Same published Waffo products as preview; production charges them with the
 # live key, so real buyers pay real money on exactly these prices.
 WAFFO_STORE_ID = "STO_7RvulWIRt2EXJJyA6POUny"
-WAFFO_PRICE_PRO = "PROD_67PmrtK1LUHZh3oOH7BYRU"
-WAFFO_PRICE_PRO_ANNUAL = "PROD_73cqQPUkekV0TyOy40IMkE"
-WAFFO_PRICE_STUDIO = "PROD_0aN67wj6CmJ0dVHnjfQXoC"
-WAFFO_PRICE_STUDIO_ANNUAL = "PROD_6p2PB0A3e6qVmNZbUe7V1p"
+WAFFO_PRICE_PRO = "PROD_59x9ps7HexyBwZwbyrKc3L"
+WAFFO_PRICE_PRO_ANNUAL = "PROD_0bowYLfLVuDA3yLFIBIs1f"
+WAFFO_PRICE_STUDIO = "PROD_06OfljnyyIBGzCiclgJAEX"
+WAFFO_PRICE_STUDIO_ANNUAL = "PROD_196OdFrJVUG7sRRUXazOPP"
+WAFFO_PRICE_PACK_10 = "PROD_0NEkYMkwV3IuXPprOy5vTZ"
 # Waffo live promotion code for the Pro intro ($1.00 for the first month, then
-# $5.00).
-WAFFO_PRICE_PACK_10 = "PROD_49TaNH9j1HpE0R1m1wFQ60"
-WAFFO_PRICE_PACK_40 = "PROD_3AdCr3oi1xPWUew9ZeKAgS"
-WAFFO_PRICE_PACK_100 = "PROD_0t0qPWmOrN7c5nGuh4g3de"
-WAFFO_INTRO_PROMO = "PROFIRST1"
+# $9.00).
+WAFFO_INTRO_PROMO = "PROFIRST9"
