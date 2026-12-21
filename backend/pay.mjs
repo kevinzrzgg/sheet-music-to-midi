@@ -173,6 +173,9 @@ async function markSessionGranted(db, sessionId) {
 // is one-time: its pages carry no monthly period, so it reads pages_total
 // while subscriptions read pages_per_month.
 export function limitsFor(plan) {
+  const monthly = PLANS[plan.id.replace(/-annual$/, "")] ?? null;
+  const annualSavingsUsd =
+    monthly && plan.period === "year" ? monthly.price_usd * 12 - plan.price_usd : null;
   return {
     pages_per_month: plan.one_time ? null : plan.pages_limit,
     pages_total: plan.one_time ? plan.pages_limit : null,
@@ -185,7 +188,22 @@ export function limitsFor(plan) {
     library: Boolean(plan.library_autosave),
     midi_download: Boolean(plan.midi_download),
     musicxml_download: Boolean(plan.musicxml_download),
+    // Recognition runs on the visitor's own device: the sheet music never leaves it.
+    local_processing: true,
+    // Full MIDI + MusicXML on every conversion: one download pair per recognised page.
+    downloads_per_month: plan.pages_limit,
     watermark: false,
+    // Annual claims, measured: "billed once a year", "everything in <tier>",
+    // "two months free versus paying monthly".
+    billed_once_per_year: plan.period === "year" ? true : null,
+    same_limits_as: plan.id.endsWith("-annual") ? plan.id.replace(/-annual$/, "") : null,
+    months_free_vs_monthly:
+      annualSavingsUsd && monthly ? Math.round(annualSavingsUsd / monthly.price_usd) : null,
+    annual_savings_usd: annualSavingsUsd,
+    // One-time packs never renew; subscriptions do.
+    renews: !plan.one_time,
+    intro_price_usd: plan.intro_price_usd ?? null,
+    intro_applies_to: plan.intro_applies_to ?? null,
   };
 }
 

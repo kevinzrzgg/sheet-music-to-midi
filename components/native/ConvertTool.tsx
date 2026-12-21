@@ -692,6 +692,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
             workaround={t.toolQuotaWorkaround}
             compare={t.toolUpgradeCompare}
+            compareHref={offer.href}
           />
         ) : null}
         {prompt === "batch" ? (
@@ -702,6 +703,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
             workaround={t.toolLimitBatchWorkaround}
             compare={t.toolUpgradeCompare}
+            compareHref={offer.href}
           />
         ) : null}
         {prompt === "library" ? (
@@ -712,6 +714,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             bullets={[t.toolProBulletLibrary, t.toolProBulletBatch, t.toolProBulletPages]}
             workaround={t.toolLimitLibraryWorkaround}
             compare={t.toolUpgradeCompare}
+            compareHref={offer.href}
           />
         ) : null}
         {quota && phase !== "working" && !prompt ? (
@@ -844,8 +847,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           {/* The value just landed: one inline entry-offer card under the result, never a dialog. */}
           {result && phase === "done" ? (
             <OfferCard
-              moment="result"
-              where="result"
+              moment="export"
+              where="download"
               offer={offer}
               title={t.toolUpgradeTitle}
               bullets={[t.toolProBulletPages, t.toolProBulletBatch, t.toolProBulletLibrary]}

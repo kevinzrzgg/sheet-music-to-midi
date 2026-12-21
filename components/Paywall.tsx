@@ -226,12 +226,14 @@ export type OfferCardProps = Marks & {
   workaround?: string | null;
   /** A higher tier, as a small comparison line linking to /pricing/ — never the primary button. */
   compare?: string | null;
+  /** Where the compare line links; defaults to /pricing/. A checkout href carries the checkout marks. */
+  compareHref?: string | null;
   /** The funnel's own name for this moment in paywall_shown (where), such as "pages", "batch" or "library". Defaults to the moment. */
   where?: string;
   headingLevel?: HeadingLevel;
 };
 
-export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, where, headingLevel = 3, ...marks }: OfferCardProps) {
+export function OfferCard({ moment = "result", offer, title, bullets, workaround, compare, compareHref, where, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
   const show = mine && offerIsShowable(offer) && Boolean(title.trim());
@@ -246,7 +248,20 @@ export function OfferCard({ moment = "result", offer, title, bullets, workaround
       {shown.length ? <ul style={look.list}>{shown.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       <Checkout moment={moment} offer={offer} marks={marks} />
       {workaround?.trim() ? <p style={look.aside}>{workaround}</p> : null}
-      {compare?.trim() ? <p style={look.aside}><a href="/pricing/" data-shipsite-cta="" data-shipsite-moment={moment} data-shipsite-offer={offer.id}>{compare}</a></p> : null}
+      {compare?.trim() ? (
+        <p style={look.aside}>
+          <a
+            href={compareHref?.trim() ? compareHref : "/pricing/"}
+            {...(compareHref?.trim() ? ctaMarks(moment, offer, marks) : { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id })}
+            onClick={() => {
+              if (compareHref?.trim()) {
+                reportCtaClick(moment, offer.id, marks.variant);
+                reportCheckoutStarted(offer.tierId, moment, offer.id);
+              }
+            }}
+          >{compare}</a>
+        </p>
+      ) : null}
     </section>
   );
 }
