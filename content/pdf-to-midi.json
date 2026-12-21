@@ -140,7 +140,7 @@
     },
     {
       "question": "What can I do with the MIDI file afterwards?",
-      "answer": "A midi file carries the notes and timing, not audio. Open it in a notation program to edit the score, or in a digital audio workstation where you can assign your own instruments and produce from it."
+      "answer": "A midi file carries the notes and timing, not audio — the [MIDI Association](https://midi.org/) is the standards body behind the format. Open it in a notation program to edit the score, or in a digital audio workstation where you can assign your own instruments and produce from it."
     },
     {
       "question": "Is my sheet music uploaded to a server?",
@@ -148,7 +148,7 @@
     },
     {
       "question": "How accurate is the recognition?",
-      "answer": "Clean printed pages convert with few errors; dense piano scores, small print and poor scans produce more. The playback on the result exists precisely so you can hear the mistakes before you download."
+      "answer": "Clean printed pages convert with few errors; dense piano scores, small print and poor scans produce more. No optical music recognition is perfect — the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine says outright that a 100% recognition ratio is out of reach on many scores. The playback on the result exists precisely so you can hear the mistakes before you download."
     }
   ]
 }
