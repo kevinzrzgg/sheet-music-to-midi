@@ -399,7 +399,37 @@
       "href": "/pricing/"
     }
   ],
-  "navGroups": [],
+  "navGroups": [
+    {
+      "items": [
+        {
+          "href": "/pdf-to-midi/",
+          "label": "PDF to MIDI"
+        },
+        {
+          "href": "/pdf-to-musicxml/",
+          "label": "PDF to MusicXML"
+        },
+        {
+          "href": "/piano-sheet-to-midi/",
+          "label": "Piano to MIDI"
+        },
+        {
+          "href": "/scanned-sheet-music-to-midi/",
+          "label": "Scanned sheet music"
+        },
+        {
+          "href": "/sheet-music-to-sound/",
+          "label": "Score Playback"
+        },
+        {
+          "href": "/musescore-pdf-to-midi/",
+          "label": "MuseScore Guide"
+        }
+      ],
+      "title": "Tools"
+    }
+  ],
   "navMore": [],
   "design": {
     "background": "#f4f2eb",
@@ -1344,6 +1374,7 @@
     }
   ],
   "footerNote": "Independent of MuseScore and other notation software publishers.",
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-ZWRKV6HG8K",
     "clarity": "zpmm1c9gqw",
