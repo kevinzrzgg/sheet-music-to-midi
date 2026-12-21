@@ -14,7 +14,7 @@ export type PlanItem = { title: string; body: string };
 type Cycle = "monthly" | "annual";
 
 import { billingLabels as labels } from '@/lib/ui-strings';
-const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;save:string;cta:string;className:string}>> = labels.cycles;
+const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;save?:string;cta:string;className:string}>> = labels.cycles;
 
 function PackCard() {
   // The contract sells one one-time pack (pack-10, $6). A real product card:
@@ -120,7 +120,7 @@ function PlanCard({ item }: { item: PlanItem }) {
                 >
                   {price.cta}
                 </CheckoutLink>
-                <span className="plan-save">{price.save}</span>
+                {price.save ? <span className="plan-save">{price.save}</span> : null}
               </span>
             );
           })
