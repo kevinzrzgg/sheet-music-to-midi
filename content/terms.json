@@ -1,40 +1,44 @@
 {
-  "title": "Sheet Music to MIDI – Terms of Service",
-  "description": "The terms for using Sheet Music to MIDI: what the tool does, how your uploads are handled, how paid plans are billed, and the limits of our liability.",
-  "h1": "Terms of Service",
-  "heroText": "These terms govern your use of sheetmusictomidi.org. By using the site or buying a plan, you accept them.",
+  "title": "Terms of Service – Sheet Music to MIDI",
+  "description": "The terms for using Sheet Music to MIDI: use only scores you have the rights to, paid plans billed via Stripe, refunds under the refund policy.",
+  "h1": "Terms of service",
+  "heroText": "These terms cover use of sheetmusictomidi.org. By using the site you accept them.",
   "ctas": [],
   "sections": [
     {
-      "id": "using-the-site",
-      "title": "Using the site",
-      "body": "Sheet Music to MIDI converts images and PDFs of printed sheet music into MIDI and MusicXML files, and plays the recognized notes back in your browser. You may use the results for any lawful purpose. You must own or have permission to use the scores you convert; converting copyrighted material you have no rights to is on you, not us."
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Convert only sheet music you have the right to use. The site stores nothing you upload, but the responsibility for having the rights to a score stays with you. Do not use the service to infringe anyone's copyright."
     },
     {
-      "id": "your-uploads",
-      "title": "Your uploads",
-      "body": "Conversion and playback run in your browser. Your scores and the files generated from them stay on your device. Do not upload material you are not allowed to copy."
+      "id": "paid-plans",
+      "title": "Paid plans and billing",
+      "body": "Pro, Studio and the 10-Page Pack are sold through Stripe, which handles the payment. Current prices, allowances and limits are listed on the [pricing page](/pricing/). Subscriptions renew per their billing period until cancelled, and cancelling stops the next charge."
     },
     {
-      "id": "payments",
-      "title": "Plans and payments",
-      "body": "Paid plans are billed through Waffo. Plan names, prices, monthly usage and page limits are shown on the [pricing page](/pricing/) and are the amounts actually charged. Subscriptions renew each billing period until cancelled; cancelling stops the next renewal and keeps your access to the end of the period you paid for. One-time page packs do not expire."
+      "id": "refunds",
+      "title": "Refunds and cancellation",
+      "body": "Refunds follow the [refund and cancellation policy](/refund-policy/), which states when a refund is given and how to request one."
     },
     {
       "id": "no-affiliation",
       "title": "Independence",
-      "body": "Sheet Music to MIDI is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by MuseScore, Audiveris, Waffo, or any other product or company named on this site. Those names are used descriptively."
+      "body": "Sheet Music to MIDI is an independent site and is not affiliated with, endorsed by or connected to MuseScore, Sibelius, Dorico, Finale, Soundslice, ScanScore or any other notation product named on this site. Their names are used to describe file compatibility and alternatives, not to claim their backing."
     },
     {
       "id": "liability",
-      "title": "Liability and changes",
-      "body": "The service is provided as is.\n- Optical music recognition is not perfect: check the playback of every conversion against your original before relying on the files.\n- We are not liable for losses caused by inaccurate readings or by unavailability of the site.\n- We may change these terms; the version on this page applies at the time of your visit.\n- Questions go through the [contact form](/contact/)."
+      "title": "No warranty",
+      "body": "The service is provided as is. Recognition results can contain errors; the playback exists so they can be checked before use. The site is not liable for losses caused by an incorrect conversion or by reliance on one."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Terms of Service",
-    "url": "https://sheetmusictomidi.org/terms/"
+    "@type": "Article",
+    "headline": "Terms of Service – Sheet Music to MIDI",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI",
+      "url": "https://sheetmusictomidi.org/"
+    }
   }
 }

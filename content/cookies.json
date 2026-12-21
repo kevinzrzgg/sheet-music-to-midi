@@ -1,30 +1,40 @@
 {
   "title": "Sheet Music to MIDI – Cookie Policy",
-  "description": "How Sheet Music to MIDI uses cookies for page allowances, sign-in and Waffo checkout. Your sheet music stays in your browser.",
-  "h1": "Cookie Policy",
-  "heroText": "Your score stays in your browser. Cookies help us count converted pages and keep you signed in.",
-  "ctas": [],
+  "description": "Which cookies Sheet Music to MIDI uses, what stays out of them, and how to control cookies in your browser.",
+  "h1": "Cookie policy",
+  "heroText": "Sheet Music to MIDI keeps cookie use to what the site needs to run. This page lists what is set, what is never set, and how to change the settings in your browser.",
+  "ctas": [
+    {
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
       "id": "what-we-set",
-      "title": "Cookies we set",
-      "body": "The [converter](/) uses a browser identifier to count pages against the free allowance. Signing in sets temporary cookies for the Google redirect and a session cookie so you stay signed in."
+      "title": "What the site sets",
+      "body": "If you sign in, a session cookie keeps you logged in between visits. If you buy a plan or a pack, the payment provider sets its own cookies during checkout so the purchase completes securely. Neither of these follows you around other websites."
     },
     {
-      "id": "stripe",
-      "title": "Cookies from Waffo",
-      "body": "Waffo handles payments. During checkout it may set its own cookies to process your payment securely and prevent fraud."
+      "id": "what-we-dont-set",
+      "title": "What the site never sets",
+      "body": "No advertising cookies and no ad profiles. The converter itself runs in your browser, and the scores you convert are not part of any cookie or tracking record."
     },
     {
-      "id": "no-tracking",
-      "title": "No tracking",
-      "body": "We run no advertising cookies and no third-party analytics that follow you across sites. Your scores never reach our servers — conversion and playback happen in your browser — so there is nothing about your sheets to track. See the [privacy policy](/privacy/) for the full picture, or [contact us](/contact/) about this policy."
+      "id": "controlling-cookies",
+      "title": "Controlling cookies",
+      "body": "Every browser lets you block or delete cookies; look for the privacy or site-data section of its settings. Blocking all cookies may sign you out of paid plans, since the session cookie is what keeps you logged in."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Cookie Policy",
-    "url": "https://sheetmusictomidi.org/cookies/"
+    "name": "Cookie policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI",
+      "url": "https://sheetmusictomidi.org/"
+    }
   }
 }

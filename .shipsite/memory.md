@@ -14,6 +14,7 @@ _(none yet)_
 _(none yet)_
 
 ## Product decisions
+- 2026-12-21 · 第三页成功后保留该结果的播放与双格式下载，只有新转换才检查剩余页数。 — why: 免费额度覆盖整页交付；若按下一页余量判断已有结果，会让最后一页的下载看似失效。 (from run_0fb89a49-be1-design)
 - 2026-12-19 · 一次性页包用 pack_10、pack_40、pack_100 和对应 WAFFO_PRICE_PACK_10、WAFFO_PRICE_PACK_40、WAFFO_PRICE_PACK_100，免费额度内双格式下载无需登录。 — why: 产品方案第116行以三档取代旧单变量；前后端结账集合必须一致，付费卖页量而非文件下载。 (from run_e19523b9-33f-design)
 - 2026-12-08 · Sign-in and payments are live (2026-12-08): header renders AccountArea with Sign in with Google (data-shipsite-google-login), every paid plan card carries data-shipsite-checkout → /api/pay/checkout?plan=<tier>; the earli — why: Owner connected Google sign-in and the payment platform and asked the repair to switch selling on; preview checkout verified 302 to Stripe test sessions, all four tiers; contract prices tagged shipsite_tier_id and referenced in wrangler.toml for preview (test) (from run_b9d24e03-fb2)
 - 2026-12-07 · Free-first launch: no sign-in or checkout controls anywhere (header account area removed; paid plans show disabled "Coming soon" buttons; pricing.json ctas carry no checkout entries). Later change turns sign-in and payme — why: Build check's free_first_entry_points rule blocks release while any Sign in / data-shipsite-checkout control exists; free use needs no account and stays on the visitor's device. (from run_4d24780d-ea9)

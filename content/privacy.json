@@ -1,64 +1,48 @@
 {
   "title": "Privacy Policy – Sheet Music to MIDI",
-  "description": "What Sheet Music to MIDI stores and what it never does: your sheet music is processed in your browser and never uploaded. Contact, accounts and payments explained plainly.",
+  "description": "What Sheet Music to MIDI collects: nothing from your sheet music files, which are processed on your device, plus form messages and payment records handled by Stripe.",
   "h1": "Privacy policy",
-  "heroText": "Short version: the sheet music you convert never leaves your device. Recognition runs in your browser, the site stores no copies of your scores, and the only things that reach the server are the messages you choose to send.",
-  "ctas": [
-    {
-      "label": "Back to the converter",
-      "href": "/",
-      "primary": false
-    }
-  ],
+  "heroText": "This page states what the site collects and what it deliberately does not. Sheet music files you convert are processed in your browser and never uploaded, so the site does not receive them.",
+  "ctas": [],
   "sections": [
     {
-      "id": "scores-stay-local",
-      "title": "Your scores stay with you",
-      "body": "The converter runs optical music recognition in your browser. Your PDF or image is processed on your own device, is never uploaded to a server, and no copy of it or of the MIDI and MusicXML results is kept anywhere. Close the tab and the work is gone unless you saved the files yourself."
-    },
-    {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
-    },
-    {
-      "id": "what-the-site-stores",
-      "title": "What the site does store",
-      "body": "Only what a working site needs, and nothing else.",
+      "id": "what-we-collect",
+      "title": "What the site collects",
+      "body": "Three things, no more.",
       "items": [
         {
-          "title": "Contact messages",
-          "body": "If you write through the [contact page](/contact/), the site keeps your message so the owner can reply and fix what you reported. Ask for a message to be deleted and it is."
+          "title": "Messages you send",
+          "body": "What you write through the [contact form](/contact/), kept so your question can be answered."
         },
         {
-          "title": "Accounts",
-          "body": "If you create an account to use a paid plan, the site stores your sign-in details and your plan's usage so it can apply your allowance. Delete the account and that record goes with it."
+          "title": "Payment records",
+          "body": "Paid plans are billed through Stripe. The site never sees your card details; Stripe holds them and passes the subscription status the site needs to serve your plan."
         },
         {
-          "title": "Payments",
-          "body": "Paid plans are billed through Waffo. The site never sees or stores your card details; Waffo handles the payment and shares only what billing needs, such as your plan and its status."
+          "title": "Basic usage analytics",
+          "body": "Privacy-friendly, aggregated counts of page views and tool usage, used to decide what to fix. These records are not tied to your sheet music."
         }
       ]
     },
     {
-      "id": "cookies-and-tracking",
-      "title": "Cookies and tracking",
-      "body": "The site uses only the cookies it needs to keep you signed in if you have an account, plus anonymous usage counts that show which pages are used — no advertising trackers, no profiling, no data sold or shared for marketing."
+      "id": "what-stays-on-device",
+      "title": "What stays on your device",
+      "body": "The PDFs and photos you convert are read and recognized in your browser. The site's servers never receive your sheet music, so there is no copy of it to leak, sell or hand over."
     },
     {
-      "id": "changes",
-      "title": "Changes and contact",
-      "body": "If this policy changes materially, the change is announced on this page. Questions about anything here go through the [contact page](/contact/), and [the terms of service](/terms/) cover the legal side of using the site."
+      "id": "cookies-and-deletion",
+      "title": "Cookies and deleting your data",
+      "body": "Cookie use is described on the [cookie policy](/cookies/) page. To have your form messages or billing records deleted, write through the contact form and say which data the request concerns. Deletion requests are honoured, with the exception of records Stripe must keep for accounting."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Privacy policy",
-    "url": "https://sheetmusictomidi.org/privacy/",
+    "@type": "Article",
+    "headline": "Privacy Policy – Sheet Music to MIDI",
     "publisher": {
       "@type": "Organization",
-      "name": "Sheet Music to MIDI"
+      "name": "Sheet Music to MIDI",
+      "url": "https://sheetmusictomidi.org/"
     }
   }
 }

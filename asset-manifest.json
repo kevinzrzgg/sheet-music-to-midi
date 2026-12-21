@@ -6,12 +6,14 @@
     "/images/worn-photocopy.png",
     "/images/entities/plan-free.svg",
     "/images/entities/plan-pro.svg",
-    "/images/entities/plan-pro-annual.svg",
     "/images/entities/plan-studio.svg",
-    "/images/entities/plan-studio-annual.svg",
-    "/images/entities/plan-packs.svg",
-    "/images/entities/musicxml-in-musescore.svg",
-    "/images/entities/midi-in-musescore.svg"
+    "/images/entities/plan-pack10.svg",
+    "/images/entities/stm-self.svg",
+    "/images/entities/soundslice.svg",
+    "/images/entities/scanscore.svg",
+    "/images/entities/songscription.svg",
+    "/images/entities/format-musicxml.svg",
+    "/images/entities/format-midi.svg"
   ],
   "missing": []
 }

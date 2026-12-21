@@ -1,202 +1,68 @@
 {
   "title": "Piano Sheet Music to MIDI – Convert Piano Sheets Online",
-  "description": "Convert piano sheet music to MIDI free in your browser, no sign-up. Both hands of a printed score are recognized — play the result back, then download the MIDI.",
-  "h1": "Piano sheet to MIDI – convert piano scores in your browser",
-  "heroText": "Read both hands of a grand staff in your browser. Listen to check the notes, then download MIDI free.",
+  "description": "Convert piano sheet music to MIDI in your browser. Both staves are recognized, playback lets you check the result, and no sign-up is needed to try.",
+  "h1": "Piano sheet music to MIDI, in your browser",
+  "heroText": "Upload a page of piano sheet music and get the recognized notes back as a midi file, playable on this page so you can check both hands against the print before you download. Recognition runs in your browser and the file stays on your device.",
   "ctas": [
     {
-      "label": "Convert a piano sheet now",
-      "href": "/",
-      "primary": true
-    },
-    {
-      "label": "Hear a full score played back",
-      "href": "/sheet-music-to-sound/",
+      "label": "See plans",
+      "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "how-to",
-      "title": "How to turn piano sheet music into MIDI",
-      "body": "Four steps on this page, from your sheet to a MIDI file, with a playback check in between. Start with the cleanest page you have.",
-      "steps": [
-        {
-          "title": "Bring the sheet",
-          "body": "Choose a photo, a scan or a PDF of printed piano music. Piano scores sit on a grand staff, so make sure both the treble and bass staves are in frame, evenly lit and not skewed."
-        },
-        {
-          "title": "The page reads both hands",
-          "body": "Optical music recognition reads each staff of printed sheet music separately — the notes and rhythms of the right hand and the left — and turns them into one performance track."
-        },
-        {
-          "title": "Check it against the original",
-          "body": "Play the result back on the page with the detected key, time signature and note count shown, and listen for the melody line and the bass line landing where your sheet has them."
-        },
-        {
-          "title": "Download the MIDI file",
-          "body": "The MIDI downloads straight from the page. Open it in a DAW piano roll, a practice app or any MIDI player. If you also want editable notation, convert the same PDF to [MusicXML](/pdf-to-musicxml/)."
-        }
-      ]
-    },
-    {
-      "id": "what-midi-gives",
-      "title": "What the MIDI file gives a piano player",
-      "body": "A MIDI file of your piano score is performance data, so any player or editor decides how it sounds.",
-      "items": [
-        {
-          "title": "Practice at your own tempo",
-          "body": "A MIDI player or practice app can slow the file down or loop a bar, so you can learn a passage hands-together at whatever speed you need."
-        },
-        {
-          "title": "The piano roll in a DAW",
-          "body": "In a DAW, the imported MIDI lands on a piano roll you can quantize, edit and arrange, or assign to any instrument sound beyond piano."
-        },
-        {
-          "title": "A player piano or keyboard",
-          "body": "Many digital pianos and player pianos read MIDI directly, so the converted file can play your sheet music through the instrument itself."
-        }
-      ]
-    },
-    {
-      "id": "limits",
-      "title": "Where recognition struggles",
-      "body": "Optical music recognition on piano scores is good but not perfect, and the hard cases are predictable.",
-      "items": [
-        {
-          "title": "Handwritten music",
-          "body": "The engine is tuned for printed scores. Handwritten charts, lead sheets marked up in pencil and heavily annotated editions come out unreliable."
-        },
-        {
-          "title": "Dense pages",
-          "body": "Late-Romantic and modern piano writing with thick chords and many layers per staff gives the recognition the most trouble. Check the playback bar by bar."
-        },
-        {
-          "title": "Photos with shadows",
-          "body": "A shadow falling across the grand staff can merge or split staff lines. Reshoot with even light rather than trying to fix a bad read."
-        }
-      ],
+      "id": "what-you-get",
+      "title": "What you get from a piano page",
+      "body": "A piano score is two staves joined by a brace, and the converter reads both. The midi file carries the notes of the upper and lower staves so a piano patch in your software plays the piece as written.",
       "image": {
         "src": "/images/score-at-the-piano.png",
-        "alt": "A pianist turning the pages of a printed score",
+        "alt": "A pianist turning the pages of printed piano sheet music",
         "credit": "Галина Ласаева via Pexels",
         "sourceUrl": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/"
       }
     },
     {
-      "id": "grand-staff",
-      "title": "Piano sheet to MIDI: what the converter picks up from two staves",
-      "body": "The brace at the left joins two staves into a grand staff. When you convert a piano sheet to MIDI, the converter reads pitches and rhythms on each staff separately. It usually finds the melody on the upper staff and the accompaniment on the lower one. Both go into one MIDI track, so check where the two lines meet."
+      "id": "piano-tips",
+      "title": "Getting a good piano conversion",
+      "body": "Piano pages are the densest scores most people convert, so input quality matters more here than on a single-line part.",
+      "items": [
+        {
+          "title": "Keep both staves in frame",
+          "body": "A photo that cuts off the lower staff loses the left hand. Fit the whole grand staff in the shot."
+        },
+        {
+          "title": "Expect density errors",
+          "body": "Chord clusters and fast inner voices are where readings go wrong. Play the result back and compare the passages that sound off against the page."
+        },
+        {
+          "title": "Print beats photos of print",
+          "body": "A born-digital PDF from a publisher converts more cleanly than a photo of the same page on a music desk."
+        }
+      ]
     },
     {
-      "id": "free-conversion",
-      "title": "Sheet to MIDI free: what the free conversion includes",
-      "body": "Convert up to 3 pages a month without signing up. Use a one-page PDF, photo or scan. You can play back the result and download both MIDI for practice and MusicXML for editing. For more pages, see [plans and one-off packs](/pricing/)."
+      "id": "closing",
+      "title": "Convert your piano sheet",
+      "body": "The converter is on this page. Load a piano page and hear both hands before you download."
     }
   ],
   "faq": [
     {
-      "question": "Does it read both hands of the grand staff?",
-      "answer": "Yes. The recognition treats the treble and bass staves of printed sheet music as separate lines and returns both hands in one MIDI file, melody and accompaniment in their own ranges. A page where the two staves are clearly separated reads best, so check the playback against your sheet."
+      "question": "Does the MIDI keep the two hands separate?",
+      "answer": "The midi file carries the notes of both staves as the page presents them, so the left hand does not vanish. Exact part-splitting inside your workstation depends on how your software reads the file."
     },
     {
-      "question": "Can I use the MIDI in a DAW?",
-      "answer": "Yes. The file is a standard MIDI file, so it imports into any DAW and appears on a piano roll you can edit, quantize or assign to other instruments. For editable notation instead, convert the same score to MusicXML."
+      "question": "Can I use the result in a DAW?",
+      "answer": "Yes. Drop the midi file on an instrument track in any digital audio workstation, pick a piano or any other sound, and edit the notes like any other MIDI performance."
     },
     {
-      "question": "What about handwritten or heavily marked scores?",
-      "answer": "The recognition is tuned for printed music, so handwritten parts and pages dense with pencil markings are the weak spot. A clean print or a fresh scan of printed sheet music gives a far better read, and the playback on the page will show you how well it landed."
+      "question": "What about very dense romantic-repertoire pages?",
+      "answer": "Dense pages convert with more errors than simple ones. The playback is there so you hear exactly which measures need a correction before you take the file into your project."
     },
     {
-      "question": "Is the piano converter free?",
-      "answer": "Yes to try, with no sign-up: the conversion runs in your browser and the MIDI downloads from the free monthly allowance. Converting more than that is covered by the [plans and one-off packs](/pricing/), which list the allowances without requiring a subscription."
+      "question": "Is it free to try?",
+      "answer": "Yes, without an account. Free conversions cover a limited number of pages, shown beside the tool, and the [plans](/pricing/) lift that cap when a whole piece needs more."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Sheet Music to MIDI",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Any (runs in the browser)",
-    "url": "https://sheetmusictomidi.org/piano-sheet-to-midi/",
-    "description": "Convert printed piano sheet music to a MIDI file in the browser, with both hands recognized and playback to check the result."
-  },
-  "guides": [
-    {
-      "title": "Sheet to MIDI on a real piano page, checked by ear",
-      "text": "For a piano sheet to MIDI check, photograph the whole grand staff straight on. Keep both clefs and the connecting brace in frame. This worked example uses a 1,600-pixel-wide scan so you can repeat it without camera glare. To convert the same sheet to MIDI free, download the JPG and choose it above. Compare the first four notes you hear with the clip below.",
-      "example": [
-        "Detail of the printed keyboard score, Bach’s Invention No. 5",
-        "Bach, Invention No. 5. Listen to the first four detected pitches at 80 BPM.",
-        "Original scan via Audiveris",
-        "D sharp 5, C sharp 5, G sharp 4, B4",
-        "Download JPG",
-        "Download MIDI"
-      ],
-      "rows": [
-        [
-          "Detected staff",
-          "First four pitches",
-          "Start beat (from zero)"
-        ],
-        [
-          "Upper",
-          "D♯5, C♯5, G♯4, B4",
-          "0"
-        ],
-        [
-          "Lower",
-          "C♯4, C♯5, E5, A4",
-          "152"
-        ]
-      ],
-      "note": "The sheet to MIDI pass found 435 note shapes, but the lower line plays after the upper one. A staff is not a hand label. Compare vertically aligned notes with the page and line up the parts in a MIDI editor before practising together."
-    },
-    {
-      "title": "Left hand, right hand and pedal: check in this order",
-      "text": "Pick a bar where both hands play together. Replay it three times, following one part of the score each time.",
-      "rows": [
-        [
-          "Pass",
-          "What to listen for"
-        ],
-        [
-          "1. Melody",
-          "Hum the tune as you listen. Follow it even if it moves from the right hand to the left. Check the first pitch that sounds off against the printed accidentals."
-        ],
-        [
-          "2. Bass",
-          "Count the beats under the melody. If a left-hand note sits directly below a right-hand note, check that they start together."
-        ],
-        [
-          "3. Sustain pedal",
-          "Listen for notes that cut off too soon or ring into the next chord. The converter may miss pedal markings. Add the pedal presses and releases in your MIDI editor."
-        ]
-      ]
-    },
-    {
-      "title": "Slow piano practice with MIDI: loop a passage and change tempo",
-      "text": "After converting your practice sheets to MIDI, import one file into a sequencer with loop playback. Pick two bars where the hands meet and set the loop end at the start of the third bar.",
-      "rows": [
-        [
-          "Tempo",
-          "Practice goal"
-        ],
-        [
-          "60 BPM",
-          "Count aloud and play one hand with the recording."
-        ],
-        [
-          "65 BPM",
-          "Add the other hand. Listen for both hands landing on beat one."
-        ],
-        [
-          "70 BPM",
-          "After three clean repeats, turn off the loop and play into the next bar."
-        ]
-      ],
-      "note": "Change the project tempo, not the pitch. If the same note sounds early even at half speed, check its start time against the printed bar before practising it again."
-    }
-  ],
-  "faqTitle": "Piano conversion questions"
+  ]
 }

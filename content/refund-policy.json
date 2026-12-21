@@ -1,35 +1,45 @@
 {
   "title": "Sheet Music to MIDI – Refund & Cancellation Policy",
-  "description": "How refunds and cancellations work on Sheet Music to MIDI: cancelling a subscription, one-time page packs, and how to ask for a refund through the contact form.",
-  "h1": "Refund & Cancellation Policy",
-  "heroText": "Short version: you can cancel a subscription anytime, one-time packs never expire, and if a purchase went wrong we make it right. The details are below.",
-  "ctas": [],
+  "description": "How to cancel a Sheet Music to MIDI plan, what happens to your credits, and how to request a refund.",
+  "h1": "Refund & cancellation policy",
+  "heroText": "This page explains how to cancel a paid plan and how refunds work at Sheet Music to MIDI. It sits beside the prices on the pricing page so you know what you are committing to before you buy.",
+  "ctas": [
+    {
+      "label": "Request a refund",
+      "href": "/refund/",
+      "primary": true
+    }
+  ],
   "sections": [
     {
       "id": "cancelling",
-      "title": "Cancelling a subscription",
-      "body": "Cancel anytime. Cancelling stops the next renewal charge and keeps your plan working to the end of the period you already paid for. Current plan prices and what each one includes are on the [pricing page](/pricing/)."
+      "title": "Cancelling a plan",
+      "body": "Monthly and yearly plans can be cancelled at any time from your account settings. Cancelling stops the next renewal charge; your plan stays active until the end of the period you have already paid for, and nothing is charged after that."
+    },
+    {
+      "id": "plans-and-packs",
+      "title": "Plans and the one-time pack",
+      "body": "Pro costs $9 a month (or $90 a year) and Studio costs $19 a month (or $190 a year). New Pro customers pay $1 for their first month, then $9 a month. The 10-Page Pack costs $6 once and never renews."
     },
     {
       "id": "refunds",
-      "title": "Asking for a refund",
-      "body": "If a charge was wrong, doubled, or the tool failed you in a way the playback check could not have caught, ask for a refund through the form on the [contact page](/contact/). Include the email used at checkout and the plan or pack you bought. We review each request and refund through Waffo where it is fair. Requests from accounts that never used the plan at all are approved fastest."
+      "title": "Refunds",
+      "body": "If the converter did not work for you, tell us through the refund request form within 14 days of the charge, with the order date and what went wrong. We review each case and refund where the product did not deliver what the pricing page describes. Where a refund is approved, it is returned through the original payment method."
     },
     {
-      "id": "packs",
-      "title": "One-time page packs",
-      "body": "Page packs are one-time purchases whose pages do not expire, so they are not refunded for simply going unused. If a pack was bought by mistake or double-charged, write to us through the contact form and we will sort it out."
-    },
-    {
-      "id": "intro-offer",
-      "title": "The first-month offer",
-      "body": "New customers' discounted first month bills like any other month: after it ends the plan renews at the regular monthly price shown beside it at checkout. Cancelling before the renewal avoids the next charge. The exact prices are on the [pricing page](/pricing/)."
+      "id": "questions",
+      "title": "Questions first",
+      "body": "If you are unsure whether a plan fits, write to us through the contact page form before you buy. Tell us what you are converting and how often; we will tell you straight which plan covers it."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Refund & Cancellation Policy",
-    "url": "https://sheetmusictomidi.org/refund-policy/"
+    "name": "Refund & cancellation policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI",
+      "url": "https://sheetmusictomidi.org/"
+    }
   }
 }

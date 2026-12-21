@@ -1,8 +1,8 @@
 {
   "title": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
-  "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Free for 3 pages a month, no sign-up, and your file never leaves your device.",
-  "h1": "Sheet music to MIDI, free in your browser",
-  "heroText": "Drop in a page of printed music and get a downloadable MIDI file plus a MusicXML file, right here in your browser. Play the recognized notes back to check them against the original before you download. Free for up to 3 pages a month, no account needed.",
+  "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Hear it back, check it, download both files. Free for 3 pages, no sign-up.",
+  "h1": "Sheet music to MIDI, in your browser",
+  "heroText": "Upload a photo, scan or PDF of printed sheet music and this free online converter reads the notes on your own device, plays them back for you to check, and gives you both a MIDI file and a MusicXML file to download. It runs in your browser, so nothing is uploaded, and your first 3 pages are free with no sign-up. If you would rather read the method first, the guide walks through it step by step: [how to convert sheet music to MIDI](/how-to-convert-sheet-music-to-midi/).",
   "ctas": [
     {
       "label": "Convert my sheet music",
@@ -19,79 +19,202 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "Three steps, one page of music, under a minute.",
+      "body": "Four steps, and the whole thing happens on the page you are on. No software to install, no account to open.",
       "steps": [
         {
-          "title": "Bring a page of printed music",
-          "body": "Upload a PDF or a photo straight from your camera or phone — no resizing or converting needed first. A clear, straight-on shot of a printed score gives the cleanest read."
+          "title": "Upload one page",
+          "body": "Pick a photo, a scan or a PDF of printed sheet music. A page from a method book, a hymn arrangement or a lead sheet all work — take it straight from your phone's camera or your computer's files."
         },
         {
-          "title": "The browser reads the notation",
-          "body": "Optical music recognition — the same discipline as the open-source Audiveris project — turns the printed [music notation](https://github.com/Audiveris/audiveris) on the page into note data: pitches, timing, key and time signature."
+          "title": "The notes are read on your device",
+          "body": "Optical music recognition — software that reads printed notation the way you do — runs entirely in your browser. The staff lines, noteheads, beams and rests are turned into playable note data, and your file never leaves your device."
         },
         {
-          "title": "Listen, then download",
-          "body": "Play the recognized notes back and compare them with the original. Happy with what you hear? Download it twice over: a MIDI file for your DAW and a [MusicXML](https://www.musicxml.com/) file for your notation editor."
+          "title": "Play it back and check",
+          "body": "Hear the recognized notes played in your browser, with the key, the time signature and the total note count shown next to the player. Compare what you hear against the original page before you take the files — this check is where a misread note shows itself. The playback page covers this step in detail: [hear a score in your browser](/sheet-music-to-sound/)."
+        },
+        {
+          "title": "Download MIDI and MusicXML",
+          "body": "Take both files. MIDI for your music software, MusicXML for your notation program. If your source is a PDF, the PDF converter page carries the same tool tuned for it: [PDF to MIDI](/pdf-to-midi/)."
         }
       ]
     },
     {
-      "id": "privacy-and-limits",
-      "title": "Where your file goes",
-      "body": "The conversion is local processing: recognition runs on your device, so your score never leaves it and nothing is uploaded to a server. Free use covers one page per PDF at a time; the monthly allowance is shown next to the tool.",
+      "id": "formats",
+      "title": "What you get: MIDI and MusicXML",
+      "body": "Both files describe the same notes; they open in different kinds of programs, so you usually keep both.",
       "items": [
         {
-          "title": "Nothing to install",
-          "body": "The tool runs in a modern browser on any computer. There is no app and no plug-in."
+          "title": "A MIDI file",
+          "body": "A MIDI file stores which notes are played, when and how hard — not audio. Drop it into any digital audio workstation such as GarageBand, Logic or Ableton and you can change the instruments, the tempo and the mix, or build a track around it."
         },
         {
-          "title": "Printed music reads best",
-          "body": "Engraved and published scores give the most reliable result. The playback before download shows you exactly what was recognized."
+          "title": "A MusicXML file",
+          "body": "MusicXML keeps the notation itself: staves, dynamics, articulations. Open it in notation software like MuseScore to print it, transpose it, or fix a note the recognition misread. More on that format: [PDF to MusicXML](/pdf-to-musicxml/)."
         }
       ]
     },
     {
-      "id": "faq",
-      "title": "Questions people ask",
-      "body": "Short answers to what visitors ask before their first conversion."
+      "id": "limits",
+      "title": "What to expect from the result",
+      "body": "Recognition is strong on clean printed music and honest about its limits everywhere else.",
+      "items": [
+        {
+          "title": "Printed music only",
+          "body": "The tool reads printed notation: engraved scores, method books, hymnals, clean printouts. Handwritten manuscripts and handwriting-style fonts are outside what it can read reliably."
+        },
+        {
+          "title": "Transcription accuracy depends on the scan",
+          "body": "A sharp, flat, evenly lit page reads far better than a wrinkled or angled photo. Transcription accuracy is never a guarantee — that is exactly why playback comes before download, so your ears sign off on the result. The guide lists what makes a page read well: [how to convert sheet music to MIDI](/how-to-convert-sheet-music-to-midi/)."
+        },
+        {
+          "title": "Audio is not transcribed",
+          "body": "This tool converts notation, not recordings. A song file or a video clip is a different job that other services do; it will not produce a MIDI from sound."
+        }
+      ]
     },
     {
-      "id": "convert-now",
-      "title": "Ready when you are",
-      "body": "Scroll back up and drop in your first page — the tool is already loaded."
+      "id": "who-it-is-for",
+      "title": "Who converts sheet music to MIDI here",
+      "body": "Mostly piano students and hobby players who have paper in front of them and want the notes as data.",
+      "items": [
+        {
+          "title": "Piano learners",
+          "body": "Piano sheet music is the most common input: two staves forming one grand staff, a page from a graded book. Hearing your piece played at full tempo before your next lesson is often reason enough to convert it. A preset for this lives on its own page: [piano sheet music to MIDI](/piano-sheet-to-midi/)."
+        },
+        {
+          "title": "Players who already own the paper",
+          "body": "Choir singers, band members and self-taught players turn one page into a MIDI or MusicXML file they can transpose, slow down or rearrange."
+        },
+        {
+          "title": "Why a browser tool",
+          "body": "Desktop competitors such as ScanScore sell a Windows or Mac program from $49 ([ScanScore](https://www.scan-score.com/en/)), and Songscription's free plan gives one page a day without downloads ([Songscription pricing](https://songscription.ai/pricing)) — both as of 21 Dec 2026. This site runs in the browser you already have and downloads both files free within your 3 pages."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Start with one page",
+      "body": "The tool at the top of this page is ready — no sign-up, nothing installed.",
+      "items": [
+        {
+          "title": "Convert a page now",
+          "body": "Scroll up, pick your file, hear it back, download the MIDI."
+        }
+      ]
     }
   ],
   "faq": [
     {
-      "question": "What is the difference between the MIDI file and the MusicXML file?",
-      "answer": "A MIDI file stores the notes as instructions — pitch, timing and velocity — that any DAW can play and edit, and that you can see as a piano roll. MusicXML is the open exchange format notation programs read to rebuild the written score. You get both from every conversion, so you can edit the sound and edit the sheet."
+      "question": "How should I photograph sheet music so it reads well?",
+      "answer": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly."
     },
     {
-      "question": "Does it read handwritten music?",
-      "answer": "No. The recognition is built for printed music — engraved scores, published editions and clean scans. Handwritten manuscripts and dense handwritten chords do not read reliably, so the tool does not offer them."
+      "question": "What happens after my free pages are used up?",
+      "answer": "The tool keeps working; the plans simply give you more pages and larger files. There is a one-time 10-page pack if you only need a few more, and monthly Pro and Studio plans with bigger monthly allowances. The prices and what each plan includes are on the [pricing page](/pricing/)."
     },
     {
-      "question": "What are the paid plans for?",
-      "answer": "For people who convert regularly. Paid plans add a bigger monthly allowance, multi-page PDFs and one-time page packs for occasional extra pages. The current prices and limits are on the [pricing page](/pricing/)."
+      "question": "Should I download MIDI or MusicXML?",
+      "answer": "Choose by the program you are heading to next. Going into a digital audio workstation to produce or rearrange a track? Take the MIDI. Opening notation software to read, print or correct the score? Take the MusicXML. Downloading both costs nothing extra, and most people do."
     },
     {
-      "question": "Which photo gives the best result?",
-      "answer": "A sharp, evenly lit, straight-on photo of the whole page, with nothing cut off at the edges. A PDF is even better, because it carries the page at full resolution. Blur, shadows across the staff and a skewed angle are the usual causes of a wrong read."
+      "question": "Why does the playback sound like a synthesizer instead of a piano?",
+      "answer": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview."
+    },
+    {
+      "question": "Can I convert a multi-page PDF?",
+      "answer": "The free tier takes one page at a time. Paid plans accept multi-page PDFs: up to 10 pages per file on Pro and 30 on Studio, so a full piece goes through in one upload instead of page by page. Details are on the [pricing page](/pricing/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Sheet Music to MIDI",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Any (runs in the browser)",
-    "url": "https://sheetmusictomidi.org/",
-    "offers": {
-      "@type": "AggregateOffer",
-      "lowPrice": "0",
-      "highPrice": "25",
-      "priceCurrency": "USD",
-      "offerCount": "8"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://sheetmusictomidi.org/#org",
+        "name": "Sheet Music to MIDI",
+        "url": "https://sheetmusictomidi.org/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://sheetmusictomidi.org/#website",
+        "url": "https://sheetmusictomidi.org/",
+        "name": "Sheet Music to MIDI",
+        "publisher": {
+          "@id": "https://sheetmusictomidi.org/#org"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://sheetmusictomidi.org/#webpage",
+        "url": "https://sheetmusictomidi.org/",
+        "name": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
+        "isPartOf": {
+          "@id": "https://sheetmusictomidi.org/#website"
+        },
+        "about": {
+          "@id": "https://sheetmusictomidi.org/#app"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sheetmusictomidi.org/#app",
+        "name": "Sheet Music to MIDI",
+        "url": "https://sheetmusictomidi.org/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires a modern desktop or mobile browser",
+        "description": "Converts printed sheet music from photos, scans or PDFs into MIDI and MusicXML files, with playback to check the result. Recognition runs in the visitor's browser.",
+        "publisher": {
+          "@id": "https://sheetmusictomidi.org/#org"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://sheetmusictomidi.org/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How should I photograph sheet music so it reads well?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens after my free pages are used up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The tool keeps working; the plans simply give you more pages and larger files. There is a one-time 10-page pack if you only need a few more, and monthly Pro and Studio plans with bigger monthly allowances. The prices and what each plan includes are on the pricing page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I download MIDI or MusicXML?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose by the program you are heading to next. Going into a digital audio workstation to produce or rearrange a track? Take the MIDI. Opening notation software to read, print or correct the score? Take the MusicXML. Downloading both costs nothing extra, and most people do."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the playback sound like a synthesizer instead of a piano?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert a multi-page PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free tier takes one page at a time. Paid plans accept multi-page PDFs: up to 10 pages per file on Pro and 30 on Studio, so a full piece goes through in one upload instead of page by page. Details are on the pricing page."
+            }
+          }
+        ]
+      }
+    ]
   }
 }

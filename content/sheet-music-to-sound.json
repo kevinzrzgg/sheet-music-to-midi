@@ -1,203 +1,62 @@
 {
-  "title": "Sheet Music to MIDI – Sheet Music to Sound, Free Playback",
-  "description": "Upload a page of printed music and hear it played back in your browser, with the key, time signature and note count shown. Then download the MIDI and MusicXML files.",
-  "h1": "Sheet music to sound: hear your score play back",
-  "heroText": "Drop in a page of printed music and this page plays it back as MIDI, right in your browser. You hear which notes were recognized, see the key, time signature and note count, and check the reading against the original before you download anything. No sign-up, and nothing is uploaded — the whole conversion runs on your device.",
+  "title": "Sheet Music to Sound – Hear a Score in Your Browser",
+  "description": "Turn sheet music into sound in your browser: upload a page, hear the recognized notes played back, check key, time signature and note count, then download.",
+  "h1": "Score playback, right in your browser",
+  "heroText": "This page reads a page of sheet music and plays it back as sound, so you can hear a score before you commit to anything. Alongside the playback you get the detected key, time signature and note count, which is the fastest way to check whether the reading matches the print. If you came to hear first and download later, that is exactly the order this page works in.",
   "ctas": [
     {
-      "label": "Play back a score now",
-      "href": "/",
-      "primary": true
-    },
-    {
-      "label": "See the free allowance",
+      "label": "See plans",
       "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-you-hear",
-      "title": "What the playback shows",
-      "body": "The playback is there to answer one question: did the reading get it right? While the score plays, the page shows the key it detected, the time signature and how many notes it recognized. Follow along with your original and you will hear a wrong pitch, a missing bar or a rhythm the reader miscounted immediately.",
-      "heading": "Scan a photo of sheet music and convert it to MIDI here",
-      "lead": "To scan sheet music, take a photo of one printed page, select Choose file, then Convert page. Press Play and follow the first bar on paper. If the notes match, download the MIDI."
-    },
-    {
-      "id": "limits",
-      "title": "What the reading handles well",
-      "body": "The recognition follows the same optical music recognition approach as the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine (AGPL-3.0): it locates staff lines, noteheads and rhythm symbols on the page and turns them into playable data. It is tuned for printed sheet music — a clean scan or a photo taken straight over the page, evenly lit.",
+      "id": "what-playback-shows",
+      "title": "What the playback tells you",
+      "body": "The sound is not decoration. It is the check that decides whether the converted file is worth downloading.",
       "items": [
         {
-          "title": "Printed scores read best",
-          "body": "Engraved sheet music, clean scans and sharp phone photos give the clearest reading. Tidy lighting and a straight angle matter more than a fancy scanner."
+          "title": "Key and time signature",
+          "body": "Both are detected and shown with the result. If the key looks wrong for the piece, the reading probably misread an accidental somewhere."
         },
         {
-          "title": "Handwriting is unreliable",
-          "body": "Handwritten notation, heavy photocopies and pages with dense markup produce wrong pitches and missed bars often enough that you should always check the playback first — hear it, compare it, and only keep the files when the reading matches."
+          "title": "Note count",
+          "body": "The result reports how many notes the sheet music scanner recognized. A page that should have hundreds coming back with a handful means whole passages were skipped."
         },
         {
-          "title": "Nothing leaves your device",
-          "body": "The conversion and the playback both run in your browser. No upload, no account, no server copy of your score."
+          "title": "Your ears",
+          "body": "Play it back next to the printed page. Wrong rhythms and missing notes are easier to hear than to spot on paper."
         }
-      ],
-      "heading": "How to photograph a score: focus, light and framing",
-      "scanGrid": [
-        [
-          "Check",
-          "Before you take the photo"
-        ],
-        [
-          "Focus",
-          "Tap a note near the middle. Zoom in afterward: can you see the gap between a notehead and its dot?"
-        ],
-        [
-          "Light",
-          "Move away from glare. If your phone casts a shadow, put the light to one side."
-        ],
-        [
-          "Framing",
-          "Flatten the page and hold the phone parallel to it. Keep all four corners in view, including the clefs on the left and the last bar line on the right."
-        ]
       ]
     },
     {
-      "id": "scan-example",
-      "heading": "A real scan you can check: Bach’s Invention No. 5",
-      "lead": "Save the [Audiveris example scan](https://raw.githubusercontent.com/Audiveris/audiveris/026b901a366207b258e21aac55496001c65c6464/data/examples/BachInvention5.jpg) and convert that JPG above. Here’s what this sheet music scanner returned in our browser test.",
-      "scanGrid": [
-        [
-          "Result",
-          "Scanner output"
-        ],
-        [
-          "Notes detected",
-          "440"
-        ],
-        [
-          "Key and meter",
-          "C major, 4/4"
-        ],
-        [
-          "First four rows in the note list",
-          "D#5, C#5, G#4, B4"
-        ],
-        [
-          "Length of each of those notes",
-          "1.0 beat"
-        ]
-      ],
-      "body": "The key is a useful warning. The score has three flats and the piece is in E-flat major, not C major. Check the printed key signature before trusting the pitches. The count tells you how many notes the scanner found, not how many it got right."
+      "id": "hear-before-download",
+      "title": "Hear it before you download",
+      "body": "Nothing is uploaded: the recognition and the sound both happen in your browser. When the playback matches the page, the same result gives you the midi file and the MusicXML export, ready to save. [Converting a PDF specifically](/pdf-to-midi/) works the same way."
     },
     {
-      "id": "scan-corrections",
-      "heading": "How to fix misread ties, dots and bass clefs",
-      "lead": "Listen for the first place the playback differs from the page. If a symbol is blurred, retake the photo. For a clear scan, open the MusicXML in a notation editor and check these details.",
-      "scanGrid": [
-        [
-          "What you hear",
-          "What to correct"
-        ],
-        [
-          "One note sounds twice",
-          "Restore a tie between notes of the same pitch. A slur over different pitches still calls for separate notes."
-        ],
-        [
-          "The next note comes in early",
-          "Look for a missing dot. A dotted quarter lasts one and a half beats when a quarter gets one beat."
-        ],
-        [
-          "The left hand sounds too high",
-          "Check the bass clef and compare the fourth line from the bottom with F3. Correct the pitches too if changing the clef only moves the notes on the staff."
-        ]
-      ]
-    },
-    {
-      "id": "scanner-app",
-      "heading": "Scanner app or browser scanner?",
-      "lead": "If you want to turn sheet music to sound from a photo you already have, you can start here without installing an app.",
-      "scanGrid": [
-        [
-          "Task",
-          "Scanner app",
-          "This page"
-        ],
-        [
-          "Capture",
-          "Some apps guide framing as you shoot.",
-          "Choose a photo, scan or PDF."
-        ],
-        [
-          "Privacy",
-          "Check whether the app sends pages to a server.",
-          "Recognition runs on your device."
-        ],
-        [
-          "Corrections",
-          "Some apps include a score editor.",
-          "Listen here and edit the exported MusicXML."
-        ]
-      ]
-    },
-    {
-      "id": "after-playback",
-      "title": "After the playback: the files",
-      "body": "When the reading checks out, download the result as two files.",
-      "items": [
-        {
-          "title": "The MIDI file",
-          "body": "Plays anywhere — drop it into your [DAW](/pdf-to-midi/) to edit tempo, instruments and individual parts."
-        },
-        {
-          "title": "The MusicXML file",
-          "body": "Opens in MuseScore and most notation programs, so you can correct the odd wrong note by hand and reprint the score. [PDF to MusicXML](/pdf-to-musicxml/) explains that route in detail."
-        },
-        {
-          "title": "Piano players",
-          "body": "Get a dedicated walk-through on [piano sheet music to MIDI](/piano-sheet-to-midi/)."
-        }
-      ],
-      "heading": "Export MusicXML to your notation software",
-      "lead": "Choose the MusicXML download, then use File → Open in MuseScore to select the saved file. Compare the key, clefs and first measure with the scan. Save an editable copy before printing or exporting corrected MIDI."
-    },
-    {
-      "id": "hear-it-now",
-      "title": "Hear your score",
-      "body": "The converter is at the top of this page — drop a page in and listen."
+      "id": "closing",
+      "title": "Hear your sheet music now",
+      "body": "The player is on this page. Load a score and listen to what the conversion recognized."
     }
   ],
   "faq": [
     {
-      "question": "Can I scan a PDF without taking a screenshot?",
-      "answer": "Yes. Choose the PDF directly. A screenshot can lose fine details like dots and short ledger lines. For a free conversion, use a single-page PDF."
+      "question": "Can I hear the score before downloading anything?",
+      "answer": "Yes, that is this page's whole point. The recognized notes play back on the page with the detected key, time signature and note count, and you only download once the result sounds right."
     },
     {
-      "question": "Will the playback sound like a real recording of the piece?",
-      "answer": "No. It is a plain piano sound built from the recognized notes, so you can check pitches, rhythm and bar lines. It does not reproduce a performance's dynamics, pedal or phrasing. Think of it as a proof-listen, not a rendition."
+      "question": "Where does the sound come from?",
+      "answer": "From your browser. The notes are recognized and played back on your device, so nothing is sent to a server and no account is needed to listen."
     },
     {
-      "question": "Do I need an account to hear a score played back?",
-      "answer": "No. Playback and downloads work without sign-up, and a monthly free allowance covers trying the tool. The [pricing page](/pricing/) lists what the free allowance includes and what the paid plans add."
+      "question": "Does the playback show the key of the piece?",
+      "answer": "Yes. The result reports the detected key and time signature next to the note count. If the key is plainly wrong for the piece, treat that as a sign the recognition misread an accidental."
     },
     {
-      "question": "Can I get sheet music to sound from a photo I took with my phone?",
-      "answer": "Yes, if the photo is sharp, straight-on and evenly lit. Poor light, a slanted page or glare on the paper is the most common cause of wrong notes, so reshoot the page if the playback sounds off."
+      "question": "Can I practice along with the playback?",
+      "answer": "You can listen as many times as you like on the page. For tempo control, looping and practice tooling, opening the downloaded file in a notation program or workstation gives you far more than the page's simple playback."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "Sheet Music to MIDI",
-        "url": "https://sheetmusictomidi.org/sheet-music-to-sound/",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Any (runs in the browser)",
-        "description": "Play a page of printed sheet music back as MIDI in your browser, check the recognized notes, then download the MIDI and MusicXML files.",
-        "browserRequirements": "Requires a modern desktop or mobile browser."
-      }
-    ]
-  },
-  "hint": "Scan printed music from photos, scans or PDFs locally in your browser. Listen, then download MIDI and MusicXML free.",
-  "faqTitle": "Sheet music scanner FAQ"
+  ]
 }
