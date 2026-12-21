@@ -5,9 +5,9 @@
   "heroText": "Upload a page of piano sheet music and get the recognized notes back as a midi file, playable on this page so you can check both hands against the print before you download. Recognition runs in your browser and the file stays on your device.",
   "ctas": [
     {
-      "label": "See plans",
-      "href": "/pricing/",
-      "primary": false
+      "label": "Convert a piano score",
+      "href": "#convert",
+      "primary": true
     }
   ],
   "sections": [

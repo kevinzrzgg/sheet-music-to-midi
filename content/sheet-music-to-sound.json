@@ -5,9 +5,9 @@
   "heroText": "This page reads a page of sheet music and plays it back as sound, so you can hear a score before you commit to anything. Alongside the playback you get the detected key, time signature and note count, which is the fastest way to check whether the reading matches the print. If you came to hear first and download later, that is exactly the order this page works in.",
   "ctas": [
     {
-      "label": "See plans",
-      "href": "/pricing/",
-      "primary": false
+      "label": "Load a score and hear it",
+      "href": "#convert",
+      "primary": true
     }
   ],
   "sections": [
@@ -36,7 +36,7 @@
       "body": "Nothing is uploaded: the recognition and the sound both happen in your browser. When the playback matches the page, the same result gives you the midi file and the MusicXML export, ready to save. [Converting a PDF specifically](/pdf-to-midi/) works the same way."
     },
     {
-      "id": "closing",
+      "id": "hear-it-now",
       "title": "Hear your sheet music now",
       "body": "The player is on this page. Load a score and listen to what the conversion recognized."
     }

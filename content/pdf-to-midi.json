@@ -5,9 +5,9 @@
   "heroText": "Upload a PDF of printed sheet music and get a midi file back: the recognized notes, playable on this page so you can check them before you download. The conversion runs in your browser, so the file stays on your device. If this is your first conversion, the [step-by-step guide](/musescore-pdf-to-midi/) walks through one from upload to download.",
   "ctas": [
     {
-      "label": "See plans",
-      "href": "/pricing/",
-      "primary": false
+      "label": "Convert a PDF now",
+      "href": "#convert",
+      "primary": true
     }
   ],
   "sections": [

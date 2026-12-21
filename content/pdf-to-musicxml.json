@@ -5,9 +5,9 @@
   "heroText": "This page turns a PDF of printed sheet music into a MusicXML file: an editable score you can open in notation software and correct there. The recognition runs in your browser and the file stays on your device. Not sure whether you want MusicXML or MIDI? [The difference, explained](#musicxml-or-midi).",
   "ctas": [
     {
-      "label": "See plans",
-      "href": "/pricing/",
-      "primary": false
+      "label": "Convert a PDF now",
+      "href": "#convert",
+      "primary": true
     }
   ],
   "sections": [
