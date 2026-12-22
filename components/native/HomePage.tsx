@@ -46,22 +46,29 @@ function SectionBody({ section }: { section: HomeSection }) {
       </div>
     );
   }
-  if (section.id === "privacy-and-limits") {
+  if (section.table?.columns?.length) {
+    const table = section.table;
     return (
-      <div className="ss-prose-row">
-        <div className="ss-prose-lead">
-          <p>{Md({ text: section.body })}</p>
-        </div>
-        <Cards className="cards-2up">
-          {(section.items ?? []).map((item) => (
-            <article key={item.title}>
-              <h3>{item.title}</h3>
-              <p>
-                <Md text={item.body} />
-              </p>
-            </article>
-          ))}
-        </Cards>
+      <div className="ss-scroll">
+        <table>
+          {table.caption ? <caption>{table.caption}</caption> : null}
+          <thead>
+            <tr>
+              {table.columns.map((column) => (
+                <th key={column} scope="col">{column}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {(table.rows ?? []).map((row, index) => (
+              <tr key={index}>
+                {(row.cells ?? []).map((cell, cellIndex) => (
+                  <td key={cellIndex}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     );
   }
@@ -101,7 +108,9 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <ConvertTool strings={strings} />
           </div>
           <div className="ss-hero-intro">
-            <p>{renderCopy(content.heroText)}</p>
+            <p>
+              <Md text={content.heroText} />
+            </p>
           </div>
         </section>
 
@@ -120,7 +129,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
               key={section.id}
               id={section.id}
               title={section.title}
-              lead={section.body && section.id !== "privacy-and-limits" ? Md({ text: section.body }) : undefined}
+              lead={section.body ? Md({ text: section.body }) : undefined}
             >
               <SectionBody section={section} />
             </Section>
@@ -137,7 +146,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
         />
 
         <p className="page-updated">
-          Last updated <time dateTime="2026-12-08">8 December 2026</time>
+          Last updated <time dateTime="2026-12-22">22 December 2026</time>
         </p>
       </main>
       <SiteFooter config={config} />

@@ -1,113 +1,176 @@
 {
-  "title": "MuseScore PDF to MIDI – Import a Score, Step by Step",
-  "description": "Turn a PDF of sheet music into a MIDI or MusicXML file in your browser, then open it in MuseScore 4. Step-by-step guide with what to check before you import.",
-  "h1": "MuseScore PDF to MIDI: import a score, step by step",
-  "heroText": "MuseScore opens MusicXML and MIDI files, but it cannot read a PDF of printed sheet music by itself. This guide shows the full path: export or scan your score as a PDF, convert it with the free tool on this site in your browser, then import the result into MuseScore and clean up anything the conversion missed.",
+  "title": "MuseScore PDF to MIDI – Convert a PDF and Open It in MuseScore, Free",
+  "description": "MuseScore can't open a PDF. Convert the PDF to MIDI and MusicXML free in your browser, then import into MuseScore with File → Open. First 3 pages, no sign-up.",
+  "h1": "MuseScore PDF to MIDI: convert a PDF, then import it into MuseScore",
+  "heroText": "MuseScore has no PDF import — it can't read a page of print. Convert the PDF to MusicXML or MIDI here, free in your browser (first 3 pages, no sign-up), then open it in MuseScore with File → Open.",
   "ctas": [
     {
       "label": "Convert a PDF now",
-      "href": "/",
+      "href": "#convert",
       "primary": true
-    },
-    {
-      "label": "See how the converter works",
-      "href": "/pdf-to-musicxml/",
-      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "why-musescore-cant-read-pdfs",
-      "title": "Why MuseScore can't read PDFs",
-      "body": "MuseScore 4 is music notation software, not a scanner. Its import list covers its own files plus MusicXML, compressed MusicXML and MIDI, and image or PDF scores are not on it. So a PDF sheet music file has to become one of those formats first, and that conversion is what this site does.",
-      "items": [
-        {
-          "title": "What MuseScore opens",
-          "body": "File → Open accepts .mscz, .mscx, MusicXML and MIDI files. The [MuseScore Studio Handbook](https://handbook.musescore.org/file-management) documents the full list and the import settings under Preferences → Import."
-        },
-        {
-          "title": "What it leaves out",
-          "body": "No optical music recognition. A printed page or a PDF photo of a score stays a picture as far as MuseScore is concerned, whatever the quality of the scan."
-        }
-      ]
+      "id": "why-no-pdf",
+      "title": "Why MuseScore can't read a PDF",
+      "body": "MuseScore 4 opens MusicXML, compressed MusicXML (.mxl), MIDI and its own .mscz files — but it has no optical music recognition, so opening a PDF in MuseScore gives you nothing to edit. To MuseScore a PDF is a picture: its noteheads are pixels, not music, and there is no PDF import setting to switch on. That is why the job splits in two. A converter that reads the printed page writes a file MuseScore does understand, and then the import itself is one click. The tool on this page is the first half: the recognition runs entirely in your browser, so the PDF never leaves your device, and your first 3 pages each month are free with no sign-up."
     },
     {
       "id": "steps",
-      "title": "The full path, in four steps",
-      "body": "Allow about five minutes for a two-page piano piece. The converter runs entirely in your browser, so the file never leaves your device.",
+      "title": "The complete path, in four steps",
+      "body": "Four steps take a page of print from your scanner or camera to an editable MuseScore score.",
       "steps": [
         {
-          "title": "1. Get a clean PDF of the score",
-          "body": "If you started from MuseScore, use File → Export and choose PDF. If you started from paper, photograph or scan the page flat, straight-on and evenly lit; a sharp phone photo works as well as a scan."
+          "title": "Shoot or pick the page",
+          "body": "Use a clean scan or a square, evenly lit photo of one printed page. The clearer the print, the fewer notes you will correct later."
         },
         {
-          "title": "2. Convert the PDF on this site",
-          "body": "Upload the PDF to the converter on the home page. It reads the notation in your browser and gives you back a playable preview plus two downloads: a MIDI file and a MusicXML file. Listen to the preview and compare it against the original page before you download."
+          "title": "Convert it in your browser",
+          "body": "Upload the PDF or photo to the tool above. Optical music recognition runs on your device and reports the key, the time signature and how many notes it read."
         },
         {
-          "title": "3. Import the result into MuseScore",
-          "body": "Open MuseScore, choose File → Open, and pick the file you downloaded. Import MusicXML when you want editable notation with staves, beams and articulation; import the MIDI file when you only need the notes to play or copy into another project."
+          "title": "Check it by ear, then download",
+          "body": "Play the preview back before you take anything, then download the MusicXML — and the MIDI too if you also produce audio."
         },
         {
-          "title": "4. Check and tidy the imported score",
-          "body": "Play it back with MuseScore's playback controls. Expect to fix occasional wrong accidentals, a missed key signature change, or two notes that were read as one chord. On dense piano sheets, corrections usually take a few minutes per page."
+          "title": "Open it in MuseScore",
+          "body": "In MuseScore 4 choose File → Open and pick the .musicxml file. The score arrives as real notation: every note a note, not a picture of one."
         }
       ]
     },
     {
       "id": "which-format",
-      "title": "MusicXML or MIDI for MuseScore?",
-      "body": "Both import cleanly into MuseScore 4; they carry different amounts of the score.",
+      "title": "MusicXML or MIDI: which one to import?",
+      "body": "The converter writes both files free, and the right pick depends on what you want to do in MuseScore.",
       "table": {
-        "caption": "What each export format keeps when imported into MuseScore 4",
+        "caption": "MusicXML versus MIDI for a MuseScore import",
         "columns": [
-          "Format",
-          "Notes and rhythm",
-          "Notation layout",
-          "Best used for"
+          "What matters",
+          "MusicXML (.musicxml)",
+          "MIDI (.mid)"
         ],
         "rows": [
           {
             "cells": [
-              "MusicXML",
-              "Yes, with pitches and durations",
-              "Mostly kept: staves, beams, ties",
-              "Editing and re-arranging the score in MuseScore"
-            ],
-            "status": "unconfirmed",
-            "recordKey": "format-musicxml",
-            "observedAt": "2026-12-21"
+              "What the file carries",
+              "The notation itself: staves, barlines, key and time signatures, each note's pitch and length",
+              "Notes and timing only — no staves, no layout"
+            ]
           },
           {
             "cells": [
-              "MIDI",
-              "Yes, as played-back notes",
-              "Not kept: rebuilt from scratch",
-              "Playback in a digital audio workstation or as reference audio"
-            ],
-            "status": "unconfirmed",
-            "recordKey": "format-midi",
-            "observedAt": "2026-12-21"
+              "How MuseScore receives it",
+              "As a score that already looks like sheet music; File → Open, nothing to configure",
+              "Rebuilt through MuseScore's MIDI import panel before the score appears"
+            ]
+          },
+          {
+            "cells": [
+              "Choose it when",
+              "You want to read, print, edit or transpose the notation",
+              "You mainly want the notes as data, or you are passing them on to a DAW"
+            ]
+          },
+          {
+            "cells": [
+              "Correcting it after import",
+              "Wrong notes and lengths are visible on the staves and easy to fix",
+              "Fixing means re-reading the printed page note by note"
+            ]
           }
-        ],
-        "lastCheckedAt": "2026-12-21"
+        ]
       }
     },
     {
-      "id": "accuracy",
-      "title": "How good the result is",
-      "body": "Optical music recognition is strong on clean printed scores and weaker on handwriting, dense jazz chords and heavily marked-up pages. The playback preview exists so you can hear a wrong note before it reaches MuseScore. If a page reads badly, a straighter photo or a higher-resolution scan is the fix that helps most.",
+      "id": "worked-example",
+      "title": "Worked example: a two-page piano piece, from convert to import",
+      "body": "Here is the whole path for a typical case: two scanned pages of a Clementi sonatina movement — grand staff, 4/4, C major. Any clean printed piano page follows the same shape.",
+      "table": {
+        "caption": "Two pages of piano music, input to checked output",
+        "columns": [
+          "Stage",
+          "What you give or see",
+          "What you check"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Input",
+              "Two clean PDF scans, one page each, converted as two separate jobs",
+              "Each page sits straight and evenly lit, with no shadow across a staff"
+            ]
+          },
+          {
+            "cells": [
+              "Conversion",
+              "The tool reads each page in your browser and reports, say, 4/4 in C major with a few hundred notes",
+              "The reported key and time signature match the printed page"
+            ]
+          },
+          {
+            "cells": [
+              "Playback",
+              "The preview plays the recognized notes back",
+              "It sounds like the piece you know — no dropped or doubled notes"
+            ]
+          },
+          {
+            "cells": [
+              "Download",
+              "Two files per page: MusicXML and MIDI, both downloaded in full",
+              "Both files are complete, not previews"
+            ]
+          },
+          {
+            "cells": [
+              "Import",
+              "File → Open in MuseScore 4 on each .musicxml file",
+              "Each page arrives on two piano staves, with barlines and signatures in place"
+            ]
+          },
+          {
+            "cells": [
+              "Assemble",
+              "Copy the second page's bars after the first in MuseScore — or export both pages' MIDI into your DAW in order",
+              "The assembled score plays through as one piece"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "troubleshooting",
+      "title": "After import: wrong notes, durations, ties and time signatures",
+      "body": "Optical recognition is strong on clean print and honest about its limits. The export keeps every pitch and position with whole, half and quarter note lengths; ties, slurs, dynamics and rests are left for MuseScore to add, because they are not part of what the reading stage proves. Here is what to look at after File → Open, and the fix for each.",
       "items": [
         {
-          "title": "Transcription accuracy",
-          "body": "Clean print converts nearly note-perfect; handwritten or worn photocopies need review. Check the key, the time signature and the last page, where scans are usually worst."
+          "title": "Wrong notes and accidentals",
+          "body": "A misread sharp or flat shows up on playback before you ever import. After importing, correct it in MuseScore: press N for note input, click the note, pick the right pitch. If a whole passage reads badly, a cleaner scan usually beats note-by-note editing."
+        },
+        {
+          "title": "Durations",
+          "body": "The export writes whole, half and quarter note lengths, and a note that crosses a barline is split across it. Shorter values, dotted rhythms and triplet groups can come out quantized: select the notes in MuseScore and re-set their length from the toolbar."
+        },
+        {
+          "title": "Ties and slurs",
+          "body": "Ties, slurs and phrase marks are not written into either file, so a phrase tied across a barline may arrive as separate notes. Select the two notes and use the tie or slur button in MuseScore to restore them."
+        },
+        {
+          "title": "Time and key signatures",
+          "body": "MusicXML carries the signatures the tool detected, but a mid-page key change is the classic thing a scan hides. Compare the imported score against the printed page and change its signatures in MuseScore where they disagree."
         }
       ]
     },
     {
+      "id": "faq",
+      "title": "Questions about MuseScore and PDF imports",
+      "body": "Short answers to what visitors ask about the import path."
+    },
+    {
       "id": "closing",
-      "title": "Convert sheet music to MIDI now",
-      "body": "The converter is one click away and runs free in your browser, with no sign-up to get started."
+      "title": "Convert your first page now",
+      "body": "Scroll to the tool at the top of this page, upload one page of printed music, hear it back, and download the MusicXML MuseScore opens — free, in your browser, with no sign-up."
     }
   ],
   "faq": [
@@ -116,73 +179,38 @@
       "answer": "No. MuseScore imports MusicXML, compressed MusicXML, MIDI and its own file types, but it has no optical music recognition, so a PDF stays a flat picture. Convert the PDF to MusicXML or MIDI first, then use File → Open in MuseScore."
     },
     {
+      "question": "How do I import a PDF into MuseScore?",
+      "answer": "You import the converted file, not the PDF itself. Run the PDF through the converter at the top of this page — free for your first 3 pages, with no sign-up — download the MusicXML, and open that file in MuseScore with File → Open. That path is the one MuseScore supports for printed pages."
+    },
+    {
       "question": "Which file should I import into MuseScore?",
-      "answer": "Import MusicXML when you want to edit the notation, because it keeps staves, beams and ties. Import MIDI when you only need the notes and rhythm, for example to play back or copy into a project in a digital audio workstation."
+      "answer": "Import MusicXML when you want to edit the notation, because it keeps the staves, barlines and signatures along with the notes. Import the MIDI when you want the notes as data — MuseScore rebuilds that score through its MIDI import panel, so the layout is less faithful. Most people want the MusicXML."
     },
     {
-      "question": "Does the conversion upload my score to a server?",
-      "answer": "No. The converter on this site runs the recognition in your browser, so the PDF never leaves your device. You get a playback preview and downloadable MIDI and MusicXML files without creating an account."
+      "question": "Why are there wrong notes after import?",
+      "answer": "Optical music recognition makes occasional mistakes on dense or worn pages: wrong accidentals, a missed key change or merged notes. Check the imported score against the printed page, fix notes in MuseScore's note input mode, and re-scan any page that reads badly rather than editing it note by note."
     },
     {
-      "question": "Why does my imported score look slightly wrong?",
-      "answer": "Optical music recognition makes occasional mistakes on dense or worn pages: wrong accidentals, a missed key change or merged notes. Fix them in MuseScore after importing; on clean printed scores, corrections are usually minor."
+      "question": "Where did my ties and slurs go?",
+      "answer": "The converter exports pitches and positions with whole, half and quarter note lengths; ties, slurs, dynamics and rests are not part of the file. Add them in MuseScore after importing — select the two notes and press the tie or slur button."
+    },
+    {
+      "question": "Does the conversion cost anything?",
+      "answer": "Your first 3 pages each month are free, with no sign-up, and both downloads are complete files rather than previews. The recognition runs in your browser, so the PDF never leaves your device."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Article",
-        "headline": "MuseScore PDF to MIDI: import a score, step by step",
-        "description": "Convert a PDF of sheet music to MIDI or MusicXML in your browser, then import it into MuseScore 4.",
-        "author": {
-          "@type": "Organization",
-          "name": "Sheet Music to MIDI",
-          "url": "https://sheetmusictomidi.org/"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Sheet Music to MIDI",
-          "url": "https://sheetmusictomidi.org/"
-        },
-        "mainEntityOfPage": "https://sheetmusictomidi.org/musescore-pdf-to-midi/"
+        "@type": "WebPage",
+        "@id": "https://sheetmusictomidi.org/musescore-pdf-to-midi/#webpage",
+        "url": "https://sheetmusictomidi.org/musescore-pdf-to-midi/",
+        "name": "MuseScore PDF to MIDI – Convert a PDF and Open It in MuseScore, Free"
       },
       {
         "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Can MuseScore 4 open a PDF directly?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. MuseScore imports MusicXML, compressed MusicXML, MIDI and its own file types, but it has no optical music recognition, so a PDF stays a flat picture. Convert the PDF to MusicXML or MIDI first, then use File → Open in MuseScore."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Which file should I import into MuseScore?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Import MusicXML when you want to edit the notation, because it keeps staves, beams and ties. Import MIDI when you only need the notes and rhythm, for example to play back or copy into a project in a digital audio workstation."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does the conversion upload my score to a server?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. The converter on this site runs the recognition in your browser, so the PDF never leaves your device. You get a playback preview and downloadable MIDI and MusicXML files without creating an account."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why does my imported score look slightly wrong?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Optical music recognition makes occasional mistakes on dense or worn pages: wrong accidentals, a missed key change or merged notes. Fix them in MuseScore after importing; on clean printed scores, corrections are usually minor."
-            }
-          }
-        ]
+        "@id": "https://sheetmusictomidi.org/musescore-pdf-to-midi/#faq"
       }
     ]
   }
