@@ -235,6 +235,26 @@ export async function handleApi(request, env) {
       const state = crypto.randomUUID();
       const returnTo = safeReturnTo(url.searchParams.get("returnTo")) || "/";
       const pendingPlan = pendingCheckoutPlan(request, returnTo);
+      // Each start binds its own state to this browser: a long-lived proof
+      // cookie that a second start does not overwrite, and a D1 row keyed by
+      // the state that carries the return target and pending plan and expires
+      // after 600s. Two sign-in attempts in two tabs each keep their own
+      // state (the single smt_oauth_state cookie used to be overwritten and
+      // killed the first attempt), and the callback consumes the row
+      // atomically before the token exchange.
+      const proof = getCookie(request, "smt_oauth_proof") ?? crypto.randomUUID();
+      const stateRow = {
+        proof,
+        return_to: returnTo,
+        plan: pendingPlan ?? "",
+        created_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 600_000).toISOString(),
+      };
+      await db
+        .prepare(`INSERT INTO shipsite_oauth_states (state, proof, return_to, plan, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)`)
+        .bind(state, stateRow.proof, stateRow.return_to, stateRow.plan, stateRow.created_at, stateRow.expires_at)
+        .run();
+      await db.prepare(`DELETE FROM shipsite_oauth_states WHERE expires_at < ?`).bind(stateRow.created_at).run();
       const redirect = new URL("https://accounts.google.com/o/oauth2/v2/auth");
       redirect.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
       redirect.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
@@ -250,6 +270,7 @@ export async function handleApi(request, env) {
       const headers = new Headers({ location: redirect.toString() });
       headers.append("Set-Cookie", `smt_oauth_state=${state}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`);
       headers.append("Set-Cookie", `smt_oauth_return=${encodeURIComponent(returnTo)}; Path=/; Max-Age=600; SameSite=Lax; Secure; HttpOnly`);
+      headers.append("Set-Cookie", `smt_oauth_proof=${proof}; Path=/; Max-Age=604800; SameSite=Lax; Secure; HttpOnly`);
       headers.append(
         "Set-Cookie",
         pendingPlan
@@ -261,9 +282,23 @@ export async function handleApi(request, env) {
     if (path === "/api/auth/google/callback") {
       const code = url.searchParams.get("code");
       const state = url.searchParams.get("state");
-      const cookieState = getCookie(request, "smt_oauth_state");
+      const proof = getCookie(request, "smt_oauth_proof");
       if (!code) return err("google_denied", 400);
-      if (!state || state !== cookieState) return err("bad_state", 400);
+      if (!state || !proof) return err("bad_state", 400);
+      const now = new Date().toISOString();
+      const stateRow = await db
+        .prepare(`SELECT proof, return_to, plan FROM shipsite_oauth_states WHERE state = ?`)
+        .bind(state)
+        .first();
+      // The state must belong to this browser's proof, still be unexpired
+      // and be consumed exactly once before the token exchange: a replayed
+      // callback finds the row already gone and is rejected.
+      if (!stateRow || stateRow.proof !== proof) return err("bad_state", 400);
+      const consumed = await db
+        .prepare(`DELETE FROM shipsite_oauth_states WHERE state = ? AND expires_at > ?`)
+        .bind(state, now)
+        .run();
+      if (!consumed.meta.changes) return err("bad_state", 400);
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -296,10 +331,12 @@ export async function handleApi(request, env) {
         .prepare(`INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`)
         .bind(sid, row.id, new Date().toISOString(), new Date(Date.now() + 30 * 864e5).toISOString())
         .run();
-      // On to the page or checkout the visitor chose before signing in.
+      // On to the page or checkout the visitor chose before signing in —
+      // from the state row this attempt stored (not a cookie a later start
+      // could have overwritten).
       let next = "/";
-      try { next = safeReturnTo(decodeURIComponent(getCookie(request, "smt_oauth_return") ?? "")) || "/"; } catch { next = "/"; }
-      const pendingPlan = pendingCheckoutPlan(request, next);
+      try { next = safeReturnTo(decodeURIComponent(stateRow.return_to ?? "")) || "/"; } catch { next = "/"; }
+      const pendingPlan = stateRow.plan || pendingCheckoutPlan(request, next);
       // Account chosen for a paid plan: open the hosted checkout on this response. A second
       // hop to /api/pay/checkout races the new session cookie and lands back
       // on pricing instead of the hosted checkout page.
