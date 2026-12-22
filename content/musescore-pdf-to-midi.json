@@ -12,7 +12,7 @@
   ],
   "sections": [
     {
-      "id": "why-no-pdf",
+      "id": "why-musescore-cant-read-pdfs",
       "title": "Why MuseScore can't read a PDF",
       "body": "MuseScore 4 opens MusicXML, compressed MusicXML (.mxl), MIDI and its own .mscz files — but it has no optical music recognition, so opening a PDF in MuseScore gives you nothing to edit. To MuseScore a PDF is a picture: its noteheads are pixels, not music, and there is no PDF import setting to switch on. That is why the job splits in two. A converter that reads the printed page writes a file MuseScore does understand, and then the import itself is one click. The tool on this page is the first half: the recognition runs entirely in your browser, so the PDF never leaves your device, and your first 3 pages each month are free with no sign-up."
     },
@@ -159,6 +159,17 @@
         {
           "title": "Time and key signatures",
           "body": "MusicXML carries the signatures the tool detected, but a mid-page key change is the classic thing a scan hides. Compare the imported score against the printed page and change its signatures in MuseScore where they disagree."
+        }
+      ]
+    },
+    {
+      "id": "accuracy",
+      "title": "How good the result is",
+      "body": "Optical music recognition is strong on clean printed scores and weaker on handwriting, dense jazz chords and heavily marked-up pages. The playback preview exists so you can hear a wrong note before it reaches MuseScore. If a page reads badly, a straighter photo or a higher-resolution scan is the fix that helps most.",
+      "items": [
+        {
+          "title": "Transcription accuracy",
+          "body": "Clean print converts nearly note-perfect; handwritten or worn photocopies need review. Check the key, the time signature and the last page, where scans are usually worst."
         }
       ]
     },

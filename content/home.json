@@ -61,7 +61,7 @@
       }
     },
     {
-      "id": "free-get",
+      "id": "formats",
       "title": "What you get free: MIDI and MusicXML",
       "body": "Every free conversion ends with both files, downloaded in full — the same notes in two formats, one for each kind of program.",
       "items": [
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "id": "accuracy",
+      "id": "limits",
       "title": "How accurate can the result be?",
       "body": "Recognition is strong on clean printed music and honest about its limits everywhere else. Playback comes before download precisely so a misread note never reaches your files unheard.",
       "items": [
@@ -118,6 +118,25 @@
         {
           "title": "What the export keeps",
           "body": "Pitches and positions export with whole, half and quarter note lengths; ties, slurs, dynamics and rests are left for your notation program to add. Piano music on a grand staff works well — the [piano sheet music to MIDI](/piano-sheet-to-midi/) preset is tuned for it."
+        }
+      ]
+    },
+    {
+      "id": "who-it-is-for",
+      "title": "Who converts sheet music to MIDI here",
+      "body": "Mostly piano students and hobby players who have paper in front of them and want the notes as data.",
+      "items": [
+        {
+          "title": "Piano learners",
+          "body": "Piano sheet music is the most common input: two staves forming one grand staff, a page from a graded book. Hearing your piece played at full tempo before your next lesson is often reason enough to convert it. A preset for this lives on its own page: [piano sheet music to MIDI](/piano-sheet-to-midi/)."
+        },
+        {
+          "title": "Players who already own the paper",
+          "body": "Choir singers, band members and self-taught players turn one page into a MIDI or MusicXML file they can transpose, slow down or rearrange."
+        },
+        {
+          "title": "Why a browser tool",
+          "body": "Desktop competitors such as ScanScore sell a Windows or Mac program from $49 ([ScanScore](https://www.scan-score.com/en/)), and Songscription's free plan gives one page a day without downloads ([Songscription pricing](https://songscription.ai/pricing)) — both as of 21 Dec 2026. This site runs in the browser you already have and downloads both files free within your 3 pages."
         }
       ]
     },
