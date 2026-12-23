@@ -16,6 +16,7 @@ import PrivacyPage from "./PrivacyPage";
 import RefundPolicyPage from "./RefundPolicyPage";
 import RefundPage from "./RefundPage";
 import ScannedSheetMusicToMidiPage from "./ScannedSheetMusicToMidiPage";
+import SheetMusicScannerPage from "./SheetMusicScannerPage";
 import SheetMusicToSoundPage from "./SheetMusicToSoundPage";
 import TermsPage from "./TermsPage";
 
@@ -42,6 +43,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/refund-policy/": RefundPolicyPage,
   "/refund/": RefundPage,
   "/scanned-sheet-music-to-midi/": ScannedSheetMusicToMidiPage,
+  "/sheet-music-scanner/": SheetMusicScannerPage,
   "/sheet-music-to-sound/": SheetMusicToSoundPage,
   "/terms/": TermsPage,
 };
