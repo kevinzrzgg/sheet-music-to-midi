@@ -4,7 +4,7 @@
 // Everything runs on the visitor's device (lib/omr.ts); the Worker only
 // meters the free pages a month.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
 import { formatMessage } from "@/lib/ui-strings";
@@ -165,24 +165,40 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const [xmlUrl, setXmlUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0); // seconds
+  // A Play or Download press with nothing to give yet answers with this short
+  // status line, never with a silent no-op.
+  const [pressNote, setPressNote] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   // The play tool answers an audio upload by playing the file itself: audio is
   // not printed music, so no recognition runs and no metered page is spent.
   const [passAudio, setPassAudio] = useState<{ url: string; name: string } | null>(null);
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  // The visible file picker inside the drop zone: a Play press with nothing
+  // recorded lands the visitor's eye here.
+  const chooseRef = useRef<HTMLButtonElement | null>(null);
+  // The tool's own pages-limit card: the scroll must land on the offer the
+  // refusal just raised, never on the last upgrade link on the page (a footer
+  // or export-card link sits screens away and would scroll the card out of
+  // view with the visitor still looking at it).
+  const pagesOfferRef = useRef<HTMLDivElement | null>(null);
+  const scrollOfferIntoView = useCallback(() => {
+    if (pagesOfferRef.current) {
+      pagesOfferRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    const links = document.querySelectorAll('a[href*="/api/pay/checkout?plan=pro"]');
+    links[links.length - 1]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
   // An upgrade prompt (a limit just hit) is brought to where the visitor is
   // looking on a phone, where the result's own card can sit below the fold.
   useEffect(() => {
     // Scroll only when the meter itself refused a free page. A quiet offer
     // under a real result, and a batch or library prompt, stay put.
     if (prompt !== "pages" || !limitHit) return;
-    const t = window.setTimeout(() => {
-      const links = document.querySelectorAll('a[href*="/api/pay/checkout?plan=pro"]');
-      links[links.length - 1]?.scrollIntoView({ block: "center", behavior: "smooth" });
-    }, 150);
-    return () => window.clearTimeout(t);
-  }, [prompt, limitHit]);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+    const timer = window.setTimeout(scrollOfferIntoView, 150);
+    return () => window.clearTimeout(timer);
+  }, [prompt, limitHit, scrollOfferIntoView]);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -227,6 +243,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setBatchNote(null);
     setLibraryState("idle");
     setDecodeFailed(false);
+    setPressNote(null);
     setPhase("idle");
     setStage(null);
     setPosition(0);
@@ -243,6 +260,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setError(null);
     setLimitHit(false);
     setPrompt(null);
+    setPressNote(null);
     setExtras([]);
     setBatchNote(null);
     setLibraryState("idle");
@@ -321,7 +339,35 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   }, [result, stopAudio]);
 
   const togglePlay = () => {
-    if (playing) { stopAudio(); } else { play(position); }
+    if (playing) {
+      stopAudio();
+      return;
+    }
+    if (!result) {
+      // Never a silent no-op: a press with nothing recorded either reopens
+      // the pages upgrade the meter just refused, or points at the picker.
+      if (limitHit) {
+        setPrompt("pages");
+        scrollOfferIntoView();
+      } else {
+        setPressNote(t.toolPlayStartIdle);
+        chooseRef.current?.focus();
+      }
+      return;
+    }
+    setPressNote(null);
+    play(position);
+  };
+
+  // A download with no result behind it must not be a dead "#" click: it
+  // opens the pages upgrade explanation instead. With a real URL the download
+  // proceeds as today — an obtained result stays fully downloadable.
+  const downloadGuard = (url: string | null) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (url) return;
+    e.preventDefault();
+    setLimitHit(true);
+    setPrompt("pages");
+    scrollOfferIntoView();
   };
 
   const previewNote = (midi: number) => {
@@ -640,7 +686,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
-          <button type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
+          <button ref={chooseRef} type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
             {t.toolChooseButton}
           </button>
         </label>
@@ -685,6 +731,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           </div>
         ) : null}
         {prompt === "pages" ? (
+          <div ref={pagesOfferRef}>
           <OfferCard
             moment="limit" where="pages"
             offer={offer}
@@ -694,6 +741,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             compare={t.toolUpgradeCompare}
             compareHref={offer.href}
           />
+          </div>
         ) : null}
         {prompt === "batch" ? (
           <OfferCard
@@ -742,6 +790,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             </div>
           ) : null}
           {passAudio ? null : <p className="tool-playback-hint">{t.toolPlaybackHint}</p>}
+          {pressNote ? <p className="tool-playback-hint" role="status">{pressNote}</p> : null}
           {passAudio ? null : (
           <div className="tool-playback">
             <button type="button" className="btn-play" aria-label={playing ? t.toolPause : t.toolPlay} aria-pressed={playing} onClick={togglePlay}>
@@ -806,13 +855,13 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           <div className="tool-downloads">
             {primaryDownload === "musicxml" ? (
               <>
-                <a className="btn-primary" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
-                <a className="btn-ghost" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
+                <a className="btn-primary" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml" onClick={downloadGuard(xmlUrl)}>{t.toolDownloadXml}</a>
+                <a className="btn-ghost" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi" onClick={downloadGuard(midiUrl)}>{t.toolDownloadMidi}</a>
               </>
             ) : (
               <>
-                <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi">{t.toolDownloadMidi}</a>
-                <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml">{t.toolDownloadXml}</a>
+                <a className="btn-primary" href={midiUrl ?? "#"} download="recognized.mid" data-shipsite-export="midi" onClick={downloadGuard(midiUrl)}>{t.toolDownloadMidi}</a>
+                <a className="btn-ghost" href={xmlUrl ?? "#"} download="recognized.musicxml" data-shipsite-export="musicxml" onClick={downloadGuard(xmlUrl)}>{t.toolDownloadXml}</a>
               </>
             )}
             <button
