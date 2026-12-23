@@ -54,7 +54,7 @@
     },
     {
       "question": "Can I use the result in a DAW?",
-      "answer": "Yes. Drop the midi file on an instrument track in any digital audio workstation, pick a piano or any other sound, and edit the notes like any other MIDI performance."
+      "answer": "Yes. Drop the midi file on an instrument track in any digital audio workstation, pick a piano or any other sound, and edit the notes like any other MIDI performance. Working from a born-digital PDF rather than a printout? The [pdf to midi converter](/pdf-to-midi/) takes it straight."
     },
     {
       "question": "What about very dense romantic-repertoire pages?",
