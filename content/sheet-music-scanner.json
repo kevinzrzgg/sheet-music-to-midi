@@ -1,0 +1,80 @@
+{
+  "title": "Sheet Music Scanner – Photos & Scans to MIDI, No App",
+  "description": "Scan or photograph printed sheet music and turn it into MIDI and MusicXML right in your browser. No sign-up, no app to install — play it back first, then download.",
+  "h1": "Sheet Music Scanner",
+  "heroText": "Upload a photo or a scan of one page of printed sheet music straight on this page — no account, nothing to install, and the file never leaves your device. The scanner reads the notes, plays them back so you can check them, then hands you the files. Coming from a PDF instead of paper? The [PDF to MIDI converter](/pdf-to-midi/) takes that input directly.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "no-app",
+      "title": "A scanner that isn't an app",
+      "body": "Most results for this search send you to an App Store listing or desktop software with a paid licence. This one runs in your phone's browser: recognition starts the moment the photo is uploaded, with nothing to download from a store and nothing to activate."
+    },
+    {
+      "id": "how-it-reads",
+      "title": "How the scan is read",
+      "body": "Optical music recognition runs in your browser on the uploaded image — staff lines, noteheads, beams and rests are detected on your device, not on a server."
+    },
+    {
+      "id": "listen-first",
+      "title": "Listen before you download",
+      "body": "The recognized notes play back on this page before you take anything away. If a note was misread, you hear it against the printed page — and only then grab the MIDI file and the MusicXML export."
+    },
+    {
+      "id": "photo-tips",
+      "title": "Phone photo tips that decide accuracy",
+      "body": "The transcription is only as good as the picture you give it. A little care with the shot changes the result more than anything else.",
+      "items": [
+        {
+          "title": "Flat and straight-on",
+          "body": "Lay the page flat and shoot from directly above, in even light. Avoid shadows across the staves and glare on the paper."
+        },
+        {
+          "title": "Whole page in frame",
+          "body": "Keep the entire page visible, edge to edge, and scan one page at a time. Cut-off systems lose the notes that fall outside the frame."
+        },
+        {
+          "title": "Clean printed printouts",
+          "body": "A crisp laser or inkjet printout of an engraved score gives the strongest results of any input."
+        }
+      ]
+    },
+    {
+      "id": "printed-only",
+      "title": "Printed music only",
+      "body": "The scanner reads engraved scores, method books, hymnals and clean printouts. Handwritten manuscripts and handwriting-style fonts are outside what it can interpret — expect wrong or missing notes there rather than a usable file."
+    },
+    {
+      "id": "when-recognition-fails",
+      "title": "When recognition goes wrong",
+      "body": "Check the playback against the printed page first. If something is off, retake the photo with the tips above, or rescan at higher contrast. Complex or poorly lit pages sometimes need a second try. If your page is a PDF rather than a photo, the [PDF to MusicXML converter](/pdf-to-musicxml/) is the direct path, and piano scores have a dedicated [piano sheet to MIDI](/piano-sheet-to-midi/) page."
+    },
+    {
+      "id": "closing",
+      "title": "Scan a page now",
+      "body": "The scanner is on this page. Point your camera at a page of printed music, hear it played back, then download the MIDI and MusicXML."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do photos work as well as actual scans?",
+      "answer": "A flatbed scan is the ideal input, but a good phone photo — flat page, straight-on, even light — reads nearly as well. The photo tips above are what close the gap."
+    },
+    {
+      "question": "Do I need an account to scan from my phone's browser?",
+      "answer": "No. Open this page in any modern mobile browser and scan straight away — there is no sign-up step anywhere in the flow."
+    },
+    {
+      "question": "What formats come out of a scan?",
+      "answer": "Every scan produces two files: a MIDI file for playback, practice tracks and production, and a MusicXML export for notation software like MuseScore."
+    },
+    {
+      "question": "Why does handwriting fail?",
+      "answer": "The recognition was built around printed engraving: consistent noteheads, even staff spacing, standard symbols. Handwriting breaks those patterns, so there is nothing reliable for it to match against."
+    },
+    {
+      "question": "What happens when my free monthly pages are used up?",
+      "answer": "The remaining pages are shown beside the tool, and when they run out the paid plans on the [pricing page](/pricing/) raise the limit — or you simply wait for the next month's refresh."
+    }
+  ]
+}

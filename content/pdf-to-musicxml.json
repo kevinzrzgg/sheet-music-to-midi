@@ -33,7 +33,7 @@
     {
       "id": "musicxml-or-midi",
       "title": "MusicXML or MIDI?",
-      "body": "Both come from the same recognition. Choose by what happens after the download: editing the score calls for MusicXML; producing with your own instruments calls for a midi file. [A fuller comparison](#musicxml-or-midi) covers when each one fits."
+      "body": "Both come from the same recognition. Choose by what happens after the download: editing the score calls for MusicXML; producing with your own instruments calls for a midi file. [A fuller comparison](#musicxml-or-midi) covers when each one fits. Starting from a photo or a scan instead of a PDF file? The [sheet music scanner](/sheet-music-scanner/) reads those directly."
     },
     {
       "id": "closing",

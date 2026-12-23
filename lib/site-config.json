@@ -392,6 +392,17 @@
       "navLabel": "Scanned sheet music",
       "lastModified": "2026-12-21",
       "canonical": "/scanned-sheet-music-to-midi/"
+    },
+    {
+      "path": "/sheet-music-scanner/",
+      "contentKey": "sheet-music-scanner",
+      "role": "tool_variant",
+      "title": "Sheet Music Scanner – Photos & Scans to MIDI, No App",
+      "description": "Scan or photograph printed sheet music and turn it into MIDI and MusicXML right in your browser. No sign-up, no app to install — play it back first, then download.",
+      "index": true,
+      "navLabel": "Sheet music scanner",
+      "lastModified": "2026-12-23",
+      "canonical": "/sheet-music-scanner/"
     }
   ],
   "nav": [
@@ -418,6 +429,10 @@
         {
           "href": "/scanned-sheet-music-to-midi/",
           "label": "Scanned sheet music"
+        },
+        {
+          "href": "/sheet-music-scanner/",
+          "label": "Sheet music scanner"
         },
         {
           "href": "/sheet-music-to-sound/",
@@ -1312,6 +1327,10 @@
         {
           "label": "Scanned sheet music",
           "href": "/scanned-sheet-music-to-midi/"
+        },
+        {
+          "label": "Sheet music scanner",
+          "href": "/sheet-music-scanner/"
         },
         {
           "label": "PDF to MIDI",
