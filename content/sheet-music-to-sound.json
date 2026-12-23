@@ -36,7 +36,7 @@
       "body": "Nothing is uploaded: the recognition and the sound both happen in your browser. When the playback matches the page, the same result gives you the midi file and the MusicXML export, ready to save. [Converting a PDF specifically](/pdf-to-midi/) works the same way."
     },
     {
-      "id": "hear-it-now",
+      "id": "closing",
       "title": "Hear your sheet music now",
       "body": "The player is on this page. Load a score and listen to what the conversion recognized."
     }

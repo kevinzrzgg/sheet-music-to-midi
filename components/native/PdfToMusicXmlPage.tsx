@@ -32,16 +32,15 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
   };
 }
 
-/** /pdf-to-musicxml/ — the converter first (with playback), then the steps, what
- * MusicXML adds over MIDI, what makes a good source page, and the questions. */
+/** /pdf-to-musicxml/ — the converter first (with playback), then why MusicXML,
+ * MusicXML vs MIDI, the closing, and the questions. */
 export default function PdfToMusicXmlPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
   const byId = new Map(sections.map((section) => [section.id, section]));
-  const howTo = byId.get("how-to");
-  const gives = byId.get("what-musicxml-gives");
-  const source = byId.get("source-file");
-  const faqSection = byId.get("faq");
+  const why = byId.get("why-musicxml");
+  const compare = byId.get("musicxml-or-midi");
+  const closing = byId.get("closing");
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -56,29 +55,18 @@ export default function PdfToMusicXmlPage({ content, config, route }: NativeRout
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
-        {howTo ? (
-          <Section id={howTo.id} title={howTo.title} lead={howTo.body}>
-            <Points
-              ordered
-              items={(howTo.steps ?? []).map((step) => ({ key: step.title, title: step.title, text: step.body }))}
-            />
+        {why ? (
+          <Section id={why.id} title={why.title} lead={why.body}>
+            <Points items={(why.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
           </Section>
         ) : null}
 
-        {gives ? (
-          <Section id={gives.id} title={gives.title} lead={gives.body}>
-            <Points items={(gives.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
-          </Section>
-        ) : null}
+        {compare ? <Section id={compare.id} title={compare.title} lead={compare.body} /> : null}
 
-        {source ? (
-          <Section id={source.id} title={source.title} lead={source.body}>
-            <Points items={(source.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
-          </Section>
-        ) : null}
+        {closing ? <Section id={closing.id} title={closing.title} lead={closing.body} /> : null}
 
-        {faqSection ? (
-          <Section id="faq" title={faqSection.title} lead={faqSection.body}>
+        {faq.length ? (
+          <Section id="faq">
             <Faq
               items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
             />

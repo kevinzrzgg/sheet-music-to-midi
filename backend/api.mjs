@@ -84,6 +84,19 @@ async function quotaPost(request, env, db, user) {
   const used = await pagesUsed(db, subject);
   const monthlyAvailable = Math.max(0, plan.pages_limit - used);
   const packRemaining = await packPagesRemaining(db, ent.userId);
+  // The tool's own sample replay (body.sample, sample-page.png) is a demo, not
+  // a customer job: report the current counters unchanged so the sample's
+  // result and its exports never land in a customer's totals.
+  if (body?.sample === true) {
+    return json({
+      ok: true,
+      allowed: true,
+      pages_used: used,
+      pages_limit: plan.pages_limit,
+      pages_remaining: Math.max(0, plan.pages_limit - used) + packRemaining,
+      limit_reached: used >= plan.pages_limit,
+    });
+  }
   if (pages > monthlyAvailable + packRemaining) {
     return json(
       {

@@ -8,6 +8,16 @@ import { uiStringsFor } from "@/lib/ui-strings";
 type MsSection = NativeRouteProps["content"]["sections"][number];
 type MsFaqEntry = NonNullable<NativeRouteProps["content"]["faq"]>[number];
 
+function longDate(iso?: string): { dateTime: string; label: string } | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return {
+    dateTime: iso.slice(0, 10),
+    label: date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+  };
+}
+
 function SectionBody({ section }: { section: MsSection }) {
   if (section.steps?.length) {
     return (
@@ -66,12 +76,13 @@ function SectionBody({ section }: { section: MsSection }) {
   return null;
 }
 
-export default function MuseScorePdfToMidiPage({ content, config }: NativeRouteProps) {
+export default function MuseScorePdfToMidiPage({ content, config, route }: NativeRouteProps) {
   const sections = content.sections;
   const faq = content.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
   const closing = sections[sections.length - 1];
   const primaryCta = content.ctas?.find((cta) => cta.primary);
+  const updated = longDate(route?.lastModified);
 
   return (
     <>
@@ -127,6 +138,12 @@ export default function MuseScorePdfToMidiPage({ content, config }: NativeRouteP
             <a className="ss-closing-link" href="#convert">{primaryCta?.label ?? "Convert a PDF now"}</a>
           }
         />
+
+        {updated ? (
+          <p className="page-updated">
+            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
+          </p>
+        ) : null}
       </main>
       <SiteFooter config={config} />
     </>

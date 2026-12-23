@@ -380,23 +380,31 @@ export async function handlePay(path, request, env, db, user) {
     // verifies that session's order server-side before it reports granted.
     const sessionParam = url.searchParams.get("session_id") ?? url.searchParams.get("sessionId");
     if (sessionParam) return planForSession(db, request, env, user, sessionParam);
-    const ent = await entitlement(db, request, user);
+    // Public read: a visitor with no verified session sees only the free plan
+    // and the public limits. Buyer identity and private grants (tier, spent
+    // pages) are shown to the verified session user alone — a bare cookie
+    // never names a plan or its counters.
+    const ent = user ? await entitlement(db, request, user) : { tier: "free", customerId: null, userId: null };
     const plan = PLANS[ent.tier] ?? PLANS.free;
-    const subject = ent.userId ?? ent.customerId ?? "";
+    const subject = user ? ent.userId ?? user.id : "";
     const row = subject
       ? await db.prepare(`SELECT pages_used FROM quota_counters WHERE subject = ? AND period = ?`).bind(subject, monthPeriod()).first()
       : null;
     const used = row?.pages_used ?? 0;
-    return json({
+    const publicPlan = {
       plan: plan.id, tier: plan.tier, name: plan.name,
       signed_in: Boolean(user),
       limits: limitsFor(plan),
       monthly_pages: plan.pages_limit,
-      pages_remaining: Math.max(0, plan.pages_limit - used),
-      pages_used: used,
       batch_size: plan.batch_max ?? 1,
       library_enabled: Boolean(plan.library_autosave),
       plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
+    };
+    if (!subject) return json(publicPlan);
+    return json({
+      ...publicPlan,
+      pages_remaining: Math.max(0, plan.pages_limit - used),
+      pages_used: used,
     });
   }
 

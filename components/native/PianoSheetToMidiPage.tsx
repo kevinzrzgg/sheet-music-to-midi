@@ -64,18 +64,16 @@ function ScoreFigure({ image }: { image: ContentImage }) {
   );
 }
 
-/** /piano-sheet-to-midi/ — the converter first (with playback), then the steps, what
- * the MIDI of a grand staff gives, the reading's limits (with the page's picture),
- * and the questions. */
+/** /piano-sheet-to-midi/ — the converter first (with playback), then what a
+ * piano page gives, the tips for a clean reading (with the page's picture),
+ * the closing, and the questions. */
 export default function PianoSheetToMidiPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
   const byId = new Map(sections.map((section) => [section.id, section]));
-  const staff = byId.get("grand-staff");
-  const free = byId.get("free-conversion");
-  const howTo = byId.get("how-to");
-  const gives = byId.get("what-midi-gives");
-  const limits = byId.get("limits");
+  const whatYouGet = byId.get("what-you-get");
+  const tips = byId.get("piano-tips");
+  const closing = byId.get("closing");
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -90,35 +88,24 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
-        {staff && <Section id={staff.id} title={staff.title} lead={staff.body} />}
-
-        {howTo ? (
-          <Section id={howTo.id} title={howTo.title} lead={howTo.body}>
-            <Points
-              ordered
-              items={(howTo.steps ?? []).map((step) => ({ key: step.title, title: step.title, text: step.body }))}
-            />
-          </Section>
-        ) : null}
-
-        {gives ? (
-          <Section id={gives.id} title={gives.title} lead={gives.body}>
-            <Points items={(gives.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
-          </Section>
-        ) : null}
-
-        {limits ? (
+        {whatYouGet ? (
           <Section
-            id={limits.id}
-            title={limits.title}
-            lead={limits.body}
-            aside={limits.image ? <ScoreFigure image={limits.image} /> : undefined}
+            id={whatYouGet.id}
+            title={whatYouGet.title}
+            lead={whatYouGet.body}
+            aside={whatYouGet.image ? <ScoreFigure image={whatYouGet.image} /> : undefined}
           >
-            <Points items={(limits.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
+            <Points items={(whatYouGet.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
           </Section>
         ) : null}
 
-        {free && <Section id={free.id} title={free.title} lead={free.body} />}
+        {tips ? (
+          <Section id={tips.id} title={tips.title} lead={tips.body}>
+            <Points items={(tips.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
+          </Section>
+        ) : null}
+
+        {closing ? <Section id={closing.id} title={closing.title} lead={closing.body} /> : null}
 
         {faq.length ? (
           <Section id="faq" title={page.faqTitle}>
