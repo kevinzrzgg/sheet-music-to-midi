@@ -316,7 +316,10 @@ export async function createCheckoutSession(env, origin, planId, user) {
       last = e;
     }
   }
-  return { ok: false, reason: "unavailable" };
+  // The reason stands (the buyer sees a pricing state, not an error page); the
+  // detail goes only to the checkout_error event and JSON callers, so the
+  // failure is diagnosable without exposing anything to the buyer's page.
+  return { ok: false, reason: "unavailable", detail: last ? String(last?.message ?? last).slice(0, 200) : "" };
 }
 
 // Read-back for one hosted checkout session (?session_id=, or the merchant
@@ -440,7 +443,7 @@ export async function handlePay(path, request, env, db, user) {
     }
     const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
     if (!checkout.ok) {
-      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: checkout.reason });
+      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: checkout.reason, detail: checkout.detail ?? "" });
       const accept = request.headers.get("accept") || "";
       if (!accept.includes("application/json") || accept.includes("text/html")) {
         return Response.redirect(`${url.origin}/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(plan.id)}`, 302);
