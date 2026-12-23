@@ -201,6 +201,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   }, [prompt, limitHit, scrollOfferIntoView]);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
+  // One generation per playback run. A press that lands while an earlier
+  // run is still waiting on AudioContext.resume() invalidates it.
+  const playGen = useRef(0);
   const rafRef = useRef<number | null>(null);
   const urlsRef = useRef<string[]>([]);
 
@@ -220,6 +223,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const offer = { ...OFFER, button: t.toolUpgradeCta, terms: t.toolUpgradeTerms };
 
   const stopAudio = useCallback(() => {
+    // Cancel any play() still waiting on an AudioContext.resume(): its
+    // generation is stale and it must close its context without scheduling.
+    playGen.current += 1;
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     audioRef.current?.stop();
@@ -287,16 +293,38 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     if (files.length > BATCH_MAX) setBatchNote(formatMessage(t.toolBatchMax, { n: BATCH_MAX }));
   };
 
-  const play = useCallback((startAt: number) => {
+  const play = useCallback(async (startAt: number) => {
     const res = result;
     if (!res) return;
     const AudioCtor: typeof AudioContext | undefined =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtor) return;
+    if (!AudioCtor) {
+      // Never a silent no-op: tell the visitor this browser cannot synthesize
+      // audio instead of leaving Play looking dead.
+      console.warn("[convert-tool] Web Audio unavailable; audio preview cannot play in this browser");
+      setPressNote(t.toolPlayNoAudio);
+      return;
+    }
+    const gen = ++playGen.current;
     const ctx = new AudioCtor();
-    // A context Chrome started suspended would hold ctx.currentTime still and
-    // freeze the position with it.
-    if (ctx.state === "suspended") void ctx.resume();
+    // Autoplay policy: a context Chrome or Safari hands back suspended has
+    // ctx.currentTime frozen at 0, so every note scheduled against it fires at
+    // the same instant or never — the silent first Play click. Resume inside
+    // the click and wait for it before scheduling anything.
+    if (ctx.state === "suspended") {
+      try {
+        await ctx.resume();
+      } catch (err) {
+        console.warn("[convert-tool] AudioContext.resume() rejected", err);
+      }
+    }
+    if (gen !== playGen.current || ctx.state === "closed") {
+      void ctx.close();
+      return;
+    }
+    if (ctx.state === "suspended") {
+      console.warn("[convert-tool] AudioContext still suspended after resume; playback may not start");
+    }
     const tempo = 100;
     const beat = 60 / tempo;
     // Musical time: each note sounds at its own beat offset from the note's
@@ -336,7 +364,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [result, stopAudio]);
+  }, [result, stopAudio, t]);
 
   const togglePlay = () => {
     if (playing) {
@@ -356,7 +384,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       return;
     }
     setPressNote(null);
-    play(position);
+    void play(position);
   };
 
   // A download with no result behind it must not be a dead "#" click: it
@@ -370,12 +398,32 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     scrollOfferIntoView();
   };
 
-  const previewNote = (midi: number) => {
+  const previewNote = async (midi: number) => {
     stopAudio();
     const AudioCtor: typeof AudioContext | undefined =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtor) return;
+    if (!AudioCtor) {
+      // Never a silent no-op: the note-check row looks clickable, so say why
+      // nothing sounded.
+      console.warn("[convert-tool] Web Audio unavailable; note preview cannot play in this browser");
+      setPressNote(t.toolPlayNoAudio);
+      return;
+    }
+    const gen = ++playGen.current;
     const ctx = new AudioCtor();
+    // Same autoplay rule as play(): resume inside the click before reading
+    // currentTime, or a suspended context schedules the blip in the past.
+    if (ctx.state === "suspended") {
+      try {
+        await ctx.resume();
+      } catch (err) {
+        console.warn("[convert-tool] AudioContext.resume() rejected", err);
+      }
+    }
+    if (gen !== playGen.current || ctx.state === "closed") {
+      void ctx.close();
+      return;
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const when = ctx.currentTime + 0.02;
@@ -400,7 +448,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     const wasPlaying = playing;
     stopAudio();
     setPosition(next);
-    if (wasPlaying) setTimeout(() => play(next), 0);
+    if (wasPlaying) setTimeout(() => void play(next), 0);
   };
 
   // One page in, MIDI + MusicXML out. An unreadable file or a page with no
@@ -894,7 +942,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             </div>
           ) : null}
           {/* The value just landed: one inline entry-offer card under the result, never a dialog. */}
-          {result && phase === "done" ? (
+          {/* One paywall card per moment: when a limit prompt is up (the
+                pages card by the actions), the completed result's export card
+                steps aside so the visitor never sees two stacked offers. The
+                result's Play and both downloads stay live either way. */}
+            {result && phase === "done" && !prompt ? (
             <OfferCard
               moment="export"
               where="download"

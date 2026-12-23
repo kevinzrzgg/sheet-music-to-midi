@@ -35,6 +35,7 @@ const primary = {
 
   // Play tool (smt-play): same engine, the page's own verb
   toolPlayStartIdle: "Add a page to play",
+  toolPlayNoAudio: "This browser can't synthesize audio, so the preview can't play here. The MIDI and MusicXML downloads still work.",
   toolPlayStartReady: "Play this page",
   toolAudioPassTitle: "Playing your file",
   toolAudioPassLine: "That file is audio, not printed music — there are no notes to read. It plays below, as it is.",
