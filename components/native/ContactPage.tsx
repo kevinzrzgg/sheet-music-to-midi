@@ -60,6 +60,11 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
           <div className="ss-container">
             <h1>{page.h1}</h1>
             <p className="lead">{page.heroText}</p>
+            {config.contactEmail ? (
+              <p className="contact-mail">
+                <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
+              </p>
+            ) : null}
             {back ? (
               <p className="contact-back">
                 <a className="ss-secondary" href={back.href}>{back.label}</a>

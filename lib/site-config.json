@@ -3,6 +3,7 @@
   "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Free for 3 pages a month, no sign-up, and your file never leaves your device.",
   "brandName": "Sheet Music to MIDI",
   "domain": "sheetmusictomidi.org",
+  "contactEmail": "hello@sheetmusictomidi.org",
   "language": "en",
   "locales": [],
   "routes": [
