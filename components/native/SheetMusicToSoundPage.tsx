@@ -40,7 +40,7 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 export default function SheetMusicToSoundPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const hearItNow = sections.find(section => section.id === "hear-it-now");
+  const hearItNow = sections.find(section => section.id === "closing");
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -101,7 +101,7 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
 
         {hearItNow ? (
           <Closing
-            id="hear-it-now"
+            id="closing"
             title={hearItNow.title}
             line={hearItNow.body}
             action={

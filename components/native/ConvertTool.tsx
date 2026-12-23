@@ -757,7 +757,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           >
             {working ? t.toolStartWorking : ready ? startReady : startIdle}
           </button>
-          <button type="button" className="link-quiet" onClick={loadSample}>
+          <button type="button" className="link-quiet" onClick={loadSample} data-shipsite-sample>
             {t.toolSample}
           </button>
         </div>
@@ -770,7 +770,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
         {error && prompt !== "pages" ? (
           <div className="tool-error-row" role="alert" data-tool-error>
             <p className="tool-error">{error}</p>
-            <button type="button" className="btn-ghost" onClick={loadSample}>{t.toolSample}</button>
+            <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
             {decodeFailed ? (
               <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
             ) : (
@@ -933,7 +933,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           {error || (result && !result.noteCount) ? (
             <div className="tool-error-row" role="alert">
               <p className="tool-error">{error ?? t.toolErrorNoStaff}</p>
-              <button type="button" className="btn-ghost" onClick={loadSample}>{t.toolSample}</button>
+              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
               {decodeFailed ? (
                 <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
               ) : (
