@@ -183,6 +183,11 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
               <BrandLockup compact />
             </Link>
             <p className="footer-tagline">{t.footerTagline}</p>
+            {config.contactEmail ? (
+              <p className="footer-mail">
+                <a className="footer-link" href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
+              </p>
+            ) : null}
           </div>
           {groups.map((group) => (
             <div key={group.title} className="footer-group">

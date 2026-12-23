@@ -137,39 +137,60 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
+    "@type": "SoftwareApplication",
+    "name": "Sheet Music to MIDI Converter",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "description": "Converts printed sheet music from photos, scans or PDFs into MIDI and MusicXML files, with playback to check the result. Recognition runs in the visitor's browser.",
+    "url": "https://sheetmusictomidi.org/pricing/",
+    "offers": [
       {
-        "@type": "Product",
-        "name": "Sheet Music to MIDI Pro",
-        "description": "Monthly plan for the browser sheet music to MIDI converter: 50 pages a month, 10 pages per file. First month $1 for new customers.",
-        "offers": {
-          "@type": "Offer",
-          "price": "9.00",
-          "priceCurrency": "USD",
-          "category": "subscription"
-        }
+        "@type": "Offer",
+        "name": "Free",
+        "description": "No-cost tier: 3 pages a month, up to 1 page per file, no account needed.",
+        "price": "0.00",
+        "priceCurrency": "USD",
+        "category": "one-time"
       },
       {
-        "@type": "Product",
-        "name": "Sheet Music to MIDI Studio",
-        "description": "Monthly plan for heavy use: 200 pages a month, 30 pages per file.",
-        "offers": {
-          "@type": "Offer",
-          "price": "19.00",
-          "priceCurrency": "USD",
-          "category": "subscription"
-        }
+        "@type": "Offer",
+        "name": "Pro monthly",
+        "description": "Monthly subscription: 50 pages a month, up to 10 pages per file.",
+        "price": "9.00",
+        "priceCurrency": "USD",
+        "category": "subscription"
       },
       {
-        "@type": "Product",
-        "name": "Sheet Music to MIDI 10-Page Pack",
-        "description": "One-time purchase: 10 pages total, one page per file.",
-        "offers": {
-          "@type": "Offer",
-          "price": "6.00",
-          "priceCurrency": "USD",
-          "category": "one-time"
-        }
+        "@type": "Offer",
+        "name": "Pro annual",
+        "description": "Billed yearly: same limits as Pro monthly, 50 pages a month, up to 10 pages per file.",
+        "price": "90.00",
+        "priceCurrency": "USD",
+        "category": "subscription"
+      },
+      {
+        "@type": "Offer",
+        "name": "Studio monthly",
+        "description": "Monthly subscription: 200 pages a month, up to 30 pages per file.",
+        "price": "19.00",
+        "priceCurrency": "USD",
+        "category": "subscription"
+      },
+      {
+        "@type": "Offer",
+        "name": "Studio annual",
+        "description": "Billed yearly: same limits as Studio monthly, 200 pages a month, up to 30 pages per file.",
+        "price": "190.00",
+        "priceCurrency": "USD",
+        "category": "subscription"
+      },
+      {
+        "@type": "Offer",
+        "name": "10-Page Pack",
+        "description": "One-time purchase: 10 pages total, one page per file, no subscription.",
+        "price": "6.00",
+        "priceCurrency": "USD",
+        "category": "one-time"
       }
     ]
   }

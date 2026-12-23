@@ -695,6 +695,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    60px inside the x edge every other block of the page shares. */
 .page-hero > .ss-container { box-sizing: border-box; inline-size: auto; max-inline-size: none; margin-inline: 0; padding-inline: 0; }
 .contact-back { margin: 16px 0 0; font-size: 15px; }
+.contact-mail { margin: 8px 0 0; font-size: 15px; }
 .contact-column { max-width: 640px; }
 
 /* A guide table's checked/source line: one date, the external source beside it. */
@@ -782,6 +783,8 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .contact-form .contact-submit { justify-self: start; min-width: 160px; }
 .footer-tagline { color: var(--muted); font-size: var(--type-small); margin-top: var(--space-1); }
+.footer-mail { margin-top: var(--space-1); font-size: var(--type-small); }
+.footer-mail .footer-link { color: var(--muted); }
 .footer-note { color: var(--muted); font-size: var(--type-small); margin-top: var(--space-3); }
 
 /* ---- Phone ---- */
