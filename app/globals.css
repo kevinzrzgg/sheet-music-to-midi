@@ -919,14 +919,18 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 .pack-options button:active {background:#19463d;color:white}
 .pack-options button:focus-visible {outline:3px solid currentColor;outline-offset:2px}
 .policy-column { max-width: 50rem; margin-inline:auto; }
-/* On the kit's lines grid the sections inside .policy-column run on a feature
-   track inset by the gutter; start the hero on that same edge (the h1/lead
-   otherwise sit one gutter left of every section of the page). */
-/* A hero inside a container that already sits on the feature track is shifted
-   one gutter left of every other block. Start it on the shared edge. */
+/* Heroes take the gutter inset only when they share a container with the
+   page's sections: such a container lands on the full track at x=0
+   (frame.css: a child holding .ss-lines/.ss-band children), so its sections
+   run inset by the gutter and the hero must start on that same edge. A hero
+   whose container holds nothing else is a feature-track child of main, and
+   `main > .ss-container` already puts that container's edge on the line every
+   other block shares — an inset there re-created the 36px offset that rule
+   fixed (the pricing hero read at x=156 against the sections' x=120 on the
+   live re-check of ver_df7657b9). */
 @media (min-width: 64rem) {
-  .policy-column .page-hero,
-  .ss-container > .page-hero { padding-inline: var(--ss-gutter); }
+  main > .ss-container:has(> .ss-lines, > .ss-band, > .ss-full) > .page-hero,
+  .policy-column .page-hero { padding-inline: var(--ss-gutter); }
 }
 .refund-links {display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:1.5rem}
 .refund-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem;background:var(--surface-alt);border-radius:var(--radius);padding:clamp(1.25rem,4vw,3rem)}

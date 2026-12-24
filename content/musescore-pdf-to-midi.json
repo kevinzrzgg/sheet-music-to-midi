@@ -153,10 +153,6 @@
           "body": "The export writes whole, half and quarter note lengths, and a note that crosses a barline is split across it. Shorter values, dotted rhythms and triplet groups can come out quantized: select the notes in MuseScore and re-set their length from the toolbar."
         },
         {
-          "title": "Ties and slurs",
-          "body": "Ties, slurs and phrase marks are not written into either file, so a phrase tied across a barline may arrive as separate notes. Select the two notes and use the tie or slur button in MuseScore to restore them."
-        },
-        {
           "title": "Time and key signatures",
           "body": "MusicXML carries the signatures the tool detected, but a mid-page key change is the classic thing a scan hides. Compare the imported score against the printed page and change its signatures in MuseScore where they disagree."
         }
