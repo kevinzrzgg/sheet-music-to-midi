@@ -34,9 +34,9 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
   const page = content as unknown as ContactContent;
   const sections = page.sections ?? [];
   const byId = new Map(sections.map((section) => [section.id, section]));
-  const whatToWrite = byId.get("what-to-write");
-  const limits = byId.get("limits");
-  const expect = byId.get("expect");
+  const whatToWrite = byId.get("what-to-write-about");
+  const limits = byId.get("cannot-help-with");
+  const expect = byId.get("what-you-get-back");
   const back = (page.ctas ?? []).find((cta) => cta.label === "Back to the converter") ?? (page.ctas ?? [])[0];
   const strings = uiStringsFor(config.language ?? "en");
   const labels = {
@@ -88,7 +88,11 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
         ) : null}
 
         {limits ? (
-          <Section id={limits.id} title={limits.title} lead={limits.body} />
+          <Section id={limits.id} title={limits.title} lead={limits.body}>
+            <Points
+              items={(limits.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))}
+            />
+          </Section>
         ) : null}
 
         {expect ? (
