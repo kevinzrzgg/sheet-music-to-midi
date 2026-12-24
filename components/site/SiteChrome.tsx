@@ -118,7 +118,11 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
             </Link>
           ))}
           {toolItems.length > 0 ? (
-            <div className="nav-group">
+            <div
+              className="nav-group"
+              onMouseEnter={() => setToolsOpen(true)}
+              onMouseLeave={() => setToolsOpen(false)}
+            >
               <button
                 type="button"
                 ref={toolsButtonRef}

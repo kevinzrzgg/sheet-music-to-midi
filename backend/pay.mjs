@@ -71,6 +71,35 @@ export function payState(env) {
   return { keysBound: creds.ready, mode: creds.mode, project: env.SHIPSITE_PROJECT_ID ?? "", products };
 }
 
+/** Safe checkout_error reason codes. Never a raw provider message, URL or secret. */
+export function checkoutErrorReason(reason, detail = "") {
+  const text = `${reason ?? ""} ${detail ?? ""}`.toLowerCase();
+  if (/merchant.?not.?approved|store.?not.?approved|account.?not.?approved/.test(text)) return "merchant_not_approved";
+  if (/promo|promotion|coupon/.test(text)) return "promotion_failed";
+  if (reason === "price_missing") return "price_missing";
+  if (reason === "signin_required") return "signin_required";
+  if (reason === "unknown_plan") return "unknown_plan";
+  return "checkout_unavailable";
+}
+
+export function isCheckoutProbe(request) {
+  return request?.headers?.get("x-shipsite-probe") != null || request?.headers?.get("x-shipsite-qa-visit") != null;
+}
+
+/** Trusted-server checkout_error only. Browser writes are rejected by the events route. */
+export async function recordCheckoutError(db, request, env, fields) {
+  if (isCheckoutProbe(request)) return false;
+  const state = payState(env);
+  return storeEvent(db, request, "checkout_error", {
+    provider: "waffo",
+    mode: state.mode,
+    site_version_id: env?.SHIPSITE_EVENT_VERSION ?? "",
+    plan: fields.plan ?? "",
+    reason: checkoutErrorReason(fields.reason, fields.detail),
+    source: fields.source ?? "pay_checkout",
+  });
+}
+
 // One merchant id for both modes; the private key differs by environment
 // (preview charges test buyers, production charges real ones — picked by the
 // environment, never by which keys happen to be present).
@@ -276,6 +305,11 @@ export async function createCheckoutSession(env, origin, planId, user) {
   // finds the order by it for server-side verification.
   const orderRef = `smt_${plan.id}_${user.id}_${Date.now().toString(36)}`.slice(0, 128);
   const base = {
+    // Store-scoped like every other Waffo call in this file: the order
+    // verification passes storeId and the portal link passes storeId, and an
+    // unscoped authenticated.create is rejected by the platform
+    // (checkout=unavailable on live, 2026-12; the store is open).
+    storeId: env.WAFFO_STORE_ID,
     productId,
     currency: "USD",
     // One stable merchant-side identity per account: portal links and the
@@ -296,10 +330,15 @@ export async function createCheckoutSession(env, origin, planId, user) {
   // the buyer: the session is retried plain.
   const promo = plan.intro_price_usd ? env.WAFFO_INTRO_PROMO ?? "" : "";
   const attempts = promo ? [{ ...base, promotionCode: promo }, base] : [base];
+  // checkout.authenticated.create's token call sends only productId +
+  // buyerIdentity. Both attempts still pass storeId on the session params so
+  // the session is store-scoped the same way the portal link and the order
+  // verification are. A missing store id fails before any attempt.
+  if (!env.WAFFO_STORE_ID) return { ok: false, reason: "unavailable", detail: "store_id_missing" };
   let last = null;
   for (const params of attempts) {
     try {
-      const session = await client.checkout.authenticated.create(params);
+      const session = await client.checkout.authenticated.create({ ...params, storeId: env.WAFFO_STORE_ID });
       if (session?.checkoutUrl) {
         const exp = session.expiresAt ? Math.floor(new Date(session.expiresAt).getTime() / 1000) : 0;
         return {
@@ -312,6 +351,7 @@ export async function createCheckoutSession(env, origin, planId, user) {
           discount: params.promotionCode ?? null,
         };
       }
+      last = new Error("checkout_url_missing");
     } catch (e) {
       last = e;
     }
@@ -440,7 +480,7 @@ export async function handlePay(path, request, env, db, user) {
     }
     const priceId = env[PRICE_VAR[plan.id]];
     if (!priceId) {
-      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: "price_missing" });
+      await recordCheckoutError(db, request, env, { plan: plan.id, reason: "price_missing" });
       const accept = request.headers.get("accept") || "";
       // A browser press lands on a clear pricing state with the reason, never
       // a raw JSON error page; JSON callers keep the error body.
@@ -451,7 +491,7 @@ export async function handlePay(path, request, env, db, user) {
     }
     const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
     if (!checkout.ok) {
-      await storeEvent(db, request, "checkout_error", { plan: plan.id, reason: checkout.reason, detail: checkout.detail ?? "" });
+      await recordCheckoutError(db, request, env, { plan: plan.id, reason: checkout.reason, detail: checkout.detail ?? "" });
       const accept = request.headers.get("accept") || "";
       if (!accept.includes("application/json") || accept.includes("text/html")) {
         return Response.redirect(`${url.origin}/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(plan.id)}`, 302);
