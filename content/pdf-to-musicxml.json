@@ -22,7 +22,7 @@
         },
         {
           "title": "Opens in your editor",
-          "body": "MuseScore imports MusicXML directly, and so do Sibelius, Dorico and Finale. Desktop scanners such as ScanScore use the same route for their exports to those programs ([ScanScore](https://www.scan-score.com), read 19 Dec 2026)."
+          "body": "MuseScore imports MusicXML directly, and so do Sibelius, Dorico and Finale. Desktop scanners such as ScanScore export to those same programs through this route ([ScanScore](https://www.scan-score.com), read 19 Dec 2026)."
         },
         {
           "title": "Editable, not just playable",
@@ -44,7 +44,7 @@
   "faq": [
     {
       "question": "Which programs open the MusicXML file?",
-      "answer": "MuseScore opens it natively, and Sibelius, Dorico and Finale all import MusicXML. Most other notation and engraving tools do too, since it is the standard exchange format for scores."
+      "answer": "Any notation program that imports MusicXML can open the file. After download, use that program's Open or Import command and correct any misread note measure by measure."
     },
     {
       "question": "Can I get MIDI and MusicXML from the same PDF?",

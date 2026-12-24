@@ -2,7 +2,7 @@
   "title": "MuseScore PDF to MIDI – Convert a PDF and Open It in MuseScore, Free",
   "description": "MuseScore can't open a PDF. Convert the PDF to MIDI and MusicXML free in your browser, then import into MuseScore with File → Open. First 3 pages, no sign-up.",
   "h1": "MuseScore PDF to MIDI: convert a PDF, then import it into MuseScore",
-  "heroText": "MuseScore has no PDF import — it can't read a page of print. Convert the PDF to MusicXML or MIDI here, free in your browser (first 3 pages, no sign-up), then open it in MuseScore with File → Open.",
+  "heroText": "MuseScore has no PDF import — it can't read a page of print. The free conversion below (first 3 pages, no sign-up) writes a file MuseScore can open; the import steps are further down this page.",
   "ctas": [
     {
       "label": "Convert a PDF now",
@@ -142,7 +142,7 @@
     {
       "id": "troubleshooting",
       "title": "After import: wrong notes, durations, ties and time signatures",
-      "body": "Optical recognition is strong on clean print and honest about its limits. The export keeps every pitch and position with whole, half and quarter note lengths; ties, slurs, dynamics and rests are left for MuseScore to add, because they are not part of what the reading stage proves. Here is what to look at after File → Open, and the fix for each.",
+      "body": "Optical recognition is strong on clean print and honest about its limits. What the file keeps and what MuseScore still has to add is answered under the questions below. Here is what to look at after the import, and the fix for each.",
       "items": [
         {
           "title": "Wrong notes and accidentals",
@@ -187,11 +187,11 @@
   "faq": [
     {
       "question": "Can MuseScore 4 open a PDF directly?",
-      "answer": "No. MuseScore imports MusicXML, compressed MusicXML, MIDI and its own file types, but it has no optical music recognition, so a PDF stays a flat picture. Convert the PDF to MusicXML or MIDI first, then use File → Open in MuseScore."
+      "answer": "No. MuseScore imports MusicXML, compressed MusicXML, MIDI and its own file types, but it has no optical music recognition, so a PDF stays a flat picture. There is no hidden PDF import setting to switch on."
     },
     {
       "question": "How do I import a PDF into MuseScore?",
-      "answer": "You import the converted file, not the PDF itself. Run the PDF through the converter at the top of this page — free for your first 3 pages, with no sign-up — download the MusicXML, and open that file in MuseScore with File → Open. That path is the one MuseScore supports for printed pages."
+      "answer": "You import the converted file, not the PDF itself. Run the PDF through the converter at the top of this page — free for your first 3 pages, with no sign-up — then download the MusicXML. MuseScore has no PDF import of its own, so the converted file is the only path it supports for printed pages."
     },
     {
       "question": "Which file should I import into MuseScore?",
@@ -203,7 +203,7 @@
     },
     {
       "question": "Where did my ties and slurs go?",
-      "answer": "The converter exports pitches and positions with whole, half and quarter note lengths; ties, slurs, dynamics and rests are not part of the file. Add them in MuseScore after importing — select the two notes and press the tie or slur button."
+      "answer": "Ties, slurs, dynamics and rests are not written into either file, so a phrase that was tied across a barline may arrive as separate notes. Select the two notes in MuseScore and press the tie or slur button to restore them."
     },
     {
       "question": "Does the conversion cost anything?",

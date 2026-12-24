@@ -700,7 +700,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    so its own container must not re-inset itself by the gutters — the same
    composition the kit gives every .ss-lines container; otherwise the h1 sits
    60px inside the x edge every other block of the page shares. */
-.page-hero > .ss-container { box-sizing: border-box; inline-size: auto; max-inline-size: none; margin-inline: 0; padding-inline: 0; }
+.page-hero:not(.ss-section) > .ss-container { box-sizing: border-box; inline-size: auto; max-inline-size: none; margin-inline: 0; padding-inline: 0; }
 .contact-back { margin: 16px 0 0; font-size: 15px; }
 .contact-mail { margin: 8px 0 0; font-size: 15px; }
 .contact-column { max-width: 640px; }
@@ -910,7 +910,12 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 /* On the kit's lines grid the sections inside .policy-column run on a feature
    track inset by the gutter; start the hero on that same edge (the h1/lead
    otherwise sit one gutter left of every section of the page). */
-@media (min-width: 64rem) { .policy-column .page-hero { padding-inline: var(--ss-gutter); } }
+/* A hero inside a container that already sits on the feature track is shifted
+   one gutter left of every other block. Start it on the shared edge. */
+@media (min-width: 64rem) {
+  .policy-column .page-hero,
+  .ss-container > .page-hero { padding-inline: var(--ss-gutter); }
+}
 .refund-links {display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:1.5rem}
 .refund-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem;background:var(--surface-alt);border-radius:var(--radius);padding:clamp(1.25rem,4vw,3rem)}
 .refund-fields dt {font-weight:750}

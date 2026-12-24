@@ -1,4 +1,4 @@
-import { Container, Section } from "@/components/Layout";
+import { Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import type { NativeRouteProps } from "./registry";
 
@@ -22,19 +22,15 @@ export default function RefundPolicyPage({ content, config, route }: NativeRoute
     <>
       <SiteHeader config={config} currentPath="/refund-policy/" />
       <main id="main">
-        <Container>
-          <section className="page-hero">
-            <h1>{page.h1}</h1>
-            <p className="lead">{page.heroText}</p>
-            {updated && (
-              <p className="page-updated">
-                Last updated <time dateTime={updated}>{new Date(updated).toLocaleDateString("en-GB", {
-                  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-                })}</time>
-              </p>
-            )}
-          </section>
-        </Container>
+        <Section level={1} className="page-hero" title={page.h1} lead={page.heroText}>
+          {updated ? (
+            <p className="page-updated">
+              Last updated <time dateTime={updated}>{new Date(updated).toLocaleDateString("en-GB", {
+                day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+              })}</time>
+            </p>
+          ) : null}
+        </Section>
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title} lead={section.body} />
         ))}

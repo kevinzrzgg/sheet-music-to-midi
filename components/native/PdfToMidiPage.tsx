@@ -71,6 +71,7 @@ export default function PdfToMidiPage({ content, config, route }: NativeRoutePro
               id={section.id}
               title={section.title}
               lead={section.body ? <Md text={section.body} /> : undefined}
+              aside={undefined}
             >
               {table && table.columns?.length ? (
                 <>
