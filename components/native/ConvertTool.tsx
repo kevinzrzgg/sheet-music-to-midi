@@ -391,10 +391,16 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // opens the pages upgrade explanation instead. With a real URL the download
   // proceeds as today — an obtained result stays fully downloadable.
   const downloadGuard = (url: string | null) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (url) return;
+    if (url) {
+      // A real file download is a browser save, which looks like a dead click
+      // when nothing on the page changes. Say it started, next to the buttons.
+      setPressNote(t.toolDownloadStarted);
+      return;
+    }
     e.preventDefault();
     setLimitHit(true);
     setPrompt("pages");
+    setPressNote(t.toolDownloadNeedsPages);
     scrollOfferIntoView();
   };
 

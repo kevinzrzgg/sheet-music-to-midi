@@ -36,6 +36,8 @@ const primary = {
   // Play tool (smt-play): same engine, the page's own verb
   toolPlayStartIdle: "Add a page to play",
   toolPlayNoAudio: "This browser can't synthesize audio, so the preview can't play here. The MIDI and MusicXML downloads still work.",
+  toolDownloadStarted: "Download started. Check your downloads folder if the file does not appear.",
+  toolDownloadNeedsPages: "This download needs more pages than you have left. Get Pro, or wait until your free pages reset.",
   toolPlayStartReady: "Play this page",
   toolAudioPassTitle: "Playing your file",
   toolAudioPassLine: "That file is audio, not printed music — there are no notes to read. It plays below, as it is.",
@@ -69,7 +71,7 @@ const primary = {
   toolCheckLength: "Length",
 
   // Tool: errors
-  toolErrorNoStaff: "No readable staff lines. A clean, evenly lit page of printed music works best — handwriting and heavy shadows are outside what the engine reads.",
+  toolErrorNoStaff: "No readable staff lines. Straighten the page, fill the frame with the staves, and use even light with no glare — then press Try again. Handwriting and heavy shadows are outside what the engine reads. A clean printed page still failing? Load the demo page to confirm the converter, then try another scan.",
   toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",

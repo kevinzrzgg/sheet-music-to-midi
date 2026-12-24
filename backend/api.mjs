@@ -3,7 +3,7 @@
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
 // the paid library, handle Google sign-in, the contact form and Waffo.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
-import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession } from "./pay.mjs";
+import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession, recordCheckoutError } from "./pay.mjs";
 import { settleTrialTask, stableJobIdFromBody } from "./trial-task.mjs";
 
 async function pagesUsed(db, subject) {
@@ -363,7 +363,7 @@ export async function handleApi(request, env) {
           if (checkout.recoveryCookie) response.headers.append("Set-Cookie", checkout.recoveryCookie);
           return response;
         }
-        await storeEvent(db, request, "checkout_error", { plan: pendingPlan, reason: checkout.reason, source: "google_callback" });
+        await recordCheckoutError(db, request, env, { plan: pendingPlan, reason: checkout.reason, source: "google_callback" });
         return finishGoogleSignIn(sid, `/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(pendingPlan)}`);
       }
       return finishGoogleSignIn(sid, next);
