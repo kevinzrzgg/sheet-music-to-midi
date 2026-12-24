@@ -789,7 +789,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           <OfferCard
             moment="limit" where="pages"
             offer={offer}
-            title={error ?? formatMessage(t.toolErrorQuota, { n: quota?.pages_limit ?? FREE_PAGES })}
+            title={formatMessage(t.toolLimitPagesTitle, { n: quota?.pages_limit ?? FREE_PAGES })}
             bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
             workaround={t.toolQuotaWorkaround}
             compare={t.toolUpgradeCompare}
@@ -819,8 +819,12 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             compareHref={offer.href}
           />
         ) : null}
-        {quota && phase !== "working" && !prompt ? (
-          <p className="tool-quota">{formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })}</p>
+        {phase !== "working" ? (
+          <p className="tool-quota">
+            {quota
+              ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
+              : formatMessage(t.toolQuotaStatic, { n: FREE_PAGES })}
+          </p>
         ) : null}
       </div>
 
