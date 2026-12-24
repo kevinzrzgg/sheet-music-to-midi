@@ -6,6 +6,7 @@ import { Md } from "./Md";
 import type { NativeRouteProps } from "./registry";
 import PlanCards from "./PlanCards";
 import { ResumeCheckout } from "./ResumeCheckout";
+import { RestorePurchase } from "./RestorePurchase";
 import { CheckoutNotice } from "./CheckoutNotice";
 
 type PlanItem = { title: string; body: string };
@@ -45,6 +46,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
             Cancel anytime; your plan runs to the end of the period you paid for. Charges made in error, duplicate charges and charges after a cancellation are refunded; other requests are decided case by case through the contact form. See the{" "}
             <a href="/refund-policy/">refund policy</a>.
           </p>
+          <RestorePurchase />
           <WeeklyResults />
         </Section>
         <ManageSubscription />

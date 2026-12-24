@@ -103,7 +103,16 @@ export async function recordCheckoutError(db, request, env, fields) {
 // One merchant id for both modes; the private key differs by environment
 // (preview charges test buyers, production charges real ones — picked by the
 // environment, never by which keys happen to be present).
+// Offline checkout harness only: a mock provider injected here replaces the
+// real Waffo client so the mapping tests capture their requests with no
+// network. Nothing in the Worker ever sets it.
+let waffoClientForTests = null;
+export function setWaffoClientForTests(client) {
+  waffoClientForTests = client;
+}
+
 function waffoClient(env) {
+  if (waffoClientForTests) return waffoClientForTests;
   const creds = payCredentials(env);
   if (!creds.ready) return null;
   return new WaffoPancake({
@@ -322,6 +331,7 @@ export function readRecovery(request) {
  * Returns { ok, url } or { ok: false, reason }. */
 export async function createCheckoutSession(env, origin, planId, buyer) {
   if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
+  if (!env.WAFFO_STORE_ID) return { ok: false, reason: "unavailable", detail: "store_id_missing" };
   const plan = PLANS[planId];
   if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
   // Guests pay without signing in: the identity is the smt_buyer cookie the
@@ -642,6 +652,29 @@ export async function handlePay(path, request, env, db, user) {
     const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
     await storeEvent(db, request, "checkout_cancelled", { plan: PLANS[planId]?.id ?? null, source: "cancel_url" });
     return Response.redirect(`${url.origin}/pricing/?canceled=1`, 302);
+  }
+
+  if (path === "/pay/restore") {
+    // A guest buyer recovers a purchase by signing in: the server matches the
+    // account's verified email to the buyer email the signed webhook recorded
+    // on the checkout session. No return URL, no client claim and no marker
+    // cookie ever grants here — only that server-side match, so the same
+    // entitlement follows the account onto any other device. Free use and
+    // guest checkout stay untouched: signing in is never required to buy.
+    if (request.method !== "POST") return err("method_not_allowed", 405);
+    if (!user) return json({ ok: false, signedIn: false }, 401);
+    const before = await entitlement(db, request, user);
+    if (before.tier !== "free" && PLANS[before.tier]) {
+      return json({ ok: true, plan: before.tier, restored: false, already: true });
+    }
+    let claimed = false;
+    try {
+      await claimGuestEntitlement(db, user);
+      claimed = true;
+    } catch { /* ungranted: the visitor can retry */ }
+    const after = claimed ? await entitlement(db, request, user) : before;
+    const plan = PLANS[after.tier] ?? PLANS.free;
+    return json({ ok: true, plan: plan.id, tier: plan.tier, restored: claimed && after.tier !== "free" });
   }
 
   if (path === "/pay/portal") {
