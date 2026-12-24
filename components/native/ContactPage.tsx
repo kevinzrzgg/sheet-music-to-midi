@@ -73,11 +73,11 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
           </div>
         </header>
 
-        <div className="ss-container">
+        <Section>
           <div className="contact-column">
             <ContactForm labels={labels} />
           </div>
-        </div>
+        </Section>
 
         {whatToWrite ? (
           <Section id={whatToWrite.id} title={whatToWrite.title} lead={whatToWrite.body}>

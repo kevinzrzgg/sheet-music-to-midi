@@ -326,40 +326,49 @@ export async function createCheckoutSession(env, origin, planId, user) {
   };
   // The intro price ($1 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
   // promotion code ($4.00 off the first invoice; the per-environment codes are
-  // recorded in wrangler.toml). A code the platform rejects must not strand
-  // the buyer: the session is retried plain.
+  // recorded in wrangler.toml). The displayed intro price is the price the
+  // buyer pays: an intro plan always checks out with its approved promotion
+  // code, and a rejected code or a missing checkout URL stops here — the
+  // session is never retried plain, which would charge full price.
   const promo = plan.intro_price_usd ? env.WAFFO_INTRO_PROMO ?? "" : "";
-  const attempts = promo ? [{ ...base, promotionCode: promo }, base] : [base];
+  if (plan.intro_price_usd && !promo) {
+    return { ok: false, reason: "promotion_failed", detail: "promo_missing" };
+  }
+  const params = promo ? { ...base, promotionCode: promo } : base;
   // checkout.authenticated.create's token call sends only productId +
-  // buyerIdentity. Both attempts still pass storeId on the session params so
+  // buyerIdentity. The attempt still passes storeId on the session params so
   // the session is store-scoped the same way the portal link and the order
   // verification are. A missing store id fails before any attempt.
   if (!env.WAFFO_STORE_ID) return { ok: false, reason: "unavailable", detail: "store_id_missing" };
   let last = null;
-  for (const params of attempts) {
-    try {
-      const session = await client.checkout.authenticated.create({ ...params, storeId: env.WAFFO_STORE_ID });
-      if (session?.checkoutUrl) {
-        const exp = session.expiresAt ? Math.floor(new Date(session.expiresAt).getTime() / 1000) : 0;
-        return {
-          ok: true,
-          url: session.checkoutUrl,
-          plan: plan.id,
-          sessionId: session.sessionId ?? null,
-          externalId: orderRef,
-          expiresAt: exp,
-          discount: params.promotionCode ?? null,
-        };
-      }
-      last = new Error("checkout_url_missing");
-    } catch (e) {
-      last = e;
+  try {
+    const session = await client.checkout.authenticated.create({ ...params, storeId: env.WAFFO_STORE_ID });
+    if (session?.checkoutUrl) {
+      const exp = session.expiresAt ? Math.floor(new Date(session.expiresAt).getTime() / 1000) : 0;
+      return {
+        ok: true,
+        url: session.checkoutUrl,
+        plan: plan.id,
+        sessionId: session.sessionId ?? null,
+        externalId: orderRef,
+        expiresAt: exp,
+        discount: params.promotionCode ?? null,
+      };
     }
+    last = new Error("checkout_url_missing");
+  } catch (e) {
+    last = e;
   }
   // The reason stands (the buyer sees a pricing state, not an error page); the
   // detail goes only to the checkout_error event and JSON callers, so the
-  // failure is diagnosable without exposing anything to the buyer's page.
-  return { ok: false, reason: "unavailable", detail: last ? String(last?.message ?? last).slice(0, 200) : "" };
+  // failure is diagnosable without exposing anything to the buyer's page. An
+  // intro plan that failed its promotion reports promotion_failed — never a
+  // full-price retry.
+  return {
+    ok: false,
+    reason: promo ? "promotion_failed" : "unavailable",
+    detail: last ? String(last?.message ?? last).slice(0, 200) : "",
+  };
 }
 
 // Read-back for one hosted checkout session (?session_id=, or the merchant
