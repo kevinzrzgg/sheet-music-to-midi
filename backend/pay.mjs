@@ -114,8 +114,9 @@ function waffoClient(env) {
 }
 
 // The stable merchant-side identity every Waffo object for this account keys
-// on: checkout sessions, portal links and webhook grants.
-function buyerIdentityOf(user) {
+// on: checkout sessions, portal links and webhook grants. A guest buyer has no
+// account: their identity is the smt_buyer cookie (g_…), minted at checkout.
+export function buyerIdentityOf(user) {
   return user?.id ? `u_${user.id}` : null;
 }
 
@@ -265,6 +266,30 @@ export async function entitlement(db, request, user) {
   return { tier: "free", customerId: null, userId: null };
 }
 
+// A guest who paid without signing in owns the entitlement through the
+// smt_buyer cookie (user_id = stripe_customer_id = g_…). At sign-in, the
+// checkout row's buyer email (recorded by the signed webhook) moves that
+// entitlement — and its sessions and pack grants — onto the account, so the
+// plan follows the account when the cookie is gone.
+export async function claimGuestEntitlement(db, user) {
+  if (!user?.id || !user?.email) return;
+  const own = await db.prepare(`SELECT tier FROM shipsite_plans WHERE user_id = ?`).bind(user.id).first();
+  if (own) return;
+  const guest = await db
+    .prepare(
+      `SELECT p.user_id AS guest_id FROM shipsite_plans p
+       JOIN checkout_sessions c ON c.user_id = p.user_id
+       WHERE c.email = ? AND p.stripe_customer_id = p.user_id AND p.user_id != ?
+       LIMIT 1`
+    )
+    .bind(user.email, user.id)
+    .first();
+  if (!guest?.guest_id) return;
+  await db.prepare(`UPDATE shipsite_plans SET user_id = ? WHERE user_id = ?`).bind(user.id, guest.guest_id).run();
+  await db.prepare(`UPDATE checkout_sessions SET user_id = ? WHERE user_id = ?`).bind(user.id, guest.guest_id).run();
+  await db.prepare(`UPDATE pack_grants SET user_id = ? WHERE user_id = ?`).bind(user.id, guest.guest_id).run();
+}
+
 // Two hours is the contract window for a hosted checkout (Waffo's default is
 // 24 hours; the shorter window keeps the pricing-page recovery banner honest).
 const CHECKOUT_TTL_SECONDS = 2 * 60 * 60;
@@ -291,19 +316,27 @@ export function readRecovery(request) {
   return { plan, exp };
 }
 
-/** Create a Waffo checkout session for a signed-in user. Returns { ok, url } or { ok: false, reason }. */
-export async function createCheckoutSession(env, origin, planId, user) {
+/** Create a Waffo checkout session for a buyer identity — a signed-in account
+ * ({ identity: u_<id>, email, userId }) or a guest's smt_buyer cookie identity
+ * ({ identity: g_… }, email unknown until the hosted page collects it).
+ * Returns { ok, url } or { ok: false, reason }. */
+export async function createCheckoutSession(env, origin, planId, buyer) {
   if (!payState(env).keysBound) return { ok: false, reason: "unavailable" };
   const plan = PLANS[planId];
   if (!plan || plan.id === "free") return { ok: false, reason: "unknown_plan" };
-  if (!user?.id || !user?.email) return { ok: false, reason: "signin_required" };
+  // Guests pay without signing in: the identity is the smt_buyer cookie the
+  // caller resolved (and minted when absent). A guest has no email yet — the
+  // hosted page collects one and the signed webhook reads it back for the
+  // grant — so only a missing identity stops here.
+  const identity = buyer?.identity ?? null;
+  if (!identity) return { ok: false, reason: "unavailable", detail: "identity_missing" };
   const productId = env[PRICE_VAR[plan.id]];
   if (!productId) return { ok: false, reason: "price_missing" };
   const client = waffoClient(env);
   if (!client) return { ok: false, reason: "unavailable" };
   // Unique per attempt: Waffo keys the order on it, and checkout_sessions
   // finds the order by it for server-side verification.
-  const orderRef = `smt_${plan.id}_${user.id}_${Date.now().toString(36)}`.slice(0, 128);
+  const orderRef = `smt_${plan.id}_${identity}_${Date.now().toString(36)}`.slice(0, 128);
   const base = {
     // Store-scoped like every other Waffo call in this file: the order
     // verification passes storeId and the portal link passes storeId, and an
@@ -312,16 +345,19 @@ export async function createCheckoutSession(env, origin, planId, user) {
     storeId: env.WAFFO_STORE_ID,
     productId,
     currency: "USD",
-    // One stable merchant-side identity per account: portal links and the
-    // webhook grant key on it, so the buyer's plan survives an email change.
-    buyerIdentity: buyerIdentityOf(user),
-    buyerEmail: user.email,
-    lockBuyerEmail: true,
+    // One stable merchant-side identity per buyer — the signed-in account or
+    // the guest's buyer cookie: portal links and the webhook grant key on it,
+    // so the buyer's plan survives an email change and a later sign-in.
+    buyerIdentity: identity,
+    // The email is locked only when the buyer's account gives it; a guest
+    // picks theirs on Waffo's hosted page.
+    ...(buyer.email ? { buyerEmail: buyer.email, lockBuyerEmail: true } : {}),
     successUrl: `${origin}/api/pay/return?plan=${plan.id}`,
     expiresInSeconds: CHECKOUT_TTL_SECONDS,
     // Rides the order onto every webhook delivery, so the grant knows the plan
-    // and the account even when the buyer closed the tab after paying.
-    metadata: { shipsite_tier_id: plan.id, shipsite_user_id: user.id },
+    // and the account even when the buyer closed the tab after paying. A guest
+    // checkout carries no account id — its grant keys on the buyer identity.
+    metadata: { shipsite_tier_id: plan.id, ...(buyer.userId ? { shipsite_user_id: buyer.userId } : {}) },
     orderMerchantExternalId: orderRef,
   };
   // The intro price ($1 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
@@ -464,28 +500,16 @@ export async function handlePay(path, request, env, db, user) {
     const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
     const plan = PLANS[planId];
     if (!plan || plan.id === "free") return err("unknown_plan", 400);
-    // A purchase belongs to an account: a signed-out visitor signs in first
-    // (Google's page names the account) and is taken on to this same checkout.
-    if (!user) {
-      const carry = ["offer", "moment", "variant", "ref", "sfr"]
-        .map((p) => [p, url.searchParams.get(p)])
-        .filter(([, v]) => v)
-        .map(([p, v]) => `${p}=${encodeURIComponent(String(v))}`)
-        .join("&");
-      const again = `/api/auth/google/start?returnTo=${encodeURIComponent(`/api/pay/checkout?plan=${plan.id}${carry ? `&${carry}` : ""}`)}`;
-      await storeEvent(db, request, "signin_required", { plan: plan.id, source: "pay_checkout" });
-      const accept = request.headers.get("accept") || "";
-      // A link pressed in a browser goes on to Google's page whatever its
-      // Accept header; only an explicit JSON caller gets the 401. The plan they
-      // left is stored either way, so a return visit still sees that offer.
-      const headers = new Headers();
-      headers.append("Set-Cookie", recoveryCookie(plan.id));
-      if (!accept.includes("application/json") || accept.includes("text/html")) {
-        headers.set("location", `${url.origin}${again}`);
-        return new Response(null, { status: 302, headers });
-      }
-      headers.set("content-type", "application/json; charset=utf-8");
-      return new Response(JSON.stringify({ error: "signin_required", sign_in_url: again }), { status: 401, headers });
+    // Guests pay without signing in: the buyer identity is the smt_buyer
+    // cookie, minted here when absent and kept for the return verification and
+    // the webhook grant. A signed-in account keeps its u_<id> identity. A
+    // later sign-in claims the guest entitlement by the checkout's buyer email
+    // (claimGuestEntitlement).
+    let identity = await resolveCustomerId(db, request, user);
+    let freshBuyer = null;
+    if (!identity) {
+      identity = `g_${crypto.randomUUID().replace(/-/g, "").slice(0, 32)}`;
+      freshBuyer = identity;
     }
     const priceId = env[PRICE_VAR[plan.id]];
     if (!priceId) {
@@ -498,7 +522,7 @@ export async function handlePay(path, request, env, db, user) {
       }
       return err("price_missing", 500, { detail: plan.id });
     }
-    const checkout = await createCheckoutSession(env, url.origin, plan.id, user);
+    const checkout = await createCheckoutSession(env, url.origin, plan.id, { identity, email: user?.email ?? null, userId: user?.id ?? null });
     if (!checkout.ok) {
       await recordCheckoutError(db, request, env, { plan: plan.id, reason: checkout.reason, detail: checkout.detail ?? "" });
       const accept = request.headers.get("accept") || "";
@@ -519,7 +543,7 @@ export async function handlePay(path, request, env, db, user) {
            plan_id = excluded.plan_id, user_id = excluded.user_id, email = excluded.email,
            status = 'pending'`
       )
-      .bind(sessionKey, checkout.externalId, plan.id, user.id, user.email ?? "")
+      .bind(sessionKey, checkout.externalId, plan.id, identity, user?.email ?? "")
       .run();
     // Hosted page opened: counted here so a lost browser beacon still records it.
     await storeEvent(db, request, "checkout_opened", {
@@ -544,6 +568,7 @@ export async function handlePay(path, request, env, db, user) {
       order_id: checkout.externalId,
     });
     const headers = new Headers({ location: checkout.url });
+    if (freshBuyer) headers.append("Set-Cookie", buyerSetCookie(freshBuyer));
     headers.append("Set-Cookie", recoveryCookie(plan.id));
     return new Response(null, { status: 303, headers });
   }
@@ -588,17 +613,19 @@ export async function handlePay(path, request, env, db, user) {
     if (!plan || plan.id === "free") return err("unknown_plan", 400);
     await storeEvent(db, request, "checkout_returned", { plan: plan.id, source: "return" });
     const headers = new Headers({ location: `${url.origin}/?upgraded=${plan.tier}` });
-    const identity = buyerIdentityOf(user);
+    // The signed-in account or the guest's smt_buyer cookie — the same identity
+    // the checkout created the order under; a guest gets the cookie set here.
+    const identity = await resolveCustomerId(db, request, user);
     if (identity) headers.append("Set-Cookie", buyerSetCookie(identity));
-    if (user?.id) {
+    if (identity) {
       const pending = await db
         .prepare(`SELECT session_id, external_id FROM checkout_sessions WHERE user_id = ? AND plan_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 5`)
-        .bind(user.id, plan.id)
+        .bind(identity, plan.id)
         .all();
       for (const row of pending.results ?? []) {
         const verification = await orderVerificationFor(env, row.external_id);
         if (orderIsPaid(verification)) {
-          await grantPlanRow(db, user.id, plan, identity);
+          await grantPlanRow(db, identity, plan, identity);
           await markSessionGranted(db, row.session_id);
           // One funnel completion per purchase: the signed webhook skips the
           // event when the return verification counted it first.
@@ -696,6 +723,11 @@ export async function handleWebhook(request, env, db) {
       const row = await db.prepare(`SELECT user_id FROM shipsite_plans WHERE stripe_customer_id = ?`).bind(identity).first();
       userId = row?.user_id ?? null;
     }
+    // A guest buyer has no account row: the entitlement keys on the buyer
+    // identity itself (user_id = stripe_customer_id = g_…), which entitlement()
+    // already serves to the same smt_buyer cookie; a later sign-in claims it
+    // by the checkout's buyer email (claimGuestEntitlement).
+    if (!userId && identity) userId = identity;
     return userId;
   }
 
@@ -703,6 +735,15 @@ export async function handleWebhook(request, env, db) {
     if (plan) {
       const userId = await grantUser();
       if (userId) await grantPlanRow(db, userId, plan, identity);
+      // The guest checkout's buyer email (Waffo's hosted page collected it):
+      // recorded on the checkout row so a later sign-in can claim the
+      // entitlement granted under the guest's buyer identity.
+      if (identity && email && externalId) {
+        await db
+          .prepare(`UPDATE checkout_sessions SET email = ? WHERE external_id = ? AND (email IS NULL OR email = '')`)
+          .bind(email, externalId)
+          .run();
+      }
       const usd = Number.isFinite(amountUsd) ? amountUsd : plan.price_usd;
       await db
         .prepare(

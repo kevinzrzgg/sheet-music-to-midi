@@ -87,7 +87,7 @@ async function convert(page, inputPath, timeoutMs = 480000) {
     }
     await primary.click();
   } else {
-    await page.getByRole("button", { name: "Load the sample page" }).last().click();
+    await page.locator("[data-shipsite-sample]").last().click();
   }
   await page.waitForSelector('#convert[data-state="success"]', { timeout: timeoutMs });
   return Date.now() - t0;

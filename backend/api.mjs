@@ -3,7 +3,7 @@
 // the visitor's browser (WASM OMR); these routes meter pages per month, keep
 // the paid library, handle Google sign-in, the contact form and Waffo.
 import { json, err, getCookie, rateLimit, monthPeriod, resetsAt, anonSubject, anonSetCookie, sessionUser, storeEvent } from "./util.mjs";
-import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession, recordCheckoutError } from "./pay.mjs";
+import { PLANS, payState, entitlement, handlePay, limitsFor, createCheckoutSession, recordCheckoutError, buyerIdentityOf, claimGuestEntitlement } from "./pay.mjs";
 import { settleTrialTask, stableJobIdFromBody } from "./trial-task.mjs";
 
 async function pagesUsed(db, subject) {
@@ -344,6 +344,12 @@ export async function handleApi(request, env) {
         .prepare(`INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`)
         .bind(sid, row.id, new Date().toISOString(), new Date(Date.now() + 30 * 864e5).toISOString())
         .run();
+      // A guest who paid without signing in owns the entitlement through the
+      // smt_buyer cookie; the checkout's buyer email moves it onto the
+      // account. The claim never blocks the sign-in itself.
+      try {
+        await claimGuestEntitlement(db, { id: row.id, email: info.email ?? null });
+      } catch { /* the sign-in proceeds; the claim can happen on a later one */ }
       // On to the page or checkout the visitor chose before signing in —
       // from the state row this attempt stored (not a cookie a later start
       // could have overwritten).
@@ -355,7 +361,7 @@ export async function handleApi(request, env) {
       // on pricing instead of the hosted checkout page.
       if (pendingPlan) {
         const user = { id: row.id, email: info.email ?? null, name: info.name ?? null };
-        const checkout = await createCheckoutSession(env, url.origin, pendingPlan, user);
+        const checkout = await createCheckoutSession(env, url.origin, pendingPlan, { identity: buyerIdentityOf(user), email: user.email ?? null, userId: user.id });
         if (checkout.ok) {
           await storeEvent(db, request, "checkout_opened", { plan: pendingPlan, source: "google_callback" });
           await storeEvent(db, request, "checkout", { plan: pendingPlan, source: "google_callback" });
