@@ -376,7 +376,7 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
   // buyer pays: an intro plan always checks out with its approved promotion
   // code, and a rejected code or a missing checkout URL stops here — the
   // session is never retried plain, which would charge full price.
-  const promo = plan.intro_price_usd ? env.WAFFO_INTRO_PROMO ?? "" : "";
+  const promo = plan.intro_price_usd ? (env.WAFFO_INTRO_PROMO ?? "") : "";
   if (plan.intro_price_usd && !promo) {
     return { ok: false, reason: "promotion_failed", detail: "promo_missing" };
   }
@@ -504,7 +504,6 @@ export async function handlePay(path, request, env, db, user) {
   }
 
   if (path === "/pay/status") return json(payState(env));
-
   if (path === "/pay/checkout") {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
     const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";
@@ -539,7 +538,7 @@ export async function handlePay(path, request, env, db, user) {
       if (!accept.includes("application/json") || accept.includes("text/html")) {
         return Response.redirect(`${url.origin}/pricing/?checkout=${encodeURIComponent(checkout.reason)}&plan=${encodeURIComponent(plan.id)}`, 302);
       }
-      return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500);
+      return err(checkout.reason === "unavailable" ? "payment_not_connected" : checkout.reason, 500, { detail: String(checkout.detail || "").slice(0, 200) });
     }
     // The session map: the return endpoint and the read-back verify the order
     // by the merchant external reference recorded here; the signed webhook and
@@ -859,3 +858,5 @@ export async function buyerSession(db, request, env) {
 export function buyerCookieName(request) {
   return getCookie(request, "smt_buyer") ? "smt_buyer" : null;
 }
+
+
