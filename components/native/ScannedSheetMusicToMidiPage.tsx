@@ -81,6 +81,12 @@ export default function ScannedSheetMusicToMidiPage({ content, config, route }: 
           </Section>
         ) : null}
 
+        <p className="ss-container ss-cta-row">
+          <a className="ss-secondary" href="/music-to-midi/">
+            Coming from any written page — score, PDF or scan? The music to MIDI guide covers the whole task.
+          </a>
+        </p>
+
         {updated ? (
           <p className="page-updated ss-container">
             Last updated <time dateTime={updated.dateTime}>{updated.label}</time>

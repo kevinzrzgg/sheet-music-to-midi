@@ -403,6 +403,17 @@
       "navLabel": "Sheet music scanner",
       "lastModified": "2026-12-23",
       "canonical": "/sheet-music-scanner/"
+    },
+    {
+      "path": "/music-to-midi/",
+      "contentKey": "music-to-midi",
+      "role": "guide",
+      "title": "Music to MIDI: Turn Written Music Into a MIDI File",
+      "description": "Turn written music into a MIDI file from a score, PDF or scan. Convert sheet music to MIDI free in your browser, hear it back, then download MIDI and MusicXML.",
+      "index": true,
+      "navLabel": "Music to MIDI",
+      "lastModified": "2026-12-25",
+      "canonical": "/music-to-midi/"
     }
   ],
   "nav": [
@@ -1356,6 +1367,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Music to MIDI",
+          "href": "/music-to-midi/"
         },
         {
           "label": "MuseScore Guide",

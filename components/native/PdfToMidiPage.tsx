@@ -133,6 +133,12 @@ export default function PdfToMidiPage({ content, config, route }: NativeRoutePro
           </Section>
         ) : null}
 
+        <p className="ss-container ss-cta-row">
+          <a className="ss-secondary" href="/music-to-midi/">
+            Starting from a scan, a photo or paper instead? The music to MIDI guide covers every source.
+          </a>
+        </p>
+
         {closing ? (
           <Closing
             id="closing"

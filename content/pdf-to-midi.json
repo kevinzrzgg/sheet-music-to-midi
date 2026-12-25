@@ -33,7 +33,7 @@
     {
       "id": "clean-result",
       "title": "What makes a clean result",
-      "body": "Optical music recognition reads the picture you give it, so the picture decides a lot. These inputs convert most reliably. Working from paper or a phone photo rather than a PDF? The [sheet music scanner](/sheet-music-scanner/) runs the same engine on that input.",
+      "body": "Optical music recognition reads the picture you give it, so the picture decides a lot. These inputs convert most reliably. Working from paper or a phone photo rather than a PDF? The [sheet music scanner](/sheet-music-scanner/) runs the same engine on that input. Deciding between every kind of source at once — score files, PDFs, scans and photos — is the job of the [music to MIDI guide](/music-to-midi/).",
       "items": [
         {
           "title": "Printed notation",

@@ -1,0 +1,135 @@
+{
+  "title": "Music to MIDI: Turn Written Music Into a MIDI File",
+  "description": "Turn written music into a MIDI file from a score, PDF or scan. Convert sheet music to MIDI free in your browser, hear it back, then download MIDI and MusicXML.",
+  "h1": "Music to MIDI: How to Turn Written Music Into a MIDI File",
+  "heroText": "One page of printed music — a score, a PDF or a scan — becomes a MIDI file in your browser, free, with no sign-up. Upload it below, hear the recognized notes played back, then download MIDI and MusicXML together. The score never leaves your device.",
+  "ctas": [
+    {
+      "label": "Starting from a PDF?",
+      "href": "/pdf-to-midi/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-this-page-covers",
+      "title": "What \"music to MIDI\" means here — and what it doesn't",
+      "body": "A MIDI file does not hold sound. It holds instructions: which notes are played, when each one starts and stops, and how hard each is struck. That makes it the natural format for a digital audio workstation — drop it on a track and your software plays the notes through any instrument you choose. This page is about producing a MIDI file from written music: a printed score, a PDF, or a scan or photo of a page of notation. The converter reads the printed page, works out the notes it contains, and writes them out as MIDI data you can play, edit and rearrange. Converting an audio recording — a song playing through your speakers, a YouTube video, a live performance — into MIDI is a different task entirely, one this tool does not do. If your starting point is sound rather than paper, no converter on this site will help; if your starting point is a page of print, everything below applies."
+    },
+    {
+      "id": "what-you-need",
+      "title": "What you need to start",
+      "body": "One thing: a single page of printed notation, captured as a photo, a scan or a PDF. That covers most of what players actually hold — an engraved score from an anthology, a page from a method book, a hymnal, a lead sheet. Handwritten manuscripts are outside what the recognition reads: the shapes it looks for are the fixed conventions of music engraving, and penmanship breaks them. If your page is a photocopy of a photocopy, a crisper copy of the original usually converts better than the worn one. Your first 3 pages each month are free, with no account needed — you upload, convert and download without ever creating a login."
+    },
+    {
+      "id": "steps",
+      "title": "The conversion, step by step",
+      "body": "Four steps take you from a page in your hand to two files on your disk. The whole pipeline runs locally, so nothing is sent anywhere.",
+      "items": [
+        {
+          "title": "1. Upload one page",
+          "body": "Pick the photo, scan or PDF of a single printed page. One page per conversion, so a multi-page piece is converted a page at a time and assembled afterwards in your software."
+        },
+        {
+          "title": "2. Optical music recognition reads it in your browser",
+          "body": "The recognition reads the staff lines, noteheads, beams and rests directly on your device. Your browser does the work — the score is never uploaded to a server, so there is nothing to leak and no upload bar to wait on."
+        },
+        {
+          "title": "3. Hear it back before you take it",
+          "body": "Play the recognized notes back in the browser. This is the check that matters, and it comes before any download."
+        },
+        {
+          "title": "4. Download MIDI and MusicXML",
+          "body": "Every conversion ends with both files ready: a MIDI file and a MusicXML file. Take one, take both — no sign-up, no watermark, no stripped-down preview."
+        }
+      ]
+    },
+    {
+      "id": "check-before-you-download",
+      "title": "The check that keeps a misread note out of your file",
+      "body": "Optical music recognition is good but not infallible, and a misread note inside a MIDI file is far harder to spot than one you hear. That is why the playback comes first. When recognition finishes, the tool shows what it read: the key, the time signature and how many notes it found, then plays the result. Compare the key and time signature against the printed page — a mismatch means something was read wrong near a signature or a mid-page change. Then listen. You know the piece; a dropped note in a phrase you have played a hundred times stands out immediately. If the playback sounds wrong, fix the input rather than the output: a straighter photo, better light or a cleaner scan solves most misreads faster than editing the file afterwards. Only when the playback sounds like the piece do you download — so what reaches your file is what you verified, not what the recognition merely claimed."
+    },
+    {
+      "id": "two-files",
+      "title": "MIDI and MusicXML: why you get both",
+      "body": "Every conversion ends with two downloads, because the two files answer different needs. The MIDI file carries the notes and their timing as data — what GarageBand, Logic and Ableton want. Drop it onto an instrument track in your digital audio workstation and the page plays back through any sound you assign, ready to slow down for practice, transpose, loop or build an arrangement around. The MusicXML file carries the notation itself — staves, barlines, key and time signatures, each note's pitch and length — and is what notation software like MuseScore opens. Import it there and the page arrives as real, editable sheet music. You do not have to choose at conversion time: both files come with every job, and the right one depends only on where you are headed. A rule of thumb: going into a DAW, take the MIDI; going into notation software or wanting to read and print the music, take the MusicXML."
+    },
+    {
+      "id": "pick-your-route",
+      "title": "Pick the right route for your source",
+      "body": "The recognition is the same, but each kind of input has its own tuned path. If your page is already a PDF — a digital score, a download from a publisher, an exported PDF — start with the PDF converter, which is set up for that format: [/pdf-to-midi/](/pdf-to-midi/). If your page is paper — a photograph taken with your phone or a flatbed scan — follow the scanned sheet music guide first, because framing, lighting and straightness decide how well the recognition reads: [/scanned-sheet-music-to-midi/](/scanned-sheet-music-to-midi/). Matching your input to its route is the single cheapest way to raise your accuracy."
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: a scanned hymn page, from upload to checked files",
+      "body": "Here is the whole path for a typical case: one page from a hymnal, scanned on a flatbed — grand staff, 4/4, G major. Any clean printed page follows the same shape.",
+      "items": [
+        {
+          "title": "Input",
+          "body": "A single scanned PDF page, straight and evenly lit, both staves fully inside the frame. One page, because that is one conversion."
+        },
+        {
+          "title": "Recognition",
+          "body": "Uploaded in the browser; the recognition runs locally and reports G major, 4/4 and a note count in the low hundreds. Both reported signatures match the printed page, so the structural read is right."
+        },
+        {
+          "title": "Playback check",
+          "body": "The recognized notes play back in the browser. The melody and the bass line sound as printed — no doubled notes at the barlines, no dropped beats — so the read passes."
+        },
+        {
+          "title": "Download",
+          "body": "Two files: a .mid for the DAW and a .musicxml for MuseScore. Both complete, neither a preview."
+        },
+        {
+          "title": "Put to work",
+          "body": "In Logic, the .mid lands on a piano track and the tempo is slowed for practice. In MuseScore, the .musicxml opens as staves ready to transpose into an easier key."
+        }
+      ]
+    },
+    {
+      "id": "limits-and-fixes",
+      "title": "Honest limits, and how to fix a bad read",
+      "body": "Recognition is strongest on clean printed music — engraved scores and crisp scans. Accuracy depends on the source: worn photocopies, heavy pencil markings, tight margins and hand-drawn annotations all make the read harder. The playback exists precisely so a weak read never reaches your file. When a page converts badly, the cause is usually one of these.",
+      "items": [
+        {
+          "title": "Skew and shadows",
+          "body": "A photo taken at an angle bends the staff lines; a shadow across the page can swallow whole beats. Re-shoot square and evenly lit before editing anything."
+        },
+        {
+          "title": "The signature or key reads wrong",
+          "body": "A mismatch between what the tool reports and what is printed usually points to a mid-page change the source hides. Verify with the playback, and if the count is far off the printed page, re-scan at higher resolution."
+        },
+        {
+          "title": "A passage reads badly throughout",
+          "body": "One crooked note is easier to fix in your software after import; a whole phrase misread is an input problem. A cleaner scan beats note-by-note correction nearly every time."
+        },
+        {
+          "title": "Handwritten music",
+          "body": "Manuscript and hand-copied parts are outside what the recognition reads. engraved print only — no fix exists beyond finding or making a printed copy."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Convert your first page now",
+      "body": "Scroll to the tool at the top of this page, upload one page of printed music, hear it back, and download both files — MIDI for your DAW, MusicXML for your notation software. Free, in your browser, no sign-up, and the score never leaves your device."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What exactly is a MIDI file?",
+      "answer": "A file of instructions rather than sound: which notes are played, when each starts and stops, and how hard each is struck. Your software — a DAW like GarageBand, Logic or Ableton — plays it through whatever instrument you assign."
+    },
+    {
+      "question": "Is my score uploaded to a server?",
+      "answer": "No. The recognition runs in your browser on your device, so the page you upload never leaves it — that is why there is no upload wait and no account to create."
+    },
+    {
+      "question": "Can I convert a recording of a song to MIDI?",
+      "answer": "Not here. This tool converts written music — a printed score, a PDF or a scan. Turning audio into MIDI is a different task this site does not do."
+    },
+    {
+      "question": "What should I open the downloaded files in?",
+      "answer": "The MIDI file in your DAW — GarageBand, Logic, Ableton; the MusicXML file in notation software like MuseScore. Every conversion gives you both, so the choice depends only on what you want to do next."
+    }
+  ]
+}

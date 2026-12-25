@@ -106,7 +106,7 @@
     {
       "id": "native-pdf-instead",
       "title": "If you have a PDF instead of a scan",
-      "body": "If your score started life as a digital PDF rather than a photo of paper, use the PDF converter page instead: it's the same tool tuned for PDFs, and because the PDF carries the notes as data rather than pixels, it usually converts more cleanly than any scan. See [/pdf-to-midi/](/pdf-to-midi/) for that path."
+      "body": "If your score started life as a digital PDF rather than a photo of paper, use the PDF converter page instead: it's the same tool tuned for PDFs, and because the PDF carries the notes as data rather than pixels, it usually converts more cleanly than any scan. See [/pdf-to-midi/](/pdf-to-midi/) for that path. Comparing sources before you start? The [music to MIDI guide](/music-to-midi/) walks the whole written-music-to-MIDI task, from score, PDF or scan."
     }
   ],
   "faq": [
