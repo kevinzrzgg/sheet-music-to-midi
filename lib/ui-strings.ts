@@ -25,6 +25,7 @@ const primary = {
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
   toolSample: "Load demo page",
+  toolSampleOutput: "Demo output: 43 notes in C major, 4/4 — a staff preview with each note listed, plus MIDI and MusicXML downloads, all read in this browser.",
   toolRemove: "Remove file",
 
   // Tool: primary action states

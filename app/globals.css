@@ -872,7 +872,14 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    block. A fixed px, because ch resolves at each element's own font size and
    would give the leads a different edge from the body paragraphs. */
 :root { --ss-measure: 720px; }
-.page-hero .lead { max-width: var(--ss-measure); }
+/* Hero leads set at 17px read best at 45–90 characters a line, so they take
+   their own ch-capped measure (the body paragraphs keep the fixed px edge). */
+.page-hero .lead { max-width: min(var(--ss-measure), 62ch); }
+.tool-demo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 12px 0 0; }
+.tool-demo .btn-ghost { flex: none; }
+/* The demo's own visible output: the reading measure, quiet beside the actions. */
+.tool-demo-result { margin: 0; max-inline-size: min(var(--ss-measure), 62ch); font-size: 0.9375rem; color: var(--muted); }
+
 .page-hero h1 { max-inline-size: var(--ss-lead); }
 .doc-narrow { max-width: var(--ss-measure); }
 /* A lone card takes the whole row, so its paragraph would run past the reading

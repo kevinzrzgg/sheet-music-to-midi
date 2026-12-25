@@ -170,7 +170,7 @@
     },
     {
       "question": "Does it work for piano sheet music?",
-      "answer": "Yes. A graded method book or a hymn arrangement is a typical page, and there is a dedicated preset with recognition tuned for piano music on its own page: [piano sheet music to MIDI](/piano-sheet-to-midi/). Use that page when the score is piano only; mixed ensembles stay on the main converter."
+      "answer": "Yes. A graded method book or a hymn arrangement is a typical page, and piano-only scores have a page of their own: [piano sheet music to MIDI](/piano-sheet-to-midi/). Use it when the score is piano only; mixed ensembles stay on the main converter."
     },
     {
       "question": "Why does the playback sound like a synthesizer instead of a piano?",
@@ -265,7 +265,7 @@
             "name": "Does it work for piano sheet music?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A graded method book or a hymn arrangement is a typical page. There is a dedicated preset with recognition tuned for piano music on its own page: piano sheet music to MIDI."
+              "text": "A graded method book or a hymn arrangement is a typical page. Piano-only scores have a page of their own: piano sheet music to MIDI."
             }
           },
           {

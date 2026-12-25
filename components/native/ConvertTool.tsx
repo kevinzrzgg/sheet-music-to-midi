@@ -763,9 +763,14 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           >
             {working ? t.toolStartWorking : ready ? startReady : startIdle}
           </button>
-          <button type="button" className="link-quiet" onClick={loadSample} data-shipsite-sample>
+        </div>
+        {/* The tool's public demo sits apart from the customer's own actions:
+            one sample control with its verifiable output beside it. */}
+        <div className="tool-demo" data-product-demo="public-sample">
+          <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample data-demo-sample>
             {t.toolSample}
           </button>
+          <p className="tool-demo-result" data-demo-result>{t.toolSampleOutput}</p>
         </div>
         {working ? (
           <div className="tool-progress" role="progressbar" aria-valuenow={stage === "render" ? 90 : stage === "notes" ? 60 : stage === "scan" ? 30 : 10} aria-valuemin={0} aria-valuemax={100}>
