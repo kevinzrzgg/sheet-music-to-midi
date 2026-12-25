@@ -68,7 +68,7 @@ export function payState(env) {
     const id = env[varName] ?? "";
     if (id) products[planId] = id;
   }
-  return { keysBound: creds.ready, mode: creds.mode, project: env.SHIPSITE_PROJECT_ID ?? "", products };
+  return { keysBound: creds.ready, mode: creds.mode, project: env.SHIPSITE_PROJECT_ID ?? "", products, provider: "waffo", livemode: creds.mode === "live" };
 }
 
 /** Safe checkout_error reason codes. Never a raw provider message, URL or secret. */
@@ -503,7 +503,7 @@ export async function handlePay(path, request, env, db, user) {
     });
   }
 
-  if (path === "/pay/status") return json(payState(env));
+  if (path === "/pay/status") { const s = payState(env); return json({ keysBound: s.keysBound, mode: s.mode, project: s.project, products: s.products }); }
   if (path === "/pay/checkout") {
     if (!payState(env).keysBound) return Response.redirect(`${url.origin}/pricing/`, 302);
     const planId = url.searchParams.get("item") ?? url.searchParams.get("plan") ?? "";

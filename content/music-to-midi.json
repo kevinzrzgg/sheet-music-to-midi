@@ -27,7 +27,7 @@
       "items": [
         {
           "title": "1. Upload one page",
-          "body": "Pick the photo, scan or PDF of a single printed page. One page per conversion, so a multi-page piece is converted a page at a time and assembled afterwards in your software."
+          "body": "Pick the file of the page you want. One page per conversion, so a multi-page piece is converted a page at a time and assembled afterwards in your software."
         },
         {
           "title": "2. Optical music recognition reads it in your browser",
@@ -117,7 +117,7 @@
   "faq": [
     {
       "question": "What exactly is a MIDI file?",
-      "answer": "A file of instructions rather than sound: which notes are played, when each starts and stops, and how hard each is struck. Your software — a DAW like GarageBand, Logic or Ableton — plays it through whatever instrument you assign."
+      "answer": "Your software — a DAW like GarageBand, Logic or Ableton — plays it through whatever instrument you assign, and you can edit and rearrange the converted notes inside it."
     },
     {
       "question": "Is my score uploaded to a server?",

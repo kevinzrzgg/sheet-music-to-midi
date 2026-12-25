@@ -871,7 +871,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    one for headings across every page, so right edges stop jumping block to
    block. A fixed px, because ch resolves at each element's own font size and
    would give the leads a different edge from the body paragraphs. */
-:root { --ss-measure: 800px; }
+:root { --ss-measure: 720px; }
 .page-hero .lead { max-width: var(--ss-measure); }
 .page-hero h1 { max-inline-size: var(--ss-lead); }
 .doc-narrow { max-width: var(--ss-measure); }
