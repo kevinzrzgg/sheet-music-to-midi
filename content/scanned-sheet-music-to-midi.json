@@ -2,7 +2,7 @@
   "title": "Scanned Sheet Music to MIDI – From Scan or Photo",
   "description": "How to turn a scan or photo of sheet music into a playable MIDI file: shoot it right, check what the reader got wrong, and take away MIDI and MusicXML.",
   "h1": "Scanned Sheet Music to MIDI: Turn a Scan or Photo into Playable MIDI",
-  "heroText": "A scan or a phone photo of a printed score can become a MIDI file in a few minutes, without installing anything or sending the page anywhere. The recognition runs in your browser, so the whole job is: shoot the page well, let the converter read it, listen back to catch what it misread, and take away MIDI and MusicXML. This guide walks through each step, including how to fix the occasional wrong note honestly instead of hoping it wasn't there.",
+  "heroText": "A scan or a phone photo of a printed score can become a MIDI file in a few minutes, without installing anything or sending the page anywhere. The recognition runs in your browser, so the whole job is: shoot the page well, let the converter read it, listen back to catch what it misread, and take away MIDI and MusicXML. This guide walks through each step, including how to fix the occasional wrong note honestly instead of hoping it wasn't there. What the reader can and cannot see on the page is covered in [How sheet music recognition works](/sheet-music-recognition/).",
   "ctas": [
     {
       "label": "Convert a scan now",

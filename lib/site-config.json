@@ -414,6 +414,17 @@
       "navLabel": "Music to MIDI",
       "lastModified": "2026-12-25",
       "canonical": "/music-to-midi/"
+    },
+    {
+      "path": "/sheet-music-recognition/",
+      "contentKey": "sheet-music-recognition",
+      "role": "guide",
+      "title": "How Sheet Music Recognition Works",
+      "description": "What optical music recognition reads on a printed score, and how that reading becomes a MIDI file and MusicXML you can play back and check.",
+      "index": true,
+      "navLabel": "Recognition",
+      "lastModified": "2026-12-26",
+      "canonical": "/sheet-music-recognition/"
     }
   ],
   "nav": [
@@ -452,6 +463,10 @@
         {
           "href": "/musescore-pdf-to-midi/",
           "label": "MuseScore Guide"
+        },
+        {
+          "href": "/sheet-music-recognition/",
+          "label": "Recognition"
         }
       ],
       "title": "Tools"
@@ -1375,6 +1390,10 @@
         {
           "label": "MuseScore Guide",
           "href": "/musescore-pdf-to-midi/"
+        },
+        {
+          "label": "Recognition",
+          "href": "/sheet-music-recognition/"
         },
         {
           "label": "Contact",

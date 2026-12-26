@@ -86,7 +86,7 @@
         },
         {
           "title": "The notes are read on your device",
-          "body": "Optical music recognition — software that reads printed notation the way you do — runs entirely in your browser. The staff lines, noteheads, beams and rests are turned into playable note data, and your file never leaves your device."
+          "body": "Optical music recognition — software that reads printed notation the way you do — runs entirely in your browser. The staff lines, noteheads, beams and rests are turned into playable note data, and your file never leaves your device. What that reading can and cannot catch is spelled out in [how sheet music recognition works](/sheet-music-recognition/)."
         },
         {
           "title": "Play it back and check",

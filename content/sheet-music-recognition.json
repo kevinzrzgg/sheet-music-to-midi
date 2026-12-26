@@ -1,0 +1,87 @@
+{
+  "title": "How Sheet Music Recognition Works",
+  "description": "What optical music recognition reads on a printed score, and how that reading becomes a MIDI file and MusicXML you can play back and check.",
+  "h1": "How sheet music recognition works",
+  "heroText": "Sheet music recognition reads a picture of printed notation. It does not read audio, and it does not read a score file you already have. On this site that reading runs in your browser and the page is not uploaded; the notes are written as MIDI and as MusicXML. With a clean printed page ready, open the converter and run the read there.",
+  "ctas": [
+    {
+      "label": "Convert a printed page",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-a-clean-page-shows",
+      "title": "What a clean printed page shows",
+      "body": "On a clean printed page, recognition reads staff lines, noteheads, stems, beams, rests, and the key and time signatures. Staff lines are the grid a notehead is measured against: five lines, meant to be continuous and evenly spaced, so each head has a line or a space. Noteheads are the pitches. Stems and beams are the duration marks that group short notes; a beamed group is not the same symbol as four separate quarters, and the read has to keep them apart or the rhythm comes out simplified. Rests are written silence. Skip a rest and the bar sounds too full; take a blot for a rest and the bar sounds empty. The key signature and the time signature printed at the start of the staff set the spelling and the bar length for what follows. Playback then shows the key, the time signature, and the note count. That report is what the read found. It is not a grade, and it is not a substitute for hearing the page against the print.",
+      "items": [
+        {
+          "title": "Match the key",
+          "body": "The printed signature is a count of sharps or flats at the start of the staff, not the title of the piece. If the page shows one sharp, the preview should show that same signature. A mismatch means later notes will be spelled wrong even when many heads sat on the right lines, so settle the signature before you edit individual pitches."
+        },
+        {
+          "title": "Match the time signature",
+          "body": "The time signature is the bar length the read will use. If the page says 4/4 and the preview says 3/4, bars are being cut in the wrong place, and playback will feel early or late even where pitches look plausible. Treat that as a failed read of the meter, not as a small timing polish you can ignore."
+        },
+        {
+          "title": "Use the note count as a tally",
+          "body": "The note count is how many notes the read produced. It is a tally, not a percentage, and not a promise about bars you have not heard. Hold it against the density of the ink. A grand staff full of beamed groups should not come back thin, and a sparse page of long notes should not come back crowded. A tally that cannot belong to that page is a reason to inspect the picture before you take the files."
+        }
+      ]
+    },
+    {
+      "id": "a-picture-is-not-a-file",
+      "title": "A PDF or a photo is not a music file yet",
+      "body": "A PDF or a photo is only a picture of the page. It is not a MIDI file, and it is not MusicXML, until recognition writes one. The notes you can see are ink, stored as pixels. A PDF may use fonts, vectors, or an embedded image of the score. A phone photo is a grid of color. None of that is a note a player can sound, and none of it is a notation element another program can open. The extension does not do the conversion. Renaming a PDF so it ends in a music-file suffix, or handing the photo to a player, does not uncover notes that were never written. Software that imports those formats is waiting for a file this read has not produced yet. Until that file exists, you still have a picture, however easy the page is to sight-read. This stays true when the PDF was exported from notation software and the original project is gone. What you are holding is a picture of that project, not the project. A clean page of that PDF can be read, and new files can be written from the symbols on it. The old project cannot be pulled back out of the PDF, because it is not stored in the picture."
+    },
+    {
+      "id": "clean-print-only",
+      "title": "Clean print only: worn copies, broken staves, handwriting",
+      "body": "Recognition is for clean printed music. It can miss notes on worn copies, on broken staff lines, and on handwriting. A miss is a hole or a wrong pitch in the preview, not a small slip you should ignore because the rest of the page looked fine. On a worn copy the ink itself is the problem. A faded notehead can vanish into the paper, and the bar plays short. A grey photocopy can make a rest look like a notehead, or a notehead look like a stain, so the read adds a sound the page does not have or drops one it does. Broken staff lines fail differently. The head may still be dark, but a fold, a crack, or a faint patch through the five lines removes the grid that says which pitch that head is. The note can then land on the wrong line or space even though you can still see the head. For both of these, another pass over the same damaged picture rarely helps. A cleaner print, or a picture of an intact page, is the change that gives the read marks it can actually see. Handwritten manuscripts are outside what it reads. Pen or pencil on manuscript paper is not printed notation, however even the hand. Sending a manuscript will not produce files you can trust, and photographing or scanning the manuscript does not move it into range. Handwritten additions on a printed page — a penciled fingering, a rewritten bar, a teacher's mark — are outside the read as well. The printed symbols may still be readable; the handwriting is not. If handwriting is the only source you have, stop. This recognition will not turn it into something you should import."
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: one printed piano page, checked before you download",
+      "body": "Take one printed piano page: grand staff, a key signature of one sharp, 4/4, ordinary noteheads, beams, and rests, nothing handwritten across the staves. That is a fair page for this read. The choices below keep the check honest, and they are the same choices on any other clean printed page. Give the converter the picture and nothing else. A flat scan or an evenly lit photo of that one page is enough. Do not attach a recording, and do not attach an older note file you hope will steer the read. The input is the picture. When the preview appears, match it to the ink before you decide the read worked. On this page the signatures you expect are one sharp and 4/4. If either one disagrees, stop. A wrong signature will misspell or mis-bar the rest of the page, and fixing pitches one by one will not undo that. If the signatures agree, hold the note count against the density of the systems, then listen with the paper in front of you, one system at a time. A pitch a step off, a rest that sounds, or a beamed group that plays as longer notes is a misread, even if the opening bar was fine. Play the result and compare it with the page before downloading. Only then keep the files. Take the MIDI download if you need notes and timing in a player or a DAW. Take the MusicXML download if you need staves you can correct. Taking both is reasonable when you are not sure which job comes next: a misread you heard in the preview is still in each download until you repair the notation."
+    },
+    {
+      "id": "fix-misreads-elsewhere",
+      "title": "Fix misreads in notation software, not here",
+      "body": "This site does not edit the score. After the comparison, the files are what they are. There is no control here to change a pitch, a rest, a beam, or a signature. Fix misreads in notation software after you take the MusicXML. That file still has staves, so the bar you questioned while listening is a bar you can see. The MIDI download carries the same notes as timing and pitch without a staff; repairing them there means hunting events with the printed page as your only map. Prefer the notation file for the repair, then export a fresh MIDI from that software if you still need one. A new run on the same picture is not an edit. It is another read of the same ink. If the preview and the page already disagree, change the file you downloaded, or replace the picture with a cleaner one and read that. Do not expect this site to revise a note in place.",
+      "items": [
+        {
+          "title": "Wrong pitches and accidentals",
+          "body": "A pitch a step away from the printed notehead, or an accidental the key signature does not explain, is corrected in the notation program's note input. Click the note, set the pitch the page shows, and play that bar again in the software. If a whole system is scrambled, a cleaner picture is faster than rewriting the system by hand."
+        },
+        {
+          "title": "Notes split at the barline",
+          "body": "A note that crosses a barline can arrive as two notes, one on each side of the bar. If the page shows one note tied across the bar, join those two in the notation software. Leaving the split in place can sound right and look wrong, which matters once you print or keep editing."
+        },
+        {
+          "title": "Short values, dots, and triplets",
+          "body": "The export writes whole, half, and quarter lengths. Shorter values, dotted rhythms, and triplet groups can come out quantized, as simpler lengths than the page shows. Select those notes and set the duration from the page. Do not assume a dotted rhythm survived just because the pitches did."
+        },
+        {
+          "title": "A key change later on the page",
+          "body": "The signatures you matched at the start do not prove a later change was seen. A key change in the middle of the page is easy for a picture to hide, especially if the new signature is small or faint. Compare the imported staves with the print at that bar, and change the signature in the notation software where they disagree, before you respell the notes that follow."
+        }
+      ]
+    },
+    {
+      "id": "which-page-to-open",
+      "title": "PDF, photo, or scan: which page to open",
+      "body": "Which page you open depends on the picture you already have, not on a second kind of recognition. If the page is a PDF, go to [PDF to MIDI](/pdf-to-midi/) when the download you need is MIDI, and to [PDF to MusicXML](/pdf-to-musicxml/) when the download you need is MusicXML. Those pages take that PDF through the read. Open the one that names the file you came for, and bring the PDF page there. If the page is a photo or a scan, go to [scanned sheet music to MIDI](/scanned-sheet-music-to-midi/). That is the page for a camera picture or a flatbed scan of printed paper. When the picture is ready and you want to run the read, the converter is on the [home page](/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need an account before recognition runs?",
+      "answer": "No. You do not need to sign up. Open the converter with the picture and run the read."
+    },
+    {
+      "question": "What if the piece is more than one page?",
+      "answer": "One conversion is one page. Run each page as its own conversion, then put them together by placing the later page's bars after the first in notation software, or by lining the MIDI files up in order in a DAW."
+    }
+  ]
+}

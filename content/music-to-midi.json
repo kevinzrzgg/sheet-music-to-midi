@@ -56,7 +56,7 @@
     {
       "id": "pick-your-route",
       "title": "Pick the right route for your source",
-      "body": "The recognition is the same, but each kind of input has its own tuned path. If your page is already a PDF — a digital score, a download from a publisher, an exported PDF — start with the PDF converter, which is set up for that format: [/pdf-to-midi/](/pdf-to-midi/). If your page is paper — a photograph taken with your phone or a flatbed scan — follow the scanned sheet music guide first, because framing, lighting and straightness decide how well the recognition reads: [/scanned-sheet-music-to-midi/](/scanned-sheet-music-to-midi/). Matching your input to its route is the single cheapest way to raise your accuracy."
+      "body": "The recognition is the same, but each kind of input has its own tuned path. If your page is already a PDF — a digital score, a download from a publisher, an exported PDF — start with the PDF converter, which is set up for that format: [/pdf-to-midi/](/pdf-to-midi/). If your page is paper — a photograph taken with your phone or a flatbed scan — follow the scanned sheet music guide first, because framing, lighting and straightness decide how well the recognition reads: [/scanned-sheet-music-to-midi/](/scanned-sheet-music-to-midi/). Matching your input to its route is the single cheapest way to raise your accuracy. What the reader itself can and cannot see — staff lines, accidentals, lyrics, handwritten ink — is the subject of [How sheet music recognition works](/sheet-music-recognition/)."
     },
     {
       "id": "worked-example",
