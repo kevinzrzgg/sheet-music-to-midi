@@ -82,7 +82,8 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
   useEffect(() => {
     if (!toolsOpen && !menuOpen) return;
     const away = (event: MouseEvent) => {
-      if (!navRef.current?.contains(event.target as Node)) { setToolsOpen(false); setMenuOpen(false); }
+      const target = event.target as Node;
+      if (!navRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) { setToolsOpen(false); setMenuOpen(false); }
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -143,16 +144,6 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
               </ul>
             </div>
           ) : null}
-          <button
-            type="button"
-            ref={menuButtonRef}
-            className="nav-link nav-menu-toggle"
-            aria-expanded={menuOpen}
-            aria-controls={mobileMenuId}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            Menu
-          </button>
           <ul id={mobileMenuId} className="nav-mobile-menu" hidden={!menuOpen}>
             {/* Pricing stays visible inline, so the panel lists the rest. */}
             {[
@@ -166,6 +157,16 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
           </ul>
         </nav>
         <div className="header-account">
+          <button
+            type="button"
+            ref={menuButtonRef}
+            className="nav-link nav-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls={mobileMenuId}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            Menu
+          </button>
           <AccountArea planName={(planId) => (planId === "pro" ? "Pro" : planId === "studio" ? "Studio" : planId === "free" ? "Free" : planId.charAt(0).toUpperCase() + planId.slice(1))} />
         </div>
       </div>

@@ -159,7 +159,7 @@ export type AccountAreaProps = {
 };
 
 const look: Record<string, CSSProperties> = {
-  area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto", minWidth: 0, maxWidth: "100%" },
+  area: { position: "relative", display: "inline-flex", alignItems: "center", minWidth: 0, maxWidth: "100%" },
   /** The one sign-in control: never wider than its column on a phone (globals.css narrows it further). */
   signInWrap: { minWidth: 0, maxWidth: "100%", display: "inline-flex", justifyContent: "flex-end" },
   list: { display: "grid", gap: "8px", width: "100%" },

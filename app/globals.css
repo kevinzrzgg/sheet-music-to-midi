@@ -185,6 +185,13 @@ a[data-prose-link],
   min-width: 240px;
   max-width: min(320px, calc(100vw - 32px));
 }
+/* The toggle lives in .header-account, so the panel is pinned to the row
+   rather than to the nav box, which is only as wide as Pricing. */
+@media (max-width: 640px) {
+  .site-nav { position: static; }
+  .nav-mobile-menu { inset-inline-end: var(--space-3, 16px); }
+}
+
 .nav-menu[hidden],
 .nav-mobile-menu[hidden] { display: none; }
 .nav-menu a,
@@ -536,7 +543,11 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   .nav-group { display: none; }
   .nav-menu-toggle { display: inline-flex; }
   .nav-mobile-menu { display: grid; }
-  .header-account { min-width: 0; justify-content: flex-end; margin-inline-start: auto; }
+  .header-account { min-width: 0; justify-content: flex-end; margin-inline-start: auto; gap: 2px; }
+  /* Menu and the sign-in control share one cluster. Neither may grow over the
+     other: the account area's own auto margin used to pull it back across Menu. */
+  .header-account > .nav-menu-toggle { flex: 0 0 auto; position: relative; z-index: 1; }
+  .header-account > [data-shipsite-account] { position: relative; margin-inline-start: 0; flex: 0 1 auto; }
   .header-account a,
   .header-account button { white-space: nowrap; }
 }
