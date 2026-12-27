@@ -22,7 +22,7 @@
         },
         {
           "title": "Opens in your editor",
-          "body": "MuseScore imports MusicXML directly, and so do Sibelius, Dorico and Finale. Desktop scanners such as ScanScore export to those same programs through this route ([ScanScore](https://www.scan-score.com), read 19 Dec 2026)."
+          "body": "MuseScore imports MusicXML directly, and so do Sibelius, Dorico and Finale. Desktop scanners such as ScanScore export to those same programs through this route ([ScanScore](https://www.scan-score.com), read 19 Dec 2026). Starting from a printed PDF you want inside MuseScore? The [MuseScore PDF to MIDI](/musescore-pdf-to-midi/) guide pairs the conversion with the import steps."
         },
         {
           "title": "Editable, not just playable",
