@@ -1,5 +1,5 @@
 {
-  "title": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
+  "title": "Free Online Sheet Music to MIDI Converter – PDFs & Photos",
   "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Convert sheet music to MIDI free — hear it back, check it, download both files. First 3 pages, no sign-up.",
   "h1": "Sheet music to MIDI, in your browser",
   "heroText": "Upload a PDF or photo of printed sheet music — the converter reads it in your browser, your first 3 pages are free with no sign-up, and you preview the notes before downloading the MIDI and MusicXML files.",
@@ -154,7 +154,7 @@
   "faq": [
     {
       "question": "Is there a free sheet music to MIDI converter that works online?",
-      "answer": "Yes — this one. It converts sheet music to MIDI free in your browser: nothing to install, no sign-up for your first 3 pages each month, and the MIDI and MusicXML downloads are complete files, not previews. Because the recognition runs on your device, nothing is uploaded while you convert."
+      "answer": "Yes — this one. It converts sheet music to MIDI free online in your browser: nothing to install, no sign-up for your first 3 pages each month, and the MIDI and MusicXML downloads are complete files, not previews. Because the recognition runs on your device, nothing is uploaded while you convert."
     },
     {
       "question": "How should I photograph sheet music so it reads well?",
@@ -203,7 +203,7 @@
         "@type": "WebPage",
         "@id": "https://sheetmusictomidi.org/#webpage",
         "url": "https://sheetmusictomidi.org/",
-        "name": "Sheet Music to MIDI – Convert PDFs & Photos Online, Free",
+        "name": "Free Online Sheet Music to MIDI Converter – PDFs & Photos",
         "isPartOf": {
           "@id": "https://sheetmusictomidi.org/#website"
         },
@@ -233,7 +233,7 @@
             "name": "Is there a free sheet music to MIDI converter that works online?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes — this one. It converts sheet music to MIDI free in your browser: nothing to install, no sign-up for your first 3 pages each month, and the MIDI and MusicXML downloads are complete files, not previews. Because the recognition runs on your device, nothing is uploaded while you convert."
+              "text": "Yes — this one. It converts sheet music to MIDI free online in your browser: nothing to install, no sign-up for your first 3 pages each month, and the MIDI and MusicXML downloads are complete files, not previews. Because the recognition runs on your device, nothing is uploaded while you convert."
             }
           },
           {
