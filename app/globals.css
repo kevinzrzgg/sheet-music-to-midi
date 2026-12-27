@@ -301,7 +301,12 @@ a[data-prose-link],
 .tool-choose-label { font-weight: 600; font-size: var(--type-body-s); }
 .tool-choose-hint { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .tool-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.tool-actions .btn-primary { min-width: 220px; flex: 1 1 auto; }
+.tool-actions .btn-primary { min-width: 220px; }
+/* On a phone the primary stays a full-width tap target; on a desktop it is
+   a button, not a banner across the tool. */
+@media (max-width: 760px) {
+  .tool-actions .btn-primary { flex: 1 1 auto; }
+}
 .link-quiet {
   background: none;
   border: 0;
@@ -380,17 +385,22 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .btn-play:hover { background: #0a4234; }
 /* How-it-works row, as the comp draws it: the ordered steps (8 of 12) with
-   the photo of a page being photographed beside them (4), sharing one
-   baseline; the figure follows the steps on a phone. */
+   the photo of a page being photographed. The photo is the row's short part,
+   so on a wide screen it leads the row, centred at the display size its
+   srcset declares, and the steps follow it across the full row; on a phone
+   the figure keeps the markup order and follows the steps. */
 .ss-how-row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
 }
 .ss-how-row .points { margin-block: 0; }
-@media (max-width: 760px) {
-  .ss-how-row { grid-template-columns: 1fr; }
+@media (min-width: 761px) {
+  .ss-how-row .ss-how-media {
+    order: -1;
+    justify-self: center;
+    max-inline-size: 420px;
+  }
 }
 .ss-how-figure { margin: 0; }
 .ss-how-figure img {
