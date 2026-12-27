@@ -94,7 +94,7 @@
         },
         {
           "title": "Download MIDI and MusicXML",
-          "body": "Take both files. MIDI for your music software, MusicXML for your notation program. If your source is a PDF, the PDF converter page carries the same tool tuned for it: [PDF to MIDI](/pdf-to-midi/)."
+          "body": "Take both files. MIDI for your music software, MusicXML for your notation program. If your source is a PDF, the PDF converter page carries the same tool tuned for it: [PDF to MIDI](/pdf-to-midi/). Planning to open the score in MuseScore afterward? The [MuseScore PDF to MIDI](/musescore-pdf-to-midi/) guide pairs the conversion with the import steps there."
         }
       ]
     },
