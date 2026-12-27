@@ -73,7 +73,7 @@
         },
         {
           "title": "Playback check",
-          "body": "The recognized notes play back in the browser. The melody and the bass line sound as printed — no doubled notes at the barlines, no dropped beats — so the read passes."
+          "body": "A position slider under the player lets you stop on the bar that sounds wrong and replay it on its own. The melody and the bass line sound as printed — no doubled notes at the barlines, no dropped beats — so the read passes."
         },
         {
           "title": "Download",
