@@ -335,6 +335,18 @@ a[data-prose-link],
   cursor: pointer;
 }
 .tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #e2ebe3; }
+/* A chosen file shows at once: solid accent edge on the light green wash,
+   and the hover/focus wash never overrides the selected state. */
+.drop-zone.drop-zone-has-file {
+  border-style: solid;
+  border-color: var(--accent);
+  background: #eef2ea;
+}
+.drop-zone.drop-zone-has-file:hover,
+.drop-zone.drop-zone-has-file:focus-within {
+  border-color: var(--accent);
+  background: #eef2ea;
+}
 .tool-choose-title { font-weight: 600; font-size: var(--type-body-s); color: var(--text); }
 .tool-choose-label .btn-ghost { min-width: 160px; }
 /* The not-ready primary stays the solid accent fill (the one accent-filled
