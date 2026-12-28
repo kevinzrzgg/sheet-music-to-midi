@@ -74,6 +74,12 @@ const primary = {
 
   // Tool: errors
   toolErrorNoStaff: "No readable staff lines. Straighten the page, fill the frame with the staves, and use even light with no glare — then press Try again. Handwriting and heavy shadows are outside what the engine reads. A clean printed page still failing? Load the demo page to confirm the converter, then try another scan.",
+  toolGuidanceTitle: "This page most likely has no readable staff lines",
+  toolGuidanceLead: "After several tries the converter still cannot find staff lines in this photo or PDF — the engine itself is working (the demo page converts fine). Most often the capture, not the converter, is the problem:",
+  toolGuidanceTip1: "Shoot in good, even light — no glare, no heavy shadows across the staves.",
+  toolGuidanceTip2: "Hold the camera straight above the page and fill the frame with the music.",
+  toolGuidanceTip3: "Convert one page at a time — a whole book or a tilted spread will not read.",
+  toolGuidanceTip4: "Try the sample score first to confirm the converter, then retry with a cleaner scan.",
   toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
