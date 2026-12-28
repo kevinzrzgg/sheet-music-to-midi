@@ -152,6 +152,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [decodeFailed, setDecodeFailed] = useState(false);
+  // How many recognitions in a row have failed. From the second failure the
+  // bare error loop becomes a calm guidance panel with concrete tips, and the
+  // automatic low-memory redecode stops: the spinner must not keep cycling on
+  // a file the engine cannot read.
+  const [failStreak, setFailStreak] = useState(0);
   const [limitHit, setLimitHit] = useState(false);
   // Which upgrade prompt is on screen: the pages/month, batch or library limit.
   const [prompt, setPrompt] = useState<"pages" | "batch" | "library" | null>(null);
@@ -249,6 +254,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setBatchNote(null);
     setLibraryState("idle");
     setDecodeFailed(false);
+    setFailStreak(0);
     setPressNote(null);
     setPhase("idle");
     setStage(null);
@@ -271,6 +277,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setBatchNote(null);
     setLibraryState("idle");
     setDecodeFailed(false);
+    setFailStreak(0);
     setPhase("idle");
     setPosition(0);
     setPassAudio(null);
@@ -474,6 +481,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       } catch (e) {
         // A retry cannot fix an unreadable file or a page with no staff.
         if (e instanceof OmrError && (e.kind === "decode" || e.kind === "no_staff")) throw e;
+        // The automatic smaller-decode second attempt runs once per file and
+        // never after two failures: from there the guidance panel leads and the
+        // spinner must not keep cycling on a page the engine cannot read.
+        if (failStreak >= 2) throw e;
         const canvas = await decodeSource(target.file, onStage, { maxWidth: RETRY_IMAGE_WIDTH });
         setStage("notes");
         res = recognize(canvas, onStage);
@@ -525,11 +536,17 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       setMidiUrl(mUrl);
       setXmlUrl(xUrl);
       setResult(res);
+      // A conversion that landed resets the streak: the next failure starts a
+      // fresh run of attempts before the guidance panel takes over.
+      setFailStreak(0);
       setPhase("done");
       setPosition(0);
       return { res, mUrl, xUrl };
     } catch (e) {
       const failedDecode = e instanceof OmrError && e.kind === "decode";
+      // Count the failure: two in a row switch the error loop to the guidance
+      // panel instead of another spin of the same message.
+      setFailStreak((s) => s + 1);
       setError(messageFor(e, target.file, t));
       setDecodeFailed(failedDecode);
       // An unreadable file or a page with no readable staff is not a result.
@@ -680,6 +697,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const startIdle = capability === "smt-play" ? t.toolPlayStartIdle : t.toolStartIdle;
   const startReady = capability === "smt-play" ? t.toolPlayStartReady : t.toolStartReady;
   const working = phase === "working";
+  // From the second failure the error loop becomes a calm guidance panel:
+  // the same typed error stays, but the advice replaces the bare alert so a
+  // visitor is never left retrying a page the engine cannot read.
+  const showGuidance = failStreak >= 2 && Boolean(error);
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
   // ONE timeline: the playhead, the seek slider and the time label are all
   // functions of the same `position` seconds and the same musicalLength — the
@@ -719,7 +740,6 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       <div className="tool-input">
         <label
           className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}${fileState ? " drop-zone-has-file" : ""}`}
-          htmlFor="smt-file"
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
@@ -782,15 +802,36 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           </div>
         ) : null}
         {error && prompt !== "pages" ? (
-          <div className="tool-error-row" role="alert" data-tool-error>
-            <p className="tool-error">{error}</p>
-            <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
-            {decodeFailed ? (
-              <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
-            ) : (
-              <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
-            )}
-          </div>
+          showGuidance ? (
+            <div className="tool-guidance" role="alert" data-tool-error>
+              <p className="tool-guidance-title">{t.toolGuidanceTitle}</p>
+              <p>{t.toolGuidanceLead}</p>
+              <ul>
+                <li>{t.toolGuidanceTip1}</li>
+                <li>{t.toolGuidanceTip2}</li>
+                <li>{t.toolGuidanceTip3}</li>
+                <li>{t.toolGuidanceTip4}</li>
+              </ul>
+              <div className="tool-error-row">
+                <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
+                {decodeFailed ? (
+                  <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
+                ) : (
+                  <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="tool-error-row" role="alert" data-tool-error>
+              <p className="tool-error">{error}</p>
+              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
+              {decodeFailed ? (
+                <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
+              ) : (
+                <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+              )}
+            </div>
+          )
         ) : null}
         {prompt === "pages" ? (
           <div ref={pagesOfferRef}>
@@ -948,7 +989,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
               <button type="button" className="btn-ghost" onClick={() => void saveToLibrary()}>{t.toolRetry}</button>
             </div>
           ) : null}
-          {error || (result && !result.noteCount) ? (
+          {(error && !showGuidance) || (result && !result.noteCount) ? (
             <div className="tool-error-row" role="alert">
               <p className="tool-error">{error ?? t.toolErrorNoStaff}</p>
               <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
