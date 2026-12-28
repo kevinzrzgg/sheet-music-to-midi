@@ -38,7 +38,7 @@
     {
       "id": "closing",
       "title": "Convert a PDF to MusicXML",
-      "body": "The converter above gives you both files from one upload. Load a PDF and open the result in the editor you already use."
+      "body": "The converter above gives you both files from one upload. Load a PDF and open the result in the editor you already use. Only after a midi file, for your audio workstation rather than your notation editor? The home page's tool lets you [convert sheet music to midi free](/) from the same upload."
     }
   ],
   "faq": [

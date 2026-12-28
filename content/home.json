@@ -158,7 +158,7 @@
     },
     {
       "question": "How should I photograph sheet music so it reads well?",
-      "answer": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly."
+      "answer": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly. If your input is a camera shot or a scan, the [sheet music scanner](/sheet-music-scanner/) page covers that route, and the [scanned sheet music to midi](/scanned-sheet-music-to-midi/) guide walks it end to end."
     },
     {
       "question": "What happens after my free pages are used up?",
@@ -174,7 +174,7 @@
     },
     {
       "question": "Why does the playback sound like a synthesizer instead of a piano?",
-      "answer": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview."
+      "answer": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview. What the playback can and cannot tell you is laid out on the [sheet music to sound](/sheet-music-to-sound/) page."
     },
     {
       "question": "Can I convert a multi-page PDF?",
@@ -241,7 +241,7 @@
             "name": "How should I photograph sheet music so it reads well?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly."
+              "text": "Lay the page flat, fill the frame with it, and shoot in even light with no shadow across the staves. Hold the camera square to the page — an angled shot skews the staff lines. A scan or a PDF beats a photo when you have one, and a 300-dpi scan of an average printed page reads cleanly. If your input is a camera shot or a scan, the sheet music scanner page covers that route, and the scanned sheet music to midi guide walks it end to end."
             }
           },
           {
@@ -273,7 +273,7 @@
             "name": "Why does the playback sound like a synthesizer instead of a piano?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview."
+              "text": "A MIDI file holds notes and timing, not recorded sound, so your browser plays them with a built-in instrument tone. The pitches, rhythms and count are what matter for checking the result. Once the file is in your own software, its instrument sounds replace the preview. What the playback can and cannot tell you is laid out on the sheet music to sound page."
             }
           },
           {

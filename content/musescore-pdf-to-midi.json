@@ -161,7 +161,7 @@
     {
       "id": "accuracy",
       "title": "How good the result is",
-      "body": "Optical music recognition is strong on clean printed scores and weaker on handwriting, dense jazz chords and heavily marked-up pages. The playback preview exists so you can hear a wrong note before it reaches MuseScore. If a page reads badly, a straighter photo or a higher-resolution scan is the fix that helps most.",
+      "body": "Optical music recognition is strong on clean printed scores and weaker on handwriting, dense jazz chords and heavily marked-up pages. The playback preview exists so you can hear a wrong note before it reaches MuseScore. If a page reads badly, a straighter photo or a higher-resolution scan is the fix that helps most. What that playback can and cannot tell you about a reading is laid out on the [sheet music to sound](/sheet-music-to-sound/) page.",
       "items": [
         {
           "title": "Transcription accuracy",
