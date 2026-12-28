@@ -718,7 +718,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability={capability} data-operation={capability === "smt-play" ? "play" : "convert"}>
       <div className="tool-input">
         <label
-          className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}`}
+          className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}${fileState ? " drop-zone-has-file" : ""}`}
           htmlFor="smt-file"
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
@@ -740,7 +740,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
-          <button ref={chooseRef} type="button" className="btn-ghost" onClick={() => inputRef.current?.click()}>
+          {/* This button sits inside the label that already forwards clicks
+              to the input: without stopping the event here, the label fires a
+              second picker that cancels the first, and the click looks dead. */}
+          <button ref={chooseRef} type="button" className="btn-ghost" onClick={(e) => { e.preventDefault(); e.stopPropagation(); inputRef.current?.click(); }}>
             {t.toolChooseButton}
           </button>
         </label>
