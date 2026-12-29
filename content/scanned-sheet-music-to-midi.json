@@ -31,6 +31,29 @@
       ]
     },
     {
+      "id": "how-to-scan-sheet-music",
+      "title": "How to scan sheet music for a clean conversion",
+      "body": "When you scan sheet music — with a flatbed scanner or a phone scanning app — the goal is a page the reader sees exactly as the printer did: flat, evenly lit and square on. Four habits get you there. Ready to try one? [Open the sheet music scanner](/sheet-music-scanner/) and drop a page in.",
+      "items": [
+        {
+          "title": "Flat page, nothing in the way",
+          "body": "Lay the sheet flat and smooth before you scan sheet music pages — a curl from a book spine bends the staff lines and is the fastest route to wrong rhythms."
+        },
+        {
+          "title": "Even light, no glare or shadow",
+          "body": "Scan in steady, even light so no part of the page is brighter than the rest; glare and shadows both hide parts of the staff from the reader."
+        },
+        {
+          "title": "Straight-on shot, whole page in frame",
+          "body": "Keep the camera square to the page and all four edges inside the frame. Tilted staves and cropped systems both come back as wrong notes."
+        },
+        {
+          "title": "One page at a time, then check the staff preview",
+          "body": "Scan a single page per conversion, and before downloading, compare the staff preview against the printed page — anything off there is fixed by rescanning, not by editing."
+        }
+      ]
+    },
+    {
       "id": "shoot-it-well",
       "title": "Photograph or scan the page well",
       "body": "Most bad conversions are caused by the capture, not the reader. Four habits produce a page the converter can read cleanly the first time. The [sheet music scanner](/sheet-music-scanner/) page applies the same habits to a phone camera in a single upload.",
@@ -110,6 +133,10 @@
     }
   ],
   "faq": [
+    {
+      "question": "What's the best way to scan sheet music?",
+      "answer": "Scan sheet music one page at a time: lay the page flat, use even light without glare, and shoot or scan straight on with the whole page in frame. A flatbed scanner is the ideal input, but a careful phone photo reads nearly as well. Always check the staff preview and the playback against the printed page before you download, and retake a messy capture instead of editing around it. When the page is ready, [open the sheet music scanner](/sheet-music-scanner/) and drop it in."
+    },
     {
       "question": "Can I convert handwritten sheet music?",
       "answer": "No — see the first section above. The reader is built for printed notation, so a handwritten manuscript won't produce usable output. A printed score with handwritten pencil marks generally still converts, though the marks may appear as stray artifacts."
