@@ -91,7 +91,7 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
           <Closing
             id="closing"
             title={hearItNow.title}
-            line={<Md text={hearItNow.body} />}
+            line={<Md text={hearItNow.body ?? ""} />}
             action={
               <>
                 {primaryCta ? (

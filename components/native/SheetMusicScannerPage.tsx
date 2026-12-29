@@ -15,6 +15,7 @@ type ToolContent = {
     id: string;
     title?: string;
     body?: string;
+    steps?: { title: string; body: string }[];
     items?: { title: string; body: string }[];
   }[];
   faq?: { question: string; answer: string }[];

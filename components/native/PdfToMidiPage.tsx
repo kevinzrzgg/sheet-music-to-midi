@@ -135,7 +135,7 @@ export default function PdfToMidiPage({ content, config, route }: NativeRoutePro
           <Closing
             id="closing"
             title={closing.title}
-            line={<Md text={closing.body} />}
+            line={<Md text={closing.body ?? ""} />}
             action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
           />
         ) : null}
