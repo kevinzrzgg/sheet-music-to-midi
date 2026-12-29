@@ -14,6 +14,7 @@ type ScannedContent = {
     title?: string;
     body?: string;
     items?: { title: string; body: string }[];
+    steps?: { title: string; body: string }[];
   }[];
   faqTitle?: string;
   faq?: { question: string; answer: string }[];
@@ -60,13 +61,53 @@ export default function ScannedSheetMusicToMidiPage({ content, config, route }: 
           ) : null}
         </Section>
 
-        {sections.map((section) => (
+        {sections.slice(0, -1).map((section) => (
           <Section
             key={section.id}
             id={section.id}
             title={section.title}
             lead={section.body ? <Md text={section.body} /> : undefined}
           >
+            {section.steps?.length ? (
+              <Points
+                ordered
+                items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+              />
+            ) : null}
+            {section.items?.length ? (
+              <Points
+                items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+              />
+            ) : null}
+          </Section>
+        ))}
+
+        <figure className="ss-container aged-band">
+          <img
+            src="/images/worn-photocopy.png"
+            alt="A worn photocopy of printed sheet music, its thin staff lines broken in places"
+            loading="lazy"
+            width={1880}
+            height={1255}
+          />
+          <figcaption>
+            The hardest source: an aged photocopy whose thin staff lines break up. Photograph it flat and bright, or find a cleaner copy before converting.
+          </figcaption>
+        </figure>
+
+        {sections.slice(-1).map((section) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? <Md text={section.body} /> : undefined}
+          >
+            {section.steps?.length ? (
+              <Points
+                ordered
+                items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+              />
+            ) : null}
             {section.items?.length ? (
               <Points
                 items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
@@ -82,9 +123,7 @@ export default function ScannedSheetMusicToMidiPage({ content, config, route }: 
         ) : null}
 
         <p className="ss-container ss-cta-row">
-          <a className="ss-secondary" href="/music-to-midi/">
-            Coming from any written page — score, PDF or scan? The music to MIDI guide covers the whole task.
-          </a>
+          <a className="btn-primary" href="/sheet-music-scanner/">Convert a scan now</a>
         </p>
 
         {updated ? (

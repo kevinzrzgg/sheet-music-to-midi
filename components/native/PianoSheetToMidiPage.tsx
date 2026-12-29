@@ -1,8 +1,9 @@
 
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Faq } from "@/components/Layout";
+import { HeroTool, Section, Points, Faq, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
+import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 type ContentImage = { src?: string; alt?: string; credit?: string; sourceUrl?: string };
@@ -70,10 +71,7 @@ function ScoreFigure({ image }: { image: ContentImage }) {
 export default function PianoSheetToMidiPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const whatYouGet = byId.get("what-you-get");
-  const tips = byId.get("piano-tips");
-  const closing = byId.get("closing");
+  const closing = sections.length ? sections[sections.length - 1] : null;
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -88,43 +86,44 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
-        {whatYouGet ? (
+        {sections.slice(0, closing ? -1 : undefined).map((section) => (
           <Section
-            id={whatYouGet.id}
-            title={whatYouGet.title}
-            lead={whatYouGet.body}
-            aside={whatYouGet.image ? <ScoreFigure image={whatYouGet.image} /> : undefined}
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? <Md text={section.body} /> : undefined}
+            aside={section.image ? <ScoreFigure image={section.image} /> : undefined}
           >
-            <Points items={(whatYouGet.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
+            {section.steps?.length ? (
+              <Points
+                ordered
+                items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+              />
+            ) : null}
+            {section.items?.length ? (
+              <Points
+                items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+              />
+            ) : null}
           </Section>
-        ) : null}
-
-        {tips ? (
-          <Section id={tips.id} title={tips.title} lead={tips.body}>
-            <Points items={(tips.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
-          </Section>
-        ) : null}
-
-        {closing ? <Section id={closing.id} title={closing.title} lead={closing.body} /> : null}
+        ))}
 
         {faq.length ? (
-          <Section id="faq" title={page.faqTitle}>
+          <Section id="faq" title={page.faqTitle ?? "Questions about piano conversion"}>
             <Faq
               items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
             />
           </Section>
         ) : null}
 
-        <div className="ss-container">
-          <div className="hero-ctas ss-ctas-end">
-            {primaryCta ? (
-              <a className="ss-primary" href="#convert">{primaryCta.label}</a>
-            ) : null}
-            {secondaryCta ? (
-              <a className="ss-secondary" href={secondaryCta.href}>{secondaryCta.label}</a>
-            ) : null}
-          </div>
-        </div>
+        {closing ? (
+          <Closing
+            id="closing"
+            title={closing.title}
+            line={closing.body}
+            action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
+          />
+        ) : null}
 
         {updated ? (
           <p className="page-updated">

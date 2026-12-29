@@ -40,9 +40,10 @@ function messageFor(error: unknown, file: File, t: UiStrings): string {
   return t.toolErrorGeneric;
 }
 
-// The entry offer, straight from the pricing contract (Pro, first month $1).
+// The entry offer, straight from the pricing contract: Pro monthly, $9 — the
+// lowest-friction paid way in (the contract omits any intro price).
 const OFFER = {
-  id: "pro-intro",
+  id: "pro",
   tierId: "pro",
   button: "", // from strings
   terms: "", // from strings

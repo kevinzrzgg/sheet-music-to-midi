@@ -2,6 +2,7 @@ import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Section, Points } from "@/components/Layout";
 import ContactForm from "./ContactForm";
+import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 /** This page's content shape: the approved copy's fields, read defensively so the
@@ -33,10 +34,6 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
     : null;
   const page = content as unknown as ContactContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const whatToWrite = byId.get("what-to-write-about");
-  const limits = byId.get("cannot-help-with");
-  const expect = byId.get("what-you-get-back");
   const back = (page.ctas ?? []).find((cta) => cta.label === "Back to the converter") ?? (page.ctas ?? [])[0];
   const strings = uiStringsFor(config.language ?? "en");
   const labels = {
@@ -79,25 +76,20 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
           </div>
         </Section>
 
-        {whatToWrite ? (
-          <Section id={whatToWrite.id} title={whatToWrite.title} lead={whatToWrite.body}>
-            <Points
-              items={(whatToWrite.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))}
-            />
+        {sections.map((section) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? <Md text={section.body} /> : undefined}
+          >
+            {section.items?.length ? (
+              <Points
+                items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+              />
+            ) : null}
           </Section>
-        ) : null}
-
-        {limits ? (
-          <Section id={limits.id} title={limits.title} lead={limits.body}>
-            <Points
-              items={(limits.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))}
-            />
-          </Section>
-        ) : null}
-
-        {expect ? (
-          <Section id={expect.id} title={expect.title} lead={expect.body} />
-        ) : null}
+        ))}
 
         {updated ? (
           <p className="page-updated">

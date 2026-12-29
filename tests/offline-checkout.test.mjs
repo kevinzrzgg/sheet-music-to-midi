@@ -20,7 +20,6 @@ const PRICE_VARS = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
-  "pack-10": "WAFFO_PRICE_PACK_10",
 };
 
 function fixtureEnv(overrides = {}) {
@@ -98,7 +97,7 @@ test("checkout maps every contract plan to its own price id, store and currency"
     assert.equal(call.metadata.shipsite_tier_id, entry.planId);
     assert.match(call.orderMerchantExternalId, /^smt_/);
     // wrong-interval guard: a monthly plan never charges the annual price id
-    // and vice versa; the pack never charges a recurring price id.
+    // and vice versa.
     for (const [otherId, varName] of Object.entries(PRICE_VARS)) {
       if (otherId !== entry.planId && periodMatches(plan, entry.interval)) {
         if (entry.interval !== "none" && PLANS[otherId]?.period !== plan.period) {

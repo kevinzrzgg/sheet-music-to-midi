@@ -7,7 +7,7 @@ import { reportCheckoutStarted, reportCtaClick } from "@/lib/events";
 // The pending plan is also stored so Google's callback can open checkout even when
 // the return path is only the pricing page (account picker, then hosted checkout).
 export function CheckoutLink({ plan, className, children, moment = "page", offer, variant, label, hidden }: { plan: string; className: string; children: React.ReactNode; moment?: string; offer?: string; variant?: string; label?: string; hidden?: boolean }) {
-  const offerId = offer ?? (plan === "pro" ? "pro-intro" : plan);
+  const offerId = offer ?? plan;
   // The server reads the same refs the measurement kit decorates links with:
   // offer, moment, variant (kit's own names). Variant only when the card
   // really renders in a variant.

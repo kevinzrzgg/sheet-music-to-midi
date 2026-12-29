@@ -132,7 +132,7 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
                 aria-controls={toolsMenuId}
                 onClick={() => setToolsOpen((open) => !open)}
               >
-                Tools
+                {t.navTools}
                 <span className="nav-caret" aria-hidden="true">▾</span>
               </button>
               <ul id={toolsMenuId} className="nav-menu" hidden={!toolsOpen}>
@@ -145,11 +145,9 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
             </div>
           ) : null}
           <ul id={mobileMenuId} className="nav-mobile-menu" hidden={!menuOpen}>
-            {/* Pricing stays visible inline, so the panel lists the rest. */}
-            {[
-              ...links.filter((item) => item.href !== "/pricing/"),
-              ...toolItems,
-            ].map((item) => (
+            {/* At narrow widths the inline row keeps only brand, tools menu
+                and account; the panel carries every page, Pricing included. */}
+            {[...links, ...toolItems].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
               </li>
@@ -165,7 +163,7 @@ export function SiteHeader({ config }: { config: SiteConfig; currentPath?: strin
             aria-controls={mobileMenuId}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            Menu
+            {t.navMenu}
           </button>
           <AccountArea planName={(planId) => (planId === "pro" ? "Pro" : planId === "studio" ? "Studio" : planId === "free" ? "Free" : planId.charAt(0).toUpperCase() + planId.slice(1))} />
         </div>

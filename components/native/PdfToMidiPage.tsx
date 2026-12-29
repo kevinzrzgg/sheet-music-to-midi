@@ -46,8 +46,7 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 export default function PdfToMidiPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const closing = byId.get("closing");
+  const closing = sections.length ? sections[sections.length - 1] : undefined;
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -62,8 +61,7 @@ export default function PdfToMidiPage({ content, config, route }: NativeRoutePro
           <ConvertTool strings={strings} />
         </HeroTool>
 
-        {sections.map((section) => {
-          if (section.id === "closing") return null;
+        {sections.slice(0, -1).map((section) => {
           const table = section.table;
           return (
             <Section
@@ -133,17 +131,11 @@ export default function PdfToMidiPage({ content, config, route }: NativeRoutePro
           </Section>
         ) : null}
 
-        <p className="ss-container ss-cta-row">
-          <a className="ss-secondary" href="/music-to-midi/">
-            Starting from a scan, a photo or paper instead? The music to MIDI guide covers every source.
-          </a>
-        </p>
-
         {closing ? (
           <Closing
             id="closing"
             title={closing.title}
-            line={closing.body}
+            line={<Md text={closing.body} />}
             action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
           />
         ) : null}

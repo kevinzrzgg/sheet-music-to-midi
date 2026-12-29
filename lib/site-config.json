@@ -384,8 +384,8 @@
   {
     "path": "/refund/",
     "contentKey": "refund",
-    "title": "Sheet Music to MIDI - Request a Refund",
-    "description": "Ask for a refund of a Pro or Studio charge: what to include in your request and how it is handled.",
+    "title": "Refund Policy — Sheet Music to MIDI",
+    "description": "Refund Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
     "index": false,
     "canonical": "/refund/",
     "navLabel": "Request a Refund",
@@ -468,8 +468,8 @@
   {
     "path": "/cookies/",
     "contentKey": "cookies",
-    "title": "Sheet Music to MIDI - Cookie Policy",
-    "description": "Which cookies Sheet Music to MIDI sets: what keeps you signed in, what Stripe sets during checkout, and what we do not use cookies for.",
+    "title": "Cookie Policy — Sheet Music to MIDI",
+    "description": "Cookie Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
     "index": false,
     "canonical": "/cookies/",
     "navLabel": "Cookies",
@@ -1589,5 +1589,5 @@
     ]
   }
 ],
-  "footerNote": "An independent site run by its owner. Free conversion runs entirely in your browser and your file is never uploaded; cloud plans bill through Stripe and cancel anytime."
+  "footerNote": "An independent site run by its owner. Free conversion runs entirely in your browser and your file is never uploaded; cloud plans bill monthly or yearly and cancel anytime."
 }

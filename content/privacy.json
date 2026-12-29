@@ -28,7 +28,7 @@
     {
       "id": "payments",
       "title": "Payments",
-      "body": "Payments are handled by Stripe. We receive the confirmation of a payment and the email attached to it; your card details go to Stripe and never to us.",
+      "body": "Payments are taken by a hosted payment provider. We receive the confirmation of a payment and the email attached to it; your card details go to the payment provider and never to us.",
       "items": [
         {
           "title": "What we can see",

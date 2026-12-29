@@ -1,7 +1,8 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Points, Faq } from "@/components/Layout";
+import { HeroTool, Section, Points, Faq, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
+import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 /** This page's content shape: the approved copy's fields, read defensively so the
@@ -9,7 +10,8 @@ import { uiStringsFor } from "@/lib/ui-strings";
 type ToolContent = {
   h1?: string;
   heroText?: string;
-  ctas?: { label: string; href: string; primary?: boolean }[];
+  hint?: string;
+  ctas?: { label: string; href?: string; primary?: boolean }[];
   sections?: {
     id: string;
     title?: string;
@@ -18,35 +20,22 @@ type ToolContent = {
     items?: { title: string; body: string }[];
   }[];
   faq?: { question: string; answer: string }[];
+  faqTitle?: string;
 };
 
-const PATH = "/pdf-to-musicxml/";
-
-function longDate(iso?: string): { dateTime: string; label: string } | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return {
-    dateTime: iso.slice(0, 10),
-    label: date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
-  };
-}
-
-/** /pdf-to-musicxml/ — the converter first (with playback), then why MusicXML,
- * MusicXML vs MIDI, the closing, and the questions. */
-export default function PdfToMusicXmlPage({ content, config, route }: NativeRouteProps) {
+/** /pdf-to-musicxml/ — the converter first, then every section the copy ships, in
+ * its array order, the questions visitors ask, and the closing action back to the
+ * tool. The copy's last section is the closing; the rest render as a plain array
+ * so a reorder in the Studio moves the page with it. */
+export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const why = byId.get("why-musicxml");
-  const compare = byId.get("musicxml-or-midi");
-  const closing = byId.get("closing");
+  const closing = sections.length ? sections[sections.length - 1] : undefined;
+  const body = closing ? sections.slice(0, -1) : sections;
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
-  const secondaryCta = ctas.find((cta) => cta !== primaryCta);
   const strings = uiStringsFor(config.language ?? "en");
-  const updated = longDate(route?.lastModified);
 
   return (
     <>
@@ -55,39 +44,41 @@ export default function PdfToMusicXmlPage({ content, config, route }: NativeRout
         <HeroTool id="convert" title={page.h1} intro={page.heroText}>
           <ConvertTool strings={strings} />
         </HeroTool>
-        {why ? (
-          <Section id={why.id} title={why.title} lead={why.body}>
-            <Points items={(why.items ?? []).map((item) => ({ key: item.title, title: item.title, text: item.body }))} />
+
+        {body.map((section) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? <Md text={section.body} /> : undefined}
+          >
+            {section.steps?.length ? (
+              <Points
+                ordered
+                items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+              />
+            ) : null}
+            {section.items?.length ? (
+              <Points
+                items={section.items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+              />
+            ) : null}
           </Section>
-        ) : null}
-
-        {compare ? <Section id={compare.id} title={compare.title} lead={compare.body} /> : null}
-
-        {closing ? <Section id={closing.id} title={closing.title} lead={closing.body} /> : null}
+        ))}
 
         {faq.length ? (
-          <Section id="faq">
-            <Faq
-              items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
-            />
+          <Section id="faq" title={page.faqTitle ?? "Questions about PDF to MusicXML"}>
+            <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
 
-        <div className="ss-container">
-          <div className="hero-ctas ss-ctas-end">
-            {primaryCta ? (
-              <a className="ss-primary" href="#convert">{primaryCta.label}</a>
-            ) : null}
-            {secondaryCta ? (
-              <a className="ss-secondary" href={secondaryCta.href}>{secondaryCta.label}</a>
-            ) : null}
-          </div>
-        </div>
-
-        {updated ? (
-          <p className="page-updated">
-            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
-          </p>
+        {closing ? (
+          <Closing
+            id="closing"
+            title={closing.title}
+            line={closing.body}
+            action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
+          />
         ) : null}
       </main>
       <SiteFooter config={config} />

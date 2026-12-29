@@ -1,6 +1,6 @@
 "use client";
 
-// The four plan cards (Free, Pro, Studio, Credit pack). Pro and Studio carry
+// The plan cards (Free, Pro, Studio). Pro and Studio carry
 // their own Monthly | Annual switch in the card's top-right corner: toggling
 // swaps which of that card's two rendered variants is visible (backend/pay.mjs
 // PLANS — pro ↔ pro-annual, studio ↔ studio-annual); both variants stay in the
@@ -16,24 +16,12 @@ type Cycle = "monthly" | "annual";
 import { billingLabels as labels } from '@/lib/ui-strings';
 const CARD_PRICING: Record<string, Record<Cycle, {plan:string;now:string;old?:string;terms:string;save?:string;cta:string;className:string}>> = labels.cycles;
 
-function PackCard() {
-  // The contract sells one one-time pack (pack-10, $6). A real product card:
-  // what it is, its once price, and a filled button straight to its checkout.
-  const pack = labels.packs[0];
-  return <article className="plan-card pack-card">
-    <div className="plan-head"><h3 className="plan-name">{labels.pack}</h3></div>
-    <p className="plan-price" data-shipsite-plan-option="" data-product={pack.id}>
-      {pack.price}
-      <span className="plan-terms">{pack.terms}</span>
-    </p>
-    <div className="plan-cta"><CheckoutLink key={pack.id} plan={pack.id} className="btn-primary" moment="page" offer={pack.id}>{pack.cta}</CheckoutLink></div>
-  </article>;
-}
+// The pricing contract sells subscriptions only — no one-off credit pack
+// (monetization/1.3 omits the credit pack; the free tier covers occasional use).
 
 function planKeyFor(item: PlanItem): string | null {
   const t = item.title.toLowerCase();
   if (t.includes("studio")) return "studio";
-  if (t.includes("credit")) return "credit-pack";
   if (t.includes("pro")) return "pro";
   return null; // Free
 }
@@ -61,7 +49,7 @@ function CycleSwitch({ value, onChange, planName }: { value: Cycle; onChange: (n
   );
 }
 
-function PlanCard({ item }: { item: PlanItem }) {
+function PlanCard({ item, free = false }: { item: PlanItem; free?: boolean }) {
   const [name, ...rest] = item.title.split(" · ");
   const key = planKeyFor(item);
   const [cycle, setCycle] = useState<Cycle>("monthly");
@@ -72,7 +60,11 @@ function PlanCard({ item }: { item: PlanItem }) {
   const variants: Cycle[] = switchable ? ["monthly", "annual"] : ["monthly"];
 
   return (
-    <article className="plan-card" data-featured={key === "pro" ? "" : undefined}>
+    <article
+      className="plan-card"
+      data-featured={key === "pro" ? "" : undefined}
+      data-free={free ? "" : undefined}
+    >
       <div className="plan-head">
         <h3 className="plan-name">{name}</h3>
         {switchable ? (
@@ -116,7 +108,7 @@ function PlanCard({ item }: { item: PlanItem }) {
                   plan={price.plan}
                   className={price.className}
                   moment="page"
-                  offer={price.plan === "pro" ? "pro-intro" : price.plan}
+                  offer={price.plan}
                 >
                   {price.cta}
                 </CheckoutLink>
@@ -135,12 +127,19 @@ export default function PlanCards({ items }: { items: PlanItem[] }) {
   useEffect(() => {
     reportPriceView("pricing");
   }, []);
+  const cards = items.filter((item) => ["Free", "Pro", "Studio"].includes(item.title));
+  // The paid pair first; Free last and visually weaker (pricing contract §9),
+  // so the 2-column grid never leaves an orphan cell.
+  const paid = cards.filter((item) => item.title !== "Free");
+  const free = cards.find((item) => item.title === "Free");
   return (
     <div className="plans-grid">
-      {items.filter(item => ["Free","Pro","Studio"].includes(item.title)).map(item => (
+      {paid.map((item) => (
         <PlanCard key={item.title} item={{...item,body:item.body.replace(/^\$[\d.]+ (a month|a year, billed yearly|once)\. /, "")}} />
       ))}
-      <PackCard />
+      {free ? (
+        <PlanCard key={free.title} item={free} free />
+      ) : null}
     </div>
   );
 }

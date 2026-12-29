@@ -35,7 +35,7 @@
         },
         {
           "title": "Download MIDI and MusicXML",
-          "body": "Save both files in one pass: a MIDI file for your DAW or player, and a [MusicXML](/what-is-musicxml/) file for notation programs such as MuseScore, Sibelius, Finale or Dorico. Both come from the same reading, so they agree with each other."
+          "body": "Save both files in one pass: a MIDI file for your DAW or player, and a [MusicXML](/pdf-to-musicxml/) file for notation programs such as MuseScore, Sibelius, Finale or Dorico. Both come from the same reading, so they agree with each other."
         }
       ]
     },
@@ -50,7 +50,7 @@
         },
         {
           "title": "MusicXML for music notation software",
-          "body": "The [MusicXML](/what-is-musicxml/) file opens in the music notation software you already use — MuseScore, Dorico, Finale and Sibelius, so you can transpose, rearrange or engrave the score instead of copying it out by hand."
+          "body": "The [MusicXML](/pdf-to-musicxml/) file opens in the music notation software you already use — MuseScore, Dorico, Finale and Sibelius, so you can transpose, rearrange or engrave the score instead of copying it out by hand."
         },
         {
           "title": "A playback preview to check first",
