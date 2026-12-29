@@ -504,8 +504,12 @@ button.btn-primary.btn-not-ready:active { background: #8fa799; }
 .note-check { display: grid; gap: 6px; }
 .note-check-title { margin: 0; font-size: var(--type-body-s); }
 .note-check-table { width: 100%; border-collapse: collapse; font-size: var(--type-small); font-variant-numeric: tabular-nums; }
-.note-check-table th, .note-check-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.note-check-play { min-height: 36px; min-width: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.note-check-table th, .note-check-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.note-check-play { min-height: 44px; min-width: 48px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+/* A row answers a tap (patrol 2026-12-26: dead taps in the result area on a phone read as a
+   broken table): the interactive rows light up on hover and while pressed, so tappable and
+   static cells are one glance apart and every tap shows a response. */
+.note-check-table tbody tr:hover, .note-check-table tbody tr:active { background: #eef4ef; }
 .page-anchors { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .tool-seek {
   appearance: none;
@@ -526,6 +530,29 @@ button.btn-primary.btn-not-ready:active { background: #8fa799; }
 }
 .tool-position { font-size: var(--type-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-quota { margin: 0; font-size: var(--type-small); color: var(--muted); }
+/* The export moment is a quiet in-page hint beside the result (patrol 2026-12-26/27),
+   not a dialog: one line of allowance left plus the upgrade link. */
+.tool-upgrade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: var(--type-small);
+  color: var(--muted);
+}
+.tool-upgrade a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .tool-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; font-size: var(--type-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-stats strong { color: var(--accent); font-size: var(--type-body); font-weight: 700; }
 /* The recognized-staff drawing: strokes were invisible because the svg had
