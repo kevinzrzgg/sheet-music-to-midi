@@ -1,154 +1,160 @@
 {
   "title": "PDF to MIDI Converter – Free, Online | Sheet Music to MIDI",
-  "description": "Turn a PDF of sheet music into a MIDI file in your browser. Free to try, no sign-up, and your file never leaves your device.",
-  "h1": "PDF to MIDI converter, free in your browser",
-  "heroText": "Upload a PDF of printed sheet music and get a midi file back: the recognized notes, playable on this page so you can check them before you download. The conversion runs in your browser, so the file stays on your device. If this is your first conversion, the [step-by-step guide](/musescore-pdf-to-midi/) walks through one from upload to download.",
+  "description": "Convert a sheet-music PDF to MIDI free, right in your browser. Hear the notes back to check them, then download the MIDI and MusicXML files. No sign-up.",
+  "h1": "PDF to MIDI, free and online",
+  "heroText": "This converter takes a PDF of printed sheet music and reads it into notes on your own device — no sign-up and no upload. You get a playable MIDI file and a MusicXML file to download, and the tool plays the recognized notes back with the key, time signature and note count on screen so you can check them against the original first.",
   "ctas": [
     {
-      "label": "Convert a PDF now",
-      "href": "#convert",
+      "label": "Convert my PDF",
+      "href": "/pdf-to-midi/",
       "primary": true
     }
   ],
   "sections": [
     {
       "id": "how-it-works",
-      "title": "How it works",
-      "body": "",
+      "title": "From PDF to MIDI in four steps",
+      "body": "A PDF is the easiest input there is: the whole page is already an image, so there is nothing to photograph or align.",
       "steps": [
         {
-          "title": "Add your PDF",
-          "body": "Pick a PDF of printed sheet music, or a photo of a score. One file is enough to start. Starting from paper? The [scan-to-MIDI guide](/scanned-sheet-music-to-midi/) covers photographing the page so it converts cleanly."
+          "title": "Drop in your PDF",
+          "body": "Choose a PDF of printed sheet music, or drag it onto the converter. Each page renders on your device and recognition begins at once, with no upload and no account."
         },
         {
-          "title": "Check the result on the page",
-          "body": "The tool plays the notes it recognized so you can compare them with the printed page before you take anything away."
+          "title": "The notation is read locally",
+          "body": "The tool finds the staves, clefs, noteheads and rests on each page and turns them into pitches and rhythm. The reading runs entirely in your browser, so the file never leaves your device."
         },
         {
-          "title": "Download the MIDI file",
-          "body": "Save the midi file and open it in whatever you already use for practice, arranging or production."
+          "title": "Play it back and check",
+          "body": "The recognized notes play in the page with the key, the time signature and the note count on screen, so a misread note shows up before you save anything."
+        },
+        {
+          "title": "Download MIDI and MusicXML",
+          "body": "Save a MIDI file for your DAW and a [MusicXML](/what-is-musicxml/) file for notation programs. Only need the notation side? The same reading is what [PDF to MusicXML](/pdf-to-musicxml/) hands over."
         }
       ]
     },
     {
-      "id": "clean-result",
-      "title": "What makes a clean result",
-      "body": "The reader looks at the picture you give it, so the picture decides a lot. These inputs convert most reliably. Working from paper or a phone photo rather than a PDF? The [sheet music scanner](/sheet-music-scanner/) runs the same engine on that input. Deciding between every kind of source at once — score files, PDFs, scans and photos — is the job of the [music to MIDI guide](/music-to-midi/). What that reading can miss, and how to check it, is explained in [How sheet music recognition works](/sheet-music-recognition/).",
+      "id": "limitations",
+      "title": "What a PDF can and cannot give the reader",
+      "body": "Most failed conversions trace back to the PDF itself, not the tool.",
       "items": [
         {
-          "title": "Printed notation",
-          "body": "Engraved scores from publishers and most notation apps read far better than handwriting. Handwritten parts often come back with wrong or missing notes."
+          "title": "Quality of the scan decides",
+          "body": "A crisp scan or a clean digital export converts far better than a dark photocopy or a heavily compressed image. If notes go missing, re-export the PDF at higher quality before trying again."
         },
         {
-          "title": "Sharp and straight",
-          "body": "A flat page, even light and no motion blur. A phone photo of a crumpled page in dim light gives the recognition less to work with."
+          "title": "Handwritten and lead-sheet styles",
+          "body": "The reader is built for printed notation. Handwritten charts, and pages that are mostly chord symbols over lyrics, will not come back as usable notes."
         },
         {
-          "title": "Music, not margins",
-          "body": "A page that is mostly the staff system. Heavy annotation, headers and fingering marks around the notes can confuse the reading."
+          "title": "Dense or unusual layouts",
+          "body": "Very dense orchestral pages and unusual notation can confuse the reading. The playback is there so you hear a problem before you download."
         }
       ]
     },
     {
-      "id": "tools-compared",
-      "title": "PDF to MIDI tools compared",
-      "body": "Other services convert sheet music PDFs too. They differ in where the work happens, what you get and what the free tier covers.",
-      "table": {
-        "caption": "How PDF-to-MIDI services compare",
-        "columns": [
-          "Service",
-          "Where it runs",
-          "Output",
-          "Free use"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Sheet Music to MIDI",
-              "In your browser, nothing uploaded",
-              "MIDI and MusicXML",
-              "Free pages per conversion, shown beside the tool"
-            ],
-            "status": "working",
-            "recordKey": "stm-self",
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://sheetmusictomidi.org/"
-          },
-          {
-            "cells": [
-              "Soundslice",
-              "Cloud, after sign-up",
-              "Editable score in Soundslice player",
-              "Free trial after registration"
-            ],
-            "status": "working",
-            "recordKey": "soundslice",
-            "evidenceRefs": [
-              "ev_051"
-            ],
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://www.soundslice.com/sheet-music-scanner/"
-          },
-          {
-            "cells": [
-              "ScanScore",
-              "Windows and Mac desktop app",
-              "Exports to MuseScore, Sibelius, Dorico, Finale",
-              "Free trial, lifetime licence from $49"
-            ],
-            "status": "working",
-            "recordKey": "scanscore",
-            "evidenceRefs": [
-              "ev_052"
-            ],
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://www.scan-score.com/en/"
-          },
-          {
-            "cells": [
-              "Songscription",
-              "Cloud",
-              "MIDI, MusicXML, PDF and Guitar Pro export on paid plans",
-              "First 30 seconds of each song, 1 page a day"
-            ],
-            "status": "working",
-            "recordKey": "songscription",
-            "evidenceRefs": [
-              "ev_050"
-            ],
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://songscription.ai/pricing"
-          }
-        ],
-        "lastCheckedAt": "2026-12-21"
-      }
+      "id": "after-the-download",
+      "title": "After the download",
+      "body": "The two files are a starting point, not a finished engraving.",
+      "items": [
+        {
+          "title": "In your DAW",
+          "body": "Assign instruments, quantize the timing and tweak velocities. The MIDI carries the notes and tempo; the sound comes from your own instruments."
+        },
+        {
+          "title": "In notation software",
+          "body": "Open the MusicXML file in your music notation software, fix any missed accidentals or ties, then print parts or transpose the whole score in a couple of clicks."
+        },
+        {
+          "title": "On a piano or player",
+          "body": "Send the MIDI to a digital piano or a playback app and the piece plays itself — useful for rehearsal tracks and teaching demos."
+        }
+      ]
     },
     {
-      "id": "closing",
-      "title": "Convert a PDF now",
-      "body": "The converter is on this page. Load a PDF and hear the result before you download it. Not working from a PDF? The home page's tool lets you [convert sheet music to midi free](/) from a photo or a scan of the page instead."
+      "id": "why-free-here",
+      "title": "Why this PDF to MIDI conversion is free",
+      "body": "The reading runs on your own device, so it stays free with no sign-up. Paid plans sell a cloud conversion for scores your device cannot handle. By comparison, [Soundslice](https://www.soundslice.com/sheet-music-scanner/) limits its free tier to two trial scans a month, one page each (checked 29 December 2026)."
     }
   ],
   "faq": [
     {
-      "question": "Is this PDF to MIDI converter free?",
-      "answer": "Yes, you can convert without paying or creating an account. The number of pages a free conversion covers is shown beside the tool, and the paid plans on the [pricing page](/pricing/) raise that limit and the per-file page cap when you need more."
+      "question": "Is the PDF to MIDI conversion really free?",
+      "answer": "Yes. The reading happens in your browser, so there is nothing to pay for and nothing to sign up for. An account only enters the picture if you buy a plan for the cloud conversion."
     },
     {
-      "question": "Does it work on handwritten sheet music?",
-      "answer": "It is built for printed notation. Handwriting is read far less reliably, so expect wrong or missing notes and check the playback carefully against the original page."
+      "question": "Can I use photos instead of a PDF?",
+      "answer": "Yes, the same converter accepts images. For phone-shot scores, a straight, evenly lit frame matters most; the sheet music scanner page goes into what makes a photo readable."
     },
     {
-      "question": "What can I do with the MIDI file afterwards?",
-      "answer": "A midi file carries the notes and timing, not audio — the [MIDI Association](https://midi.org/) is the standards body behind the format. Open it in a notation program to edit the score, or in a digital audio workstation where you can assign your own instruments and produce from it."
+      "question": "Does it work on a phone?",
+      "answer": "Yes. Recognition runs in the mobile browser too. A larger screen makes checking the preview easier, so a tablet or desktop is more comfortable for long scores."
     },
     {
-      "question": "Is my sheet music uploaded to a server?",
-      "answer": "No. The recognition runs in your browser, so the PDF never leaves your device. That also means a slow or old browser can make the conversion slower."
-    },
-    {
-      "question": "How accurate is the recognition?",
-      "answer": "Clean printed pages convert with few errors; dense piano scores, small print and poor scans produce more. No optical music recognition is perfect — the open-source [Audiveris](https://github.com/Audiveris/audiveris) engine says outright that a 100% recognition ratio is out of reach on many scores. The playback on the result exists precisely so you can hear the mistakes before you download."
+      "question": "Why does my result have wrong notes?",
+      "answer": "Most misreads come from the source: skew, shadows, photocopy darkness or very dense chords. Check with the playback, and re-export a cleaner PDF before concluding the reading failed."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "PDF to MIDI Converter",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://sheetmusictomidi.org/pdf-to-midi/",
+        "description": "Free online tool that converts a PDF of printed sheet music into MIDI and MusicXML in the browser, with playback to check the notes.",
+        "offers": {
+          "@type": "Offer",
+          "name": "Free on-device conversion",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Sheet Music to MIDI",
+          "url": "https://sheetmusictomidi.org/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the PDF to MIDI conversion really free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The reading happens in your browser, so there is nothing to pay for and no page limit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use photos instead of a PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, the same converter accepts images. A straight, evenly lit frame matters most for phone-shot scores."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Recognition runs in the mobile browser too. A larger screen makes checking the preview easier."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does my result have wrong notes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most misreads come from the source: skew, shadows, photocopy darkness or very dense chords. Check with the playback, and re-export a cleaner PDF."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

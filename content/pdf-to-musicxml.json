@@ -1,62 +1,144 @@
 {
   "title": "PDF to MusicXML – Convert Sheet Music PDFs Online",
-  "description": "Convert a sheet music PDF to MusicXML in your browser and open the result in MuseScore, Sibelius, Dorico or Finale. Free to try, no sign-up.",
-  "h1": "PDF to MusicXML, converted online",
-  "heroText": "This page turns a PDF of printed sheet music into a MusicXML file: an editable score you can open in notation software and correct there. The recognition runs in your browser and the file stays on your device. Not sure whether you want MusicXML or MIDI? [The difference, explained](#musicxml-or-midi). Want just the playable file? The [pdf to midi converter](/pdf-to-midi/) takes the same PDF.",
+  "description": "Convert a sheet music PDF to MusicXML free, in your browser. You also get a MIDI file and playback so you can check the notes before you download.",
+  "h1": "PDF to MusicXML",
+  "heroText": "Upload a PDF of printed sheet music and get a MusicXML file plus a MIDI file, both made on your own device. Nothing is uploaded and there is no sign-up. Play the recognized notes back first, with the key, time signature and note count shown, so you can check the result against the page before you download.",
   "ctas": [
     {
-      "label": "Convert a PDF now",
-      "href": "#convert",
+      "label": "Convert my PDF",
+      "href": "/pdf-to-musicxml/",
       "primary": true
+    },
+    {
+      "label": "See what the plans add",
+      "href": "/pricing/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "why-musicxml",
-      "title": "Why MusicXML",
-      "body": "MusicXML is the file format notation programs exchange through. It keeps the score a score, which makes it the right output when your next step is editing.",
-      "items": [
+      "id": "how-it-works",
+      "title": "How the conversion works",
+      "body": "Three steps, and the file never leaves your device.",
+      "steps": [
         {
-          "title": "Notes, rests and layout",
-          "body": "A MusicXML export carries pitches, rhythms, rests, key and time signatures as notation, so the score you open is the one you can correct measure by measure."
+          "title": "Add your PDF",
+          "body": "Pick a PDF of printed sheet music. Engraved scores from publishers or MuseScore exports give the cleanest result; a clear photocopy also works."
         },
         {
-          "title": "Opens in your editor",
-          "body": "MuseScore imports MusicXML directly, and so do Sibelius, Dorico and Finale. Desktop scanners such as ScanScore export to those same programs through this route ([ScanScore](https://www.scan-score.com), read 19 Dec 2026). Starting from a printed PDF you want inside MuseScore? The [MuseScore PDF to MIDI](/musescore-pdf-to-midi/) guide pairs the conversion with the import steps."
+          "title": "Wait for the recognition pass",
+          "body": "The page reads the staves, notes, beams, accidentals and time signatures on your device, so a page that takes a few seconds on a phone is still private."
         },
         {
-          "title": "Editable, not just playable",
-          "body": "You can transpose, re-voice or extract parts in your notation software. A raw audio recording of a score gives you none of that."
+          "title": "Check, then download",
+          "body": "Play the result back and compare it with the page. When it sounds right, download the MusicXML file and the MIDI file."
         }
       ]
     },
     {
-      "id": "musicxml-or-midi",
-      "title": "MusicXML or MIDI?",
-      "body": "Both come from the same recognition. Choose by what happens after the download: editing the score calls for MusicXML; producing with your own instruments calls for a midi file. [A fuller comparison](#musicxml-or-midi) covers when each one fits. Starting from a photo or a scan instead of a PDF file? The [sheet music scanner](/sheet-music-scanner/) reads those directly."
+      "id": "why-musicxml",
+      "title": "Why MusicXML",
+      "body": "MusicXML is the file format score editors exchange. MuseScore, Finale, Sibelius and Dorico all import MusicXML, so a recognized page becomes editable notation instead of a locked picture. Once the file imports, you can fix the odd wrong note, transpose the part, or extract a single instrument. If you only need playback or a backing track, the MIDI file from the same conversion already does that job."
     },
     {
-      "id": "closing",
-      "title": "Convert a PDF to MusicXML",
-      "body": "The converter above gives you both files from one upload. Load a PDF and open the result in the editor you already use. Only after a midi file, for your audio workstation rather than your notation editor? The home page's tool lets you [convert sheet music to midi free](/) from the same upload."
+      "id": "limitations",
+      "title": "Limits to expect",
+      "body": "Recognition is strong on printed scores and honest about where it struggles.",
+      "items": [
+        {
+          "title": "Handwritten music",
+          "body": "Manuscript written by hand is beyond it. The recognizer is trained on printed shapes."
+        },
+        {
+          "title": "Dense or unusual layouts",
+          "body": "Cue-sized notes, heavy tuplets and exotic percussion notation can come through simplified."
+        },
+        {
+          "title": "Poor scans",
+          "body": "Skewed, dark or low-resolution pages lose notes. Straighten and brighten the page first."
+        },
+        {
+          "title": "Big scores",
+          "body": "Very long multi-page files take longer on an older device. Split the PDF if a page stalls."
+        }
+      ]
+    },
+    {
+      "id": "start-now",
+      "title": "Try it on one page",
+      "body": "The fastest way to judge the result is to convert one page of a score you know well."
     }
   ],
   "faq": [
     {
-      "question": "Which programs open the MusicXML file?",
-      "answer": "Any notation program that imports MusicXML can open the file. After download, use that program's Open or Import command and correct any misread note measure by measure."
+      "question": "Is the PDF to MusicXML conversion free?",
+      "answer": "Yes. This conversion runs in your browser on your own device, so it is free, with no sign-up and no page count. Paid plans only cover conversions that run on our server."
     },
     {
-      "question": "Can I get MIDI and MusicXML from the same PDF?",
-      "answer": "Yes. One conversion gives you both files, so you can open the MusicXML in your notation editor and the midi file in your audio workstation without running the page twice."
+      "question": "Can I import the MusicXML into MuseScore?",
+      "answer": "Yes. MuseScore opens MusicXML files directly, so you can import the converted file, then edit, transpose or re-voice it. Save as .mscz once it looks right."
     },
     {
-      "question": "Does the conversion work on scanned photocopies?",
-      "answer": "If the photocopy is legible to you, it usually converts. Very worn copies with broken staff lines produce errors, and the playback lets you hear where the reading went wrong. Taking the page straight from paper? The [scan-to-MIDI guide](/scanned-sheet-music-to-midi/) covers photographing it so it converts cleanly."
+      "question": "What is the difference between the MIDI and MusicXML files?",
+      "answer": "MIDI carries the notes as playback data for instruments and DAWs. MusicXML carries them as notation that score editors read. This page gives you both from one conversion."
     },
     {
-      "question": "Is there a page limit?",
-      "answer": "Free conversions cover a limited number of pages, shown beside the tool. The Pro and Studio plans on the [pricing page](/pricing/) raise both the monthly page allowance and how many pages one file may have."
+      "question": "Is my score uploaded anywhere?",
+      "answer": "No. Recognition and playback run on your device, and the files are made there. Nothing is uploaded."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Sheet Music to MIDI",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://sheetmusictomidi.org/pdf-to-musicxml/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the PDF to MusicXML conversion free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It runs in your browser on your own device, free, with no sign-up."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I import the MusicXML into MuseScore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. MuseScore opens MusicXML files directly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between the MIDI and MusicXML files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MIDI is playback data; MusicXML is editable notation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my score uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Recognition runs on your device and nothing is uploaded."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

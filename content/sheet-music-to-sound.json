@@ -1,62 +1,102 @@
 {
   "title": "Sheet Music to Sound – Hear a Score in Your Browser",
-  "description": "Turn sheet music into sound in your browser: upload a page, hear the recognized notes played back, check key, time signature and note count, then download.",
-  "h1": "Score playback, right in your browser",
-  "heroText": "This page reads a page of sheet music and plays it back as sound, so you can hear a score before you commit to anything. Alongside the playback you get the detected key, time signature and note count, which is the fastest way to check whether the reading matches the print. If you came to hear first and download later, that is exactly the order this page works in.",
+  "description": "Sheet music to sound, in your browser: upload a printed page, hear it played back with key, time signature and note count shown, then download the MIDI and MusicXML files.",
+  "h1": "Sheet music to sound – hear any score play back",
+  "heroText": "Sheet music to sound means hearing a page you only have on paper: upload it, press play, and compare what you hear with the original. The reading runs in your browser, so your file never leaves your device.",
   "ctas": [
     {
-      "label": "Load a score and hear it",
-      "href": "#convert",
+      "label": "Convert a page and hear it",
+      "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-playback-shows",
-      "title": "What the playback tells you",
-      "body": "The sound is not decoration. It is the check that decides whether the converted file is worth downloading.",
+      "id": "why-listen-first",
+      "title": "Why listen before you download",
+      "body": "Optical music recognition reads a picture of notation, and pictures are imperfect: a smudged accidental or a faint staff line changes a note. A playback preview turns the reading into sound, so wrong notes announce themselves within seconds.",
       "items": [
         {
-          "title": "Key and time signature",
-          "body": "Both are detected and shown with the result. If the key looks wrong for the piece, the reading probably misread an accidental somewhere."
+          "title": "Hear rhythm mistakes",
+          "body": "A missed rest or a shifted beat sounds wrong even when every pitch is right. Playback makes that gap obvious before the file reaches your notation software."
         },
         {
-          "title": "Note count",
-          "body": "The result reports how many notes the sheet music scanner recognized. A page that should have hundreds coming back with a handful means whole passages were skipped."
-        },
-        {
-          "title": "Your ears",
-          "body": "Play it back next to the printed page. Wrong rhythms and missing notes are easier to hear than to spot on paper."
+          "title": "Catch wrong accidentals",
+          "body": "An F sharp read as F natural changes a whole phrase. One listen to a passage you already know finds it faster than reading the note list."
         }
       ]
     },
     {
-      "id": "hear-before-download",
-      "title": "Hear it before you download",
-      "body": "Nothing is uploaded: the recognition and the sound both happen in your browser. When the playback matches the page, the same result gives you the midi file and the MusicXML export, ready to save. [Converting a PDF specifically](/pdf-to-midi/) works the same way."
+      "id": "how-to-listen",
+      "title": "How to listen to a score",
+      "body": "From upload to playback takes about a minute, and the reading happens on your device: the file stays where it is, nothing is uploaded, and no account is needed. These steps cover one page of printed music, start to finish.",
+      "steps": [
+        {
+          "title": "Upload one page",
+          "body": "Choose a photo or a PDF of a single page and drop it in. A straight-on shot with even light and complete staff lines reads best. Crooked pages, dim corners and bars cut off at the edge are where wrong notes come from, so hold the camera level and check the whole page is in frame before you submit."
+        },
+        {
+          "title": "Check the header facts",
+          "body": "The reading reports the key, the time signature and the note count it recognized, right beside the player. Those three lines are the fastest check: a wrong time signature means every bar after it sounds off, and an implausible key usually means accidentals were misread. Both call for a better scan, not note-by-note editing."
+        },
+        {
+          "title": "Play it and compare",
+          "body": "The playback preview plays the recognized notes at the tempo the score marks, in your browser. Follow along on the printed page and mark the first bar where sound and ink disagree. One or two drifted notes are normal on a worn scan; a whole shifted section means the page needs rescanning. Use the note count as a sanity check too: a dense page that reads back as fifty notes was read badly."
+        }
+      ]
     },
     {
-      "id": "closing",
-      "title": "Hear your sheet music now",
-      "body": "The player is on this page. Load a score and listen to what the conversion recognized."
+      "id": "when-playback-sounds-wrong",
+      "title": "When the playback sounds wrong",
+      "body": "Most playback problems trace back to the scan, not to the music. Three causes cover nearly everything, and [how the recognition works](/sheet-music-recognition/) explains the rest.",
+      "items": [
+        {
+          "title": "The page was crooked",
+          "body": "Staff lines that curve in the photo get read as slanted pitches. Reshoot straight on, or scan the page flat, and the reading tightens up."
+        },
+        {
+          "title": "The light was uneven",
+          "body": "A shadow across one system hides half the notes there. Even, indirect light beats a desk lamp aimed at the middle of the page."
+        },
+        {
+          "title": "The print was faint",
+          "body": "Photocopied music with thin staff lines loses stems and dots. A darker copy, or the original print, reads far better."
+        }
+      ]
+    },
+    {
+      "id": "what-you-get",
+      "title": "What you download",
+      "body": "When the playback checks out, the tool gives you two files: a MIDI file for players and DAWs, and a MusicXML file for notation software. MusicXML exists for exactly this handoff, and [more than 260 applications](https://www.musicxml.com/software/) read it. If you want editable notation straight away, the same recognition also powers the [PDF to MusicXML](/pdf-to-musicxml/) route."
+    },
+    {
+      "id": "play-a-score-now",
+      "title": "Play a score now",
+      "body": "The tool sits at the top of this page: drop in a page of printed music and listen. For a conversion without the playback focus, [PDF to MIDI](/pdf-to-midi/) is the same engine."
     }
   ],
   "faq": [
     {
-      "question": "Can I hear the score before downloading anything?",
-      "answer": "Yes, that is this page's whole point. The recognized notes play back on the page with the detected key, time signature and note count, and you only download once the result sounds right."
+      "question": "Do I need an account to hear a score?",
+      "answer": "No. The reading and the playback run on your own device with no sign-in and no daily count. Pages converted in the cloud are part of the paid plans only."
     },
     {
-      "question": "Where does the sound come from?",
-      "answer": "From your browser. The notes are recognized and played back on your device, so nothing is sent to a server and no account is needed to listen."
+      "question": "Why does the playback stop before the last bar?",
+      "answer": "Recognition usually dropped the bottom of the page, or the second page of the upload. Rescan with the whole page in frame and compare the reported note count with what the page actually holds."
     },
     {
-      "question": "Does the playback show the key of the piece?",
-      "answer": "Yes. The result reports the detected key and time signature next to the note count. If the key is plainly wrong for the piece, treat that as a sign the recognition misread an accidental."
-    },
-    {
-      "question": "Can I practice along with the playback?",
-      "answer": "You can listen as many times as you like on the page. For tempo control, looping and practice tooling, opening the downloaded file in a notation program or workstation gives you far more than the page's simple playback."
+      "question": "Can I save the playback as an audio file?",
+      "answer": "The tool returns MIDI and MusicXML, not a recording. Open the MIDI file in any player or DAW and render audio there, with whatever instrument sounds you prefer. [What MusicXML is](/what-is-musicxml/) covers the second file."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Sheet music to sound – hear any score play back",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    },
+    "url": "https://sheetmusictomidi.org/sheet-music-to-sound/"
+  }
 }
