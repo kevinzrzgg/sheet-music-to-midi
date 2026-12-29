@@ -15,7 +15,6 @@ export const PLANS = {
     id: "pro", tier: "pro", name: "Pro", price_usd: 9, period: "month",
     pages_limit: 50, max_pdf_pages_per_file: 10, batch_max: 1, library_autosave: true,
     priority_support: false, midi_download: true, musicxml_download: true,
-    intro_price_usd: 1, intro_applies_to: "first month, new customers only",
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 90, period: "year",
@@ -32,11 +31,6 @@ export const PLANS = {
     pages_limit: 200, max_pdf_pages_per_file: 30, batch_max: 1, library_autosave: true,
     priority_support: true, midi_download: true, musicxml_download: true, commercial_license: true,
   },
-  "pack-10": {
-    id: "pack-10", tier: "pack-10", name: "Page pack · 10 pages", price_usd: 6, period: "onetime",
-    pages_limit: 10, max_pdf_pages_per_file: 1, batch_max: 1, one_time: true,
-    midi_download: true, musicxml_download: true,
-  },
 };
 
 const PRICE_VAR = {
@@ -44,7 +38,6 @@ const PRICE_VAR = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
-  "pack-10": "WAFFO_PRICE_PACK_10",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The
@@ -489,18 +482,18 @@ export async function handlePay(path, request, env, db, user) {
     const publicPlan = {
       plan: plan.id, tier: plan.tier, name: plan.name,
       signed_in: Boolean(user),
-      limits: limitsFor(plan),
+      // The manifest's declared shape for this route, exactly these keys. A
+      // bare cookie stays uncounted: an anonymous visitor reports 0 pages
+      // used and the free allowance remaining, never named counters.
       monthly_pages: plan.pages_limit,
-      batch_size: plan.batch_max ?? 1,
-      library_enabled: Boolean(plan.library_autosave),
-      plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
-    };
-    if (!subject) return json(publicPlan);
-    return json({
-      ...publicPlan,
       pages_remaining: Math.max(0, plan.pages_limit - used),
       pages_used: used,
-    });
+      batch_size: plan.batch_max ?? 1,
+      library_enabled: Boolean(plan.library_autosave),
+      limits: limitsFor(plan),
+      plans: Object.values(PLANS).map((p) => ({ id: p.id, tier: p.tier, price_usd: p.price_usd, period: p.period, limits: limitsFor(p) })),
+    };
+    return json(publicPlan);
   }
 
   if (path === "/pay/status") { const s = payState(env); return json({ keysBound: s.keysBound, mode: s.mode, project: s.project, products: s.products }); }

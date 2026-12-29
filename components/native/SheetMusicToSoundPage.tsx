@@ -21,6 +21,7 @@ type ToolContent = {
     title?: string;
     body?: string;
     items?: { title: string; body: string }[];
+    steps?: { title: string; body: string }[];
   }[];
   faq?: { question: string; answer: string }[];
 };
@@ -40,7 +41,7 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 export default function SheetMusicToSoundPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const hearItNow = sections.find(section => section.id === "closing");
+  const hearItNow = sections.length ? sections[sections.length - 1] : null;
   const faq = page.faq ?? [];
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
@@ -57,42 +58,29 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
           <ConvertTool strings={strings} capability="smt-play" />
         </HeroTool>
 
-        {sections.filter(section => section !== hearItNow).map(section => {
-          const [headers, ...rows] = section.scanGrid ?? [];
-          const split = section.lead && section.body;
-          const details = (
-            <>
-              {section.title && <h3>{section.title}</h3>}
-              {section.body && <p><Md text={section.body} /></p>}
-            </>
-          );
-          return (
-            <Section key={section.id} id={section.id} title={section.heading} aside={split ? details : undefined}>
-              {section.lead && <p><Md text={section.lead} /></p>}
-              {section.id === "what-you-hear" && <p>{page.heroText}</p>}
-              {headers && (
-                <div className="ss-scroll">
-                  <table aria-label={section.heading}>
-                    <thead><tr>{headers.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-                    <tbody>
-                      {rows.map(([label, ...cells]) => (
-                        <tr key={label}>
-                          <th scope="row">{label}</th>
-                          {cells.map((cell, index) => <td key={headers[index + 1]}>{cell}</td>)}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {!split && details}
-              {section.items && <Points items={section.items.map(item => ({ key: item.title, title: item.title, text: item.body }))} />}
-            </Section>
-          );
-        })}
+        {sections.slice(0, hearItNow ? -1 : undefined).map(section => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? <Md text={section.body} /> : undefined}
+          >
+            {section.steps?.length ? (
+              <Points
+                ordered
+                items={section.steps.map(step => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+              />
+            ) : null}
+            {section.items?.length ? (
+              <Points
+                items={section.items.map(item => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+              />
+            ) : null}
+          </Section>
+        ))}
 
         {faq.length ? (
-          <Section id="faq" title={page.faqTitle}>
+          <Section id="faq" title={page.faqTitle ?? "Questions about hearing a score"}>
             <Faq
               items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))}
             />
@@ -103,7 +91,7 @@ export default function SheetMusicToSoundPage({ content, config, route }: Native
           <Closing
             id="closing"
             title={hearItNow.title}
-            line={hearItNow.body}
+            line={<Md text={hearItNow.body ?? ""} />}
             action={
               <>
                 {primaryCta ? (

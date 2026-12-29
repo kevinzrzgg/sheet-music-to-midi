@@ -1,196 +1,193 @@
 {
-  "title": "Sheet Music to MIDI Pricing – Free, Pro, Studio & 10-Page Pack",
-  "description": "Compare the free converter with Pro, Studio and the 10-Page Pack. Plans start at $6. Convert sheet music to MIDI and MusicXML, in your browser.",
+  "title": "Sheet Music to MIDI Pricing – Free, Pro & Studio",
+  "description": "Free conversion in your browser, or cloud pages from $9 a month. Compare the Pro and Studio plans, yearly billing and allowances before you choose.",
   "h1": "Sheet Music to MIDI pricing",
-  "heroText": "These plans are for students, arrangers and teachers who turn printed sheet music into MIDI and MusicXML files. The converter itself is a [free online converter](/) that runs in your browser; a paid plan is for more pages per month and larger scores. The cards below carry every price and limit.",
-  "ctas": [],
+  "heroText": "The free tool converts a score on your own device and needs no account. The paid plans cover conversions that run on our server: for visitors who want their pages processed there and sent in from any device, with a monthly page allowance.",
+  "ctas": [
+    {
+      "label": "Convert a score free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Get Pro",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro"
+    }
+  ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Pick a plan by how many pages you convert each month. Every plan uses the same converter and returns the same MIDI and MusicXML export; the plans differ only in volume. If you are new to this, the [step-by-step guide](/musescore-pdf-to-midi/) shows what a conversion looks like.",
+      "body": "Three plans, billed monthly or yearly. Yearly billing gives you two months free on both paid tiers.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Use the converter in your browser, no account needed. 3 pages a month, up to 1 page per file. Good for trying a scan before you pay for anything."
+          "body": "Convert on your own device for $0. MIDI and MusicXML output, playback check, no account. Nothing is uploaded."
         },
         {
           "title": "Pro",
-          "body": "$9 a month. First month $1 for new customers, then $9/mo, cancel anytime. 50 pages a month, up to 10 pages per file. For regular practice and arrangement work."
-        },
-        {
-          "title": "Pro yearly",
-          "body": "$90 a year, billed yearly. Works out to $7.50 a month, a 17% saving against monthly billing. Same limits as Pro monthly: 50 pages a month, 10 pages per file."
+          "body": "$9 a month, or $7.50 a month billed $90 yearly. 50 cloud pages a month. For a player who converts a few scores a week."
         },
         {
           "title": "Studio",
-          "body": "$19 a month. 200 pages a month, up to 30 pages per file. For long scores, full pieces and teachers converting whole sets."
-        },
-        {
-          "title": "Studio yearly",
-          "body": "$190 a year, billed yearly. Works out to about $15.83 a month, a 17% saving against monthly billing. Same limits as Studio monthly: 200 pages a month, 30 pages per file."
-        },
-        {
-          "title": "10-Page Pack",
-          "body": "$6 once. 10 pages total, one page per file, no monthly quota and no subscription. For the occasional single page you need now."
+          "body": "$19 a month, or $15.83 a month billed $190 yearly. 200 cloud pages a month. For teachers and arrangers who process whole sets of parts."
         }
-      ],
-      "image": {
-        "src": "/images/worn-photocopy.png",
-        "alt": "Close-up of printed sheet music pages waiting to be converted",
-        "credit": "Oleg Tischenkov via Pexels",
-        "sourceUrl": "https://www.pexels.com/photo/close-up-photo-of-music-sheets-8017968/"
-      }
+      ]
     },
     {
       "id": "comparison",
       "title": "What separates the plans",
-      "body": "Only these limits differ between plans.",
+      "body": "One row per difference that matters when you choose.",
       "table": {
-        "caption": "Plan limits at a glance",
+        "caption": "Plan comparison",
         "columns": [
-          "Plan",
-          "Price",
-          "Pages",
-          "Max pages per file",
-          "Billing"
+          "Free",
+          "Pro",
+          "Studio"
         ],
         "rows": [
           {
             "cells": [
-              "Free",
+              "Cloud pages per month",
+              "0",
+              "50",
+              "200"
+            ]
+          },
+          {
+            "cells": [
+              "Monthly price",
               "$0",
-              "3 pages a month",
-              "1 page",
-              "None"
-            ],
-            "status": "working",
-            "recordKey": "plan-free",
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://sheetmusictomidi.org/"
+              "$9/mo",
+              "$19/mo"
+            ]
           },
           {
             "cells": [
-              "Pro",
-              "$9/mo, first month $1",
-              "50 pages a month",
-              "10 pages",
-              "Monthly or $90 yearly"
-            ],
-            "status": "working",
-            "recordKey": "plan-pro",
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://sheetmusictomidi.org/pricing/"
+              "Yearly price",
+              "$0",
+              "$90/yr ($7.50/mo)",
+              "$190/yr ($15.83/mo)"
+            ]
           },
           {
             "cells": [
-              "Studio",
-              "$19/mo",
-              "200 pages a month",
-              "30 pages",
-              "Monthly or $190 yearly"
-            ],
-            "status": "working",
-            "recordKey": "plan-studio",
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://sheetmusictomidi.org/pricing/"
+              "Where the conversion runs",
+              "Your device",
+              "Our server",
+              "Our server"
+            ]
           },
           {
             "cells": [
-              "10-Page Pack",
-              "$6 once",
-              "10 pages total",
-              "1 page",
-              "One-time"
-            ],
-            "status": "working",
-            "recordKey": "plan-pack10",
-            "observedAt": "2026-12-21",
-            "sourceUrl": "https://sheetmusictomidi.org/pricing/"
+              "Account needed",
+              "No",
+              "Yes",
+              "Yes"
+            ]
+          },
+          {
+            "cells": [
+              "MIDI and MusicXML output",
+              "Yes",
+              "Yes",
+              "Yes"
+            ]
+          },
+          {
+            "cells": [
+              "Playback check",
+              "Yes",
+              "Yes",
+              "Yes"
+            ]
           }
-        ],
-        "lastCheckedAt": "2026-12-21"
+        ]
       }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Straight answers about paying, cancelling and refunds."
     }
   ],
   "faq": [
     {
-      "question": "How does the $1 first month work?",
-      "answer": "New customers pay $1 for the first month of Pro, then $9 a month from the second month. You can cancel anytime during the first month and you will not be charged again."
+      "question": "What counts as a page?",
+      "answer": "Each sheet of a PDF, or each photo, that you send to a paid conversion counts as one page. Your allowance resets at the start of each billing month. The free tool on your device never counts pages."
     },
     {
-      "question": "How do I cancel a subscription?",
-      "answer": "Cancel from your account page. Your plan and its limits stay active until the end of the period you already paid for, and nothing renews after that."
+      "question": "Can I cancel my plan?",
+      "answer": "Yes, cancel anytime from your account. You keep your allowance and access until the end of the paid period, and the plan does not renew after that. Details are on the refund and cancellation policy page."
     },
     {
-      "question": "Can I get a refund?",
-      "answer": "If a purchase did not work for you, ask through [Request a refund](/refund/); the [refund policy](/refund-policy/) explains when refunds apply."
+      "question": "How do refunds work?",
+      "answer": "Refunds follow the refund and cancellation policy: request one from the request a refund page and it is handled by the payment provider. Yearly plans refunded mid-year are refunded for the unused months."
     },
     {
-      "question": "Do pack credits expire?",
-      "answer": "No. The 10-Page Pack costs $6 once and its 10 pages stay available until you use them. Subscriptions reset their conversion allowance at the start of each month."
-    },
-    {
-      "question": "Which plan fits a single page I need today?",
-      "answer": "The 10-Page Pack. It is $6 once, converts one page per file, and needs no subscription. If you will convert every week, Pro works out cheaper per page."
+      "question": "Do I need an account to convert anything?",
+      "answer": "No. The free tool runs in your browser with no sign-in and no page count. An account only comes with a paid plan."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Sheet Music to MIDI Converter",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Web",
-    "description": "Converts printed sheet music from photos, scans or PDFs into MIDI and MusicXML files, with playback to check the result. Recognition runs in the visitor's browser.",
-    "url": "https://sheetmusictomidi.org/pricing/",
-    "offers": [
+    "@graph": [
       {
-        "@type": "Offer",
-        "name": "Free",
-        "description": "No-cost tier: 3 pages a month, up to 1 page per file, no account needed.",
-        "price": "0.00",
-        "priceCurrency": "USD",
-        "category": "one-time"
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Sheet Music to MIDI",
+            "item": "https://sheetmusictomidi.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://sheetmusictomidi.org/pricing/"
+          }
+        ]
       },
       {
-        "@type": "Offer",
-        "name": "Pro monthly",
-        "description": "Monthly subscription: 50 pages a month, up to 10 pages per file.",
-        "price": "9.00",
-        "priceCurrency": "USD",
-        "category": "subscription"
-      },
-      {
-        "@type": "Offer",
-        "name": "Pro annual",
-        "description": "Billed yearly: same limits as Pro monthly, 50 pages a month, up to 10 pages per file.",
-        "price": "90.00",
-        "priceCurrency": "USD",
-        "category": "subscription"
-      },
-      {
-        "@type": "Offer",
-        "name": "Studio monthly",
-        "description": "Monthly subscription: 200 pages a month, up to 30 pages per file.",
-        "price": "19.00",
-        "priceCurrency": "USD",
-        "category": "subscription"
-      },
-      {
-        "@type": "Offer",
-        "name": "Studio annual",
-        "description": "Billed yearly: same limits as Studio monthly, 200 pages a month, up to 30 pages per file.",
-        "price": "190.00",
-        "priceCurrency": "USD",
-        "category": "subscription"
-      },
-      {
-        "@type": "Offer",
-        "name": "10-Page Pack",
-        "description": "One-time purchase: 10 pages total, one page per file, no subscription.",
-        "price": "6.00",
-        "priceCurrency": "USD",
-        "category": "one-time"
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What counts as a page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each sheet of a PDF, or each photo, that you send to a paid conversion counts as one page. Your allowance resets at the start of each billing month."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I cancel my plan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, cancel anytime from your account. You keep access until the end of the paid period."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do refunds work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Refunds follow the refund and cancellation policy and are handled by the payment provider."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account to convert anything?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The free tool runs in your browser with no sign-in and no page count."
+            }
+          }
+        ]
       }
     ]
   }

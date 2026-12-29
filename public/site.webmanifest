@@ -1,11 +1,11 @@
 {
   "name": "Sheet Music to MIDI",
   "short_name": "Sheet Music to MIDI",
-  "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Free for 3 pages a month, no sign-up, and your file never leaves your device.",
+  "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Hear it back, check it, download both files. Free for 3 pages, no sign-up.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f4f2eb",
-  "theme_color": "#f4f2eb",
+  "background_color": "#f0f2ef",
+  "theme_color": "#f0f2ef",
   "icons": [
     {
       "src": "/favicon.svg",

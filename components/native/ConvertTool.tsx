@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
+import { reportCheckoutStarted, reportCtaClick, reportPaywallShown } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 
@@ -40,9 +41,10 @@ function messageFor(error: unknown, file: File, t: UiStrings): string {
   return t.toolErrorGeneric;
 }
 
-// The entry offer, straight from the pricing contract (Pro, first month $1).
+// The entry offer, straight from the pricing contract: Pro monthly, $9 — the
+// lowest-friction paid way in (the contract omits any intro price).
 const OFFER = {
-  id: "pro-intro",
+  id: "pro",
   tierId: "pro",
   button: "", // from strings
   terms: "", // from strings
@@ -226,6 +228,15 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   }, []);
 
   const offer = { ...OFFER, button: t.toolUpgradeCta, terms: t.toolUpgradeTerms };
+
+  // The export moment: one light in-page hint under the result, never a dialog. The patrol
+  // (2026-12-26/27) saw the export card fire on every conversion and interrupt the flow; the
+  // free allowance and the price are now stated before Convert (the tool-quota line) and the
+  // upgrade path sits quietly beside the result. The limit cards stay the wall when the free
+  // allowance is actually met. reportPaywallShown dedupes per page load.
+  useEffect(() => {
+    if (result && phase === "done" && !prompt) reportPaywallShown("export", offer.id, null, "download");
+  }, [result, phase, prompt, offer.id]);
 
   const stopAudio = useCallback(() => {
     // Cancel any play() still waiting on an AudioContext.resume(): its
@@ -1000,20 +1011,29 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
               )}
             </div>
           ) : null}
-          {/* The value just landed: one inline entry-offer card under the result, never a dialog. */}
-          {/* One paywall card per moment: when a limit prompt is up (the
-                pages card by the actions), the completed result's export card
-                steps aside so the visitor never sees two stacked offers. The
-                result's Play and both downloads stay live either way. */}
-            {result && phase === "done" && !prompt ? (
-            <OfferCard
-              moment="export"
-              where="download"
-              offer={offer}
-              title={t.toolUpgradeTitle}
-              bullets={[t.toolProBulletPages, t.toolProBulletBatch, t.toolProBulletLibrary]}
-              workaround={quota ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit }) : t.toolFreeWorkaround}
-            />
+          {/* The value just landed: one light in-page hint beside the result, never a card or
+              dialog (owner patrol 2026-12-26/27: the export card fired on every conversion and
+              interrupted the flow). Play and both downloads above stay live; the limit cards take
+              over when the free allowance is actually met. */}
+          {result && phase === "done" && !prompt ? (
+            <p className="tool-upgrade" data-shipsite-paywall data-shipsite-moment="export" data-shipsite-offer={offer.id}>
+              {quota
+                ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
+                : t.toolFreeWorkaround}
+              {" · "}
+              <a
+                href={offer.href}
+                data-shipsite-cta
+                data-shipsite-moment="export"
+                data-shipsite-offer={offer.id}
+                data-shipsite-checkout
+                data-product={offer.tierId}
+                onClick={() => {
+                  reportCtaClick("export", offer.id, null);
+                  reportCheckoutStarted(offer.tierId, "export", offer.id);
+                }}
+              >{t.toolUpgradeCta}</a>
+            </p>
           ) : null}
           {batchNote ? <p className="tool-quota" role="status">{batchNote}</p> : null}
           {extras.length > 0 ? (

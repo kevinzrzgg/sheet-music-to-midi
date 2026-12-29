@@ -212,7 +212,12 @@ export async function handleApi(request, env) {
     if (path === "/api/quota" && request.method === "POST") return quotaPost(request, env, db, user);
     if (path === "/api/quota/spend" && request.method === "POST") return quotaPost(request, env, db, user);
 
-    // ---- sign-in (Google) ----
+    // ---- the contract's counter + cloud surfaces ----
+  if (path === "/api/quota/consume" && request.method === "POST") return consumeQuotaPost(request, env, db, user);
+  if (path === "/api/convert/cloud" && request.method === "POST") return cloudConvertPost(request, env, db, user);
+  if (path === "/api/convert/cloud" && request.method === "GET") return cloudJobGet(request, env, db, user);
+
+  // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
       const sign_in_ready = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
       return json({ sign_in_ready });
@@ -520,4 +525,138 @@ export function payMode(env) {
 }
 export function keysBound(env) {
   return payState(env).keysBound;
+}
+// ---- the plan's metering + cloud surfaces (backend-contract.md) ----
+
+function anonCookieHeader(value) {
+  return value ? `smt_anon=${value}; Path=/; Max-Age=31536000; SameSite=Lax; Secure` : null;
+}
+
+function headersWithAnon(extra, cookieToSet) {
+  const h = extra instanceof Headers ? extra : new Headers(extra ?? {});
+  const sc = anonCookieHeader(cookieToSet?.value);
+  if (sc) h.append("Set-Cookie", sc);
+  return h;
+}
+
+// POST /api/quota/consume — the contract's counter surface: a finished
+// browser conversion reports its pages. Non-metered, counter-write only
+// (the same quota_counters ledger /api/quota GET reads). Signed-in callers
+// spend through the metering route's own accounting (monthly allowance
+// first, then pack pages) so the two surfaces can never disagree; anonymous
+// callers get the site's anon subject and the free plan's monthly pages.
+// The tool's own sample replay (body.sample === true) never writes a count.
+// Errors: 400 bad_request, 402 quota_exhausted, 429 rate_limited, 500 db_missing.
+async function consumeQuotaPost(request, env, db, user) {
+  if (!rateLimit("quota-consume", 30, 60_000)) return err("rate_limited", 429);
+  if (!db) return err("db_missing", 500);
+  let raw = "";
+  try { raw = await request.text(); } catch { raw = ""; }
+  let body = {};
+  try { body = JSON.parse(raw || "{}"); } catch { body = {}; }
+  const pages = Number(body?.pages);
+  if (!Number.isInteger(pages) || pages < 1 || pages > 50) {
+    return err("bad_request", 400, { detail: "pages must be an integer from 1 to 50" });
+  }
+  if (user) return quotaPost(new Request(request.url, { method: "POST", headers: request.headers, body: raw }), env, db, user);
+  const cookieToSet = { value: null };
+  const subject = anonSubject(request, cookieToSet);
+  const used = await pagesUsed(db, subject);
+  const limit = PLANS.free.pages_limit;
+  const remaining = Math.max(0, limit - used);
+  if (body?.sample === true) {
+    return json({ ok: true, pages_used: used, pages_limit: limit, pages_remaining: remaining }, 200, headersWithAnon(null, cookieToSet));
+  }
+  if (pages > remaining) {
+    return json({ ok: false, error: "quota_exhausted", pages_used: used, pages_limit: limit, pages_remaining: remaining, limit_reached: true }, 402, headersWithAnon(null, cookieToSet));
+  }
+  await db.prepare(
+    `INSERT INTO quota_counters (subject, period, pages_used) VALUES (?, ?, ?)
+     ON CONFLICT(subject, period) DO UPDATE SET pages_used = excluded.pages_used`
+  ).bind(subject, monthPeriod(), used + pages).run();
+  return json({ ok: true, pages_used: used + pages, pages_limit: limit, pages_remaining: Math.max(0, limit - used - pages) }, 200, headersWithAnon(null, cookieToSet));
+}
+
+// POST /api/convert/cloud — the metered cloud high-accuracy recognition:
+// signed-in paid tiers only (the free plan's product is the in-browser
+// engine, so a signed-in free visitor answers 402 quota_exhausted). The
+// provider key is checked before any quota moves, so a missing provider
+// never spends a page; the owner's launch item OMR_PROVIDER_API_KEY turns
+// the route on. Spending goes through the metering route's own accounting
+// (monthly allowance first, then pack pages). Errors: 400 bad_request,
+// 401 auth_required, 402 quota_exhausted, 429 rate_limited,
+// 503 omr_provider_not_connected.
+async function cloudConvertPost(request, env, db, user) {
+  if (!rateLimit("convert-cloud", 20, 60_000)) return err("rate_limited", 429);
+  if (!db) return err("db_missing", 500);
+  if (!user) return err("auth_required", 401);
+  let raw = "";
+  try { raw = await request.text(); } catch { raw = ""; }
+  let body = {};
+  try { body = JSON.parse(raw || "{}"); } catch { body = {}; }
+  // A sample replay is a demo, never a customer job: no quota, no job row.
+  if (body?.sample === true) return json({ ok: true, sample: true });
+  const pages = Number(body?.pages);
+  if (!Number.isInteger(pages) || pages < 1 || pages > 50) {
+    return err("bad_request", 400, { detail: "pages must be an integer from 1 to 50" });
+  }
+  const ent = await entitlement(db, request, user);
+  const tier = ent?.tier ?? "free";
+  if (tier === "free") {
+    return err("quota_exhausted", 402, { pages_remaining: 0, tier });
+  }
+  // No provider yet: answer before deducting quota (owner launch item).
+  if (!env.OMR_PROVIDER_API_KEY) {
+    return err("omr_provider_not_connected", 503);
+  }
+  // Spend through the metering route's own accounting so both surfaces
+  // share one ledger: monthly allowance first, then pack pages.
+  const spendRes = await quotaPost(new Request(request.url, { method: "POST", headers: request.headers, body: raw }), env, db, user);
+  let spend = {};
+  try { spend = await spendRes.json(); } catch { spend = {}; }
+  if (!spend?.ok) {
+    return err(spend?.error ?? "quota_exhausted", spend?.error === "rate_limited" ? 429 : 402, {
+      pages_remaining: spend?.pages_remaining ?? 0,
+      tier,
+    });
+  }
+  const jobId = "job_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+  await db.prepare(
+    `INSERT INTO cloud_jobs (id, user_id, file_name, mime_type, pages, status, created_at)
+     VALUES (?, ?, ?, ?, ?, 'queued', ?)`
+  ).bind(
+    jobId,
+    ent.userId ?? user.id,
+    String(body?.file_name ?? "score.pdf").slice(0, 200),
+    String(body?.mime_type ?? "application/pdf").slice(0, 100),
+    pages,
+    new Date().toISOString(),
+  ).run();
+  return json({ job_id: jobId, status: "queued", pages_remaining: spend.pages_remaining ?? 0 });
+}
+
+// GET /api/convert/cloud?job=<id> — poll a queued job (the same usage's
+// follow-up, not a second metered route). Owner-only; unknown or foreign
+// jobs answer 404.
+async function cloudJobGet(request, env, db, user) {
+  if (!user) return err("auth_required", 401);
+  if (!db) return err("db_missing", 500);
+  const jobId = new URL(request.url).searchParams.get("job") ?? "";
+  if (!jobId) return err("bad_request", 400, { detail: "job is required" });
+  const row = await db.prepare(
+    "SELECT id, user_id, status, pages, file_name, mime_type, created_at FROM cloud_jobs WHERE id = ?"
+  ).bind(jobId).first();
+  if (!row || row.user_id !== user.id) return err("not_found", 404);
+  const ent = await entitlement(db, request, user);
+  const plan = PLANS[ent?.tier] ?? PLANS.free;
+  const used = await pagesUsed(db, ent.userId ?? user.id);
+  return json({
+    job_id: row.id,
+    status: row.status,
+    pages: row.pages,
+    file_name: row.file_name,
+    mime_type: row.mime_type,
+    created_at: row.created_at,
+    pages_remaining: Math.max(0, plan.pages_limit - used),
+  });
 }

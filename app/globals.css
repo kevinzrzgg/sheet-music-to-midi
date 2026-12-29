@@ -27,24 +27,44 @@
   --space-4: 40px;
   --space-5: 64px;
   --measure: 72ch;
+  --background: #f0f2ef;
+  --surface: #ffffff;
+  --surface-hover: #eef4ef;
+  --text: #1b2521;
+  --muted: #52635a;
+  --line: #c7cfc7;
+  --accent: #0e4a3c;
+  --accent-deep: #0b3d31;
+  --accent-press: #093227;
+  --accent-ink: color-mix(in srgb, var(--text) 90%, var(--background));
+  --on-accent: #ffffff;
+  --secondary: #8a5c12;
+  --not-ready-bg: #9db3a8;
+  --not-ready-ink: #22322b;
+  --error: #8a3a12;
+  --focus-ring: #8a5c12;
+  --font-body: 'Hanken Grotesk', 'Segoe UI', Arial, sans-serif;
+  --font-heading: 'Faustina', Georgia, 'Times New Roman', serif;
+  --radius-card: 14px;
+  --radius-btn: 10px;
 }
 
 /* ---- Base ---- */
 :root {
-  --background: #f4f2eb;
-  --surface: #fffdf6;
-  --surface-hover: #ece8dc;
-  --text: #1c2b24;
-  --muted: #5b675e;
-  --line: #d8d3c4;
-  --accent: #0e5a48;
+  --background: #f0f2ef;
+  --surface: #ffffff;
+  --surface-hover: #eef4ef;
+  --text: #1b2521;
+  --muted: #52635a;
+  --line: #c7cfc7;
+  --accent: #0e4a3c;
   --accent-ink: color-mix(in srgb, var(--text) 90%, var(--background));
-  --secondary: #8a5a12;
-  --radius-card: 12px;
-  --radius-btn: 8px;
+  --secondary: #8a5c12;
+  --radius-card: 14px;
+  --radius-btn: 10px;
 }
 
-body { font-size: var(--type-body); }
+body { font-size: var(--type-body); font-family: var(--font-body); }
 
 .ss-container {
   max-width: 1180px;
@@ -118,10 +138,11 @@ a[data-prose-link],
 .lead a,
 .related-pages a { text-decoration: underline; text-underline-offset: 2px; }
 
-/* ---- Header ---- */
+/* ---- Header: light, on the page ground, a hairline under it (the comp) ---- */
 .site-header {
-  background: var(--accent);
-  color: #f5f8f4;
+  background: var(--background);
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
 }
 .header-row {
   display: flex;
@@ -133,16 +154,16 @@ a[data-prose-link],
 .brand-link { color: inherit; text-decoration: none; }
 .site-nav { display: flex; gap: var(--space-3); }
 .nav-link {
-  color: #f5f8f4;
+  color: var(--text);
   text-decoration: none;
   font-size: var(--type-body-s);
   font-weight: 600;
   padding: 10px 12px;
   border-radius: 6px;
 }
-.nav-link:hover { background: rgba(255, 255, 255, 0.14); }
+.nav-link:hover { color: var(--accent); background: rgba(14, 74, 60, 0.07); }
 .nav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
-.header-account { display: flex; align-items: center; }
+.header-account { display: flex; align-items: center; gap: 6px; }
 /* font: inherit here (not inline) so the narrow-header media rules below can
    shrink this control's font-size; an inline `font` shorthand would reset it. */
 .account-signin { font: inherit; padding: 8px 16px; }
@@ -206,7 +227,7 @@ a[data-prose-link],
   white-space: nowrap;
 }
 .nav-menu a:hover, .nav-menu a:focus-visible,
-.nav-mobile-menu a:hover, .nav-mobile-menu a:focus-visible { background: rgba(14, 90, 72, 0.08); }
+.nav-mobile-menu a:hover, .nav-mobile-menu a:focus-visible { background: rgba(14, 74, 60, 0.08); }
 .nav-menu-toggle { display: none; }
 .skip-link {
   position: absolute;
@@ -224,7 +245,7 @@ a[data-prose-link],
 /* ---- Spruce hero band with the tool card (the comp's .band) ---- */
 .hero-band {
   background: var(--accent);
-  color: #f5f8f4;
+  color: #ffffff;
 }
 .hero-grid {
   display: grid;
@@ -233,19 +254,24 @@ a[data-prose-link],
   padding-block: var(--space-4);
   align-items: start;
 }
-.hero-copy h1 { color: #f5f8f4; }
+.hero-copy h1 { color: #ffffff; }
 .hero-copy .hero-lede {
   font-size: var(--type-body-s);
-  color: #dfe9e2;
+  color: #dbe6df;
   max-width: 46ch;
 }
-.hero-copy .hero-lede a { color: #24ddb1; text-decoration: underline; }
+.hero-copy .hero-lede a { color: #c9e2d6; text-decoration: underline; }
 .hero-ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
 /* A tool page's closing actions: the approved ctas, centred at the page's end. */
 .ss-ctas-end { justify-content: center; margin-top: var(--space-4, 32px); }
 /* The page's one picture (the score at the piano beside the reading's limits). */
+/* The scanned-sheet-music guide's wide quiet band: the aged-page photograph at the
+   column's width, above the failure section it illustrates. */
+.aged-band { margin: var(--ss-gap, 24px) 0 0; }
+.aged-band img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #c7cfc7); }
+.aged-band figcaption { margin-top: 8px; font-size: var(--type-small, 0.875rem); color: var(--muted, #55685e); }
 .page-figure { margin: 0; max-inline-size: 34rem; }
-.page-figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #d8d4c8); }
+.page-figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #c7cfc7); }
 .page-figure figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--ink-soft, #55685e); }
 .page-figure figcaption a { color: inherit; }
 
@@ -274,16 +300,17 @@ a[data-prose-link],
 .dropzone {
   display: grid;
   justify-items: center;
-  gap: 6px;
-  padding: var(--space-3);
+  gap: 12px;
+  padding: clamp(20px, 3.5vw, 28px);
   text-align: center;
-  border: 1.5px dashed var(--line);
-  border-radius: var(--radius-card, 12px);
+  background: var(--surface-alt, #f7f9f6);
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
-.drop-zone:hover, .dropzone:hover, .drop-zone:focus-within { border-color: var(--accent); background: #eef2ea; }
-.drop-zone.is-drag { border-color: var(--accent); background: #e2ebe3; border-style: solid; }
+.drop-zone:hover, .dropzone:hover, .drop-zone:focus-within { border-color: var(--accent-deep); border-style: solid; background: #eef4ef; }
+.drop-zone.is-drag { border-color: var(--accent-deep); background: #eef4ef; border-style: solid; }
 .drop-zone p, .drop-zone .drop-word, .dropzone p { margin: 0; font-size: var(--type-body-s); }
 .drop-zone .dz-file, .drop-zone .drop-file { font-size: var(--type-small); color: var(--muted); overflow-wrap: anywhere; }
 .drop-icon { color: var(--accent); }
@@ -318,7 +345,7 @@ a[data-prose-link],
   cursor: pointer;
   min-height: 44px;
 }
-.link-quiet:hover { color: #0a4234; }
+.link-quiet:hover { color: #0b3d31; }
 /* Every button keeps a finger-sized height on a phone. */
 .btn, .btn-primary, .btn-ghost, .btn-play, [data-tool-primary] {
   min-height: 44px;
@@ -334,34 +361,34 @@ a[data-prose-link],
   row-gap: 8px;
   cursor: pointer;
 }
-.tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #e2ebe3; }
+.tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #eef4ef; }
 /* A chosen file shows at once: solid accent edge on the light green wash,
    and the hover/focus wash never overrides the selected state. */
 .drop-zone.drop-zone-has-file {
   border-style: solid;
   border-color: var(--accent);
-  background: #eef2ea;
+  background: #eef4ef;
 }
 .drop-zone.drop-zone-has-file:hover,
 .drop-zone.drop-zone-has-file:focus-within {
   border-color: var(--accent);
-  background: #eef2ea;
+  background: #eef4ef;
 }
-.tool-choose-title { font-weight: 600; font-size: var(--type-body-s); color: var(--text); }
+.tool-choose-title { font-weight: 600; font-size: clamp(19px, 2vw, 22px); color: var(--text); }
 .tool-choose-label .btn-ghost { min-width: 160px; }
-/* The not-ready primary stays the solid accent fill (the one accent-filled
-   action on every screen, phone included) and says "not yet" only through
-   its dimmed ink and cursor. */
+/* The not-ready primary keeps one shape and one hue through its states
+   (one-path): the comp's not-ready fill, solid #9db3a8 with the dark ink on
+   it, and it says "not yet" with its label, not by losing its colour. */
 /* Specificity above recipe-styles' disabled rule
    `:is(button,.ss-primary,.ss-secondary):is(:disabled,[aria-disabled="true"])`
-   (0,2,0), which would otherwise repaint this accent fill grey. */
-button.btn-primary.btn-not-ready {
-  background: var(--accent);
-  color: #f5f8f4;
-  opacity: 0.72;
+   (0,2,0), which would otherwise repaint this fill grey. */
+button.btn-primary.btn-not-ready,
+button.btn-primary.btn-not-ready:hover {
+  background: #9db3a8;
+  color: #22322b;
   cursor: not-allowed;
 }
-button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8f4; opacity: 0.72; }
+button.btn-primary.btn-not-ready:active { background: #8fa799; }
 .btn-ghost {
   display: inline-flex;
   align-items: center;
@@ -377,7 +404,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   font-weight: 600;
   cursor: pointer;
 }
-.btn-ghost:hover { background: #eef2ea; }
+.btn-ghost:hover { background: var(--accent); color: var(--on-accent); }
 .btn-play {
   display: inline-flex;
   align-items: center;
@@ -389,37 +416,31 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   border: 0;
   border-radius: var(--radius-btn, 8px);
   background: var(--accent);
-  color: #f5f8f4;
+  color: #ffffff;
   font: inherit;
   font-size: var(--type-body-s);
   font-weight: 600;
   cursor: pointer;
 }
-.btn-play:hover { background: #0a4234; }
-/* How-it-works row, as the comp draws it: the ordered steps (8 of 12) with
-   the photo of a page being photographed. The photo is the row's short part,
-   so on a wide screen it leads the row, centred at the display size its
-   srcset declares, and the steps follow it across the full row; on a phone
-   the figure keeps the markup order and follows the steps. */
-.ss-how-row {
+.btn-play:hover { background: #0b3d31; }
+/* Home how-it-works steps, as the comp draws them: plain numbers at text
+   size, one sentence each, in a grid — no boxes, the space groups the steps
+   and the column rhythm keeps the eye on one step at a time. */
+.ss-steps-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
 }
-.ss-how-row .points { margin-block: 0; }
-@media (min-width: 761px) {
-  .ss-how-row .ss-how-media {
-    order: -1;
-    justify-self: center;
-    max-inline-size: 420px;
-  }
-}
-.ss-how-figure { margin: 0; }
-.ss-how-figure img {
-  inline-size: 100%;
-  block-size: auto;
-  border-radius: var(--radius-card);
-  display: block;
+.ss-steps-grid > li { counter-increment: step; min-width: 0; }
+.ss-steps-grid > li > h3 { margin: 0; }
+.ss-steps-grid > li > h3::before { content: counter(step) ". "; font-variant-numeric: tabular-nums; }
+.ss-steps-grid > li > p { margin: 6px 0 0; max-inline-size: var(--ss-measure); }
+@media (max-width: 760px) {
+  .ss-steps-grid { grid-template-columns: 1fr; }
 }
 .ss-how-figure figcaption {
   font-size: var(--type-small);
@@ -453,14 +474,14 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   border: 0;
   border-radius: var(--radius-btn, 8px);
   background: var(--accent);
-  color: #f5f8f4;
+  color: #ffffff;
   font: inherit;
   font-size: var(--type-body-s);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.btn-primary:hover { background: #0a4234; }
+.btn-primary:hover { background: #0b3d31; }
 /* The band sections take the page's light ground: frame.css paints .ss-band
    with --surface-alt (light mint), not the accent. The accent ground belongs
    only to .ss-hero. So caption, plain copy links and step figures keep the
@@ -472,14 +493,23 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    accent figure reads normally. On the dark hero it would be ink on ink, so
    there it takes the hero's ink. */
 .ss-band .step-num { color: var(--accent); }
-.ss-hero :where(a:not([class])) { color: var(--on-accent, #f5f8f4); }
+.ss-hero :where(a:not([class])) { color: var(--on-accent, #ffffff); }
+/* The intro paragraph sits on the accent hero ground: frame.css paints .ss-hero
+   with the accent, so plain body text there needs the hero ink, not page ink. */
+.ss-hero-intro {
+  color: color-mix(in srgb, var(--on-accent, #ffffff) 86%, var(--accent));
+}
 .tool-playback { display: grid; gap: 8px; }
 .tool-playback-hint { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .note-check { display: grid; gap: 6px; }
 .note-check-title { margin: 0; font-size: var(--type-body-s); }
 .note-check-table { width: 100%; border-collapse: collapse; font-size: var(--type-small); font-variant-numeric: tabular-nums; }
-.note-check-table th, .note-check-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.note-check-play { min-height: 36px; min-width: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.note-check-table th, .note-check-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.note-check-play { min-height: 44px; min-width: 48px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+/* A row answers a tap (patrol 2026-12-26: dead taps in the result area on a phone read as a
+   broken table): the interactive rows light up on hover and while pressed, so tappable and
+   static cells are one glance apart and every tap shows a response. */
+.note-check-table tbody tr:hover, .note-check-table tbody tr:active { background: #eef4ef; }
 .page-anchors { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .tool-seek {
   appearance: none;
@@ -500,6 +530,29 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .tool-position { font-size: var(--type-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-quota { margin: 0; font-size: var(--type-small); color: var(--muted); }
+/* The export moment is a quiet in-page hint beside the result (patrol 2026-12-26/27),
+   not a dialog: one line of allowance left plus the upgrade link. */
+.tool-upgrade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: var(--type-small);
+  color: var(--muted);
+}
+.tool-upgrade a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .tool-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; font-size: var(--type-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tool-stats strong { color: var(--accent); font-size: var(--type-body); font-weight: 700; }
 /* The recognized-staff drawing: strokes were invisible because the svg had
@@ -520,12 +573,12 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   border: 0;
   border-radius: var(--radius-btn, 8px);
   background: var(--accent);
-  color: #f5f8f4;
+  color: #ffffff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
-.contact-send:hover { background: #0a4234; }
+.contact-send:hover { background: #0b3d31; }
 .contact-status { margin: 0; font-size: var(--type-body-s); min-height: 1.4em; }
 .ss-closing-link {
   display: inline-flex;
@@ -536,13 +589,13 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   border: 0;
   border-radius: var(--radius-btn, 8px);
   background: var(--accent);
-  color: #f5f8f4;
+  color: #ffffff;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.ss-closing-link:hover { background: #0a4234; }
+.ss-closing-link:hover { background: #0b3d31; }
 .brand-words {
   display: flex;
   flex-direction: column;
@@ -550,7 +603,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   white-space: nowrap;
 }
 .brand-name {
-  font-family: Bitter, Georgia, serif;
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
 }
@@ -558,14 +611,14 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   .brand { gap: 8px; }
   .brand-name { font-size: 15px; }
   .header-row { gap: 4px; }
-  /* One row, no wrap: brand · Pricing · Menu · account. The rest of the nav
-     collapses into the Menu panel before the header ever wraps. */
+  /* One row, no wrap: brand · Menu · account. Every page, Pricing included,
+     lives in the Menu panel (the chrome contract: a phone menu). */
   .site-nav { gap: 2px; position: relative; }
-  .site-nav > .nav-link:not(.nav-pricing):not(.nav-menu-toggle) { display: none; }
+  .site-nav > .nav-link { display: none; }
   .nav-group { display: none; }
   .nav-menu-toggle { display: inline-flex; }
   .nav-mobile-menu { display: grid; }
-  .header-account { min-width: 0; justify-content: flex-end; margin-inline-start: auto; gap: 2px; }
+  .header-account { min-width: 0; justify-content: flex-end; margin-inline-start: auto; gap: 6px; }
   /* Menu and the sign-in control share one cluster. Neither may grow over the
      other: the account area's own auto margin used to pull it back across Menu. */
   .header-account > .nav-menu-toggle { flex: 0 0 auto; position: relative; z-index: 1; }
@@ -578,7 +631,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 .tool-progress-track {
   height: 8px;
   border-radius: 999px;
-  background: #e4e1d6;
+  background: #e5eae4;
   overflow: hidden;
 }
 .tool-progress-fill {
@@ -595,15 +648,15 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   display: flex;
   gap: var(--space-3);
   flex-wrap: wrap;
-  font-family: Bitter, Georgia, serif;
+  font-family: var(--font-heading);
   font-size: var(--type-body-s);
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
-.readouts dt { color: var(--muted); font-family: "Public Sans", sans-serif; font-size: var(--type-small); }
+.readouts dt { color: var(--muted); font-family: var(--font-body); font-size: var(--type-small); }
 .readouts dd { margin: 0; font-weight: 600; }
 .staff-panel {
-  background: #faf9f3;
+  background: #f7f9f6;
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -619,8 +672,8 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 .tool-error-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .tool-error-row .btn-ghost { min-height: 44px; }
 .tool-error {
-  border: 2px solid #a3452c;
-  background: #f9ece7;
+  border: 2px solid #8a3a12;
+  background: #f8efe9;
   color: #6e2a17;
   border-radius: 10px;
   padding: var(--space-2);
@@ -632,13 +685,13 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    bare error. Same palette and radius as the tool's other panels. */
 .tool-guidance {
   border: 1px solid var(--line);
-  background: #faf9f3;
+  background: #f7f9f6;
   border-radius: 10px;
   padding: var(--space-2);
   max-width: var(--measure);
 }
 .tool-guidance-title {
-  font-family: Bitter, Georgia, serif;
+  font-family: var(--font-heading);
   font-size: var(--type-body);
   font-weight: 600;
   color: var(--text);
@@ -661,7 +714,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .steps-list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .steps-list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); }
-.step-num { font-family: Bitter, Georgia, serif; font-size: var(--type-body); color: var(--accent); font-variant-numeric: tabular-nums; }
+.step-num { font-family: var(--font-heading); font-size: var(--type-body); color: var(--accent); font-variant-numeric: tabular-nums; }
 .steps-list p, .section-lead, .cards p, .closing p { max-width: var(--measure); }
 
 /* The sample-output walkthrough runs three cards in the kit's 3-up row, whose
@@ -692,7 +745,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 /* Code-drawn diagrams: same card treatment as the sample figure, so the
    page's own result sits beside the text that explains it. */
 .ss-diagram-figure { margin: 0; max-inline-size: 360px; }
-.ss-diagram-figure svg { width: 100%; height: auto; display: block; background: #f4f2eb; border-radius: 8px; border: 1px solid var(--line, #ddd); }
+.ss-diagram-figure svg { width: 100%; height: auto; display: block; background: #f7f9f6; border-radius: var(--radius-card); border: 1px solid var(--line); }
 .ss-diagram-figure figcaption { font-size: var(--type-small); color: var(--muted); margin-top: 8px; }
 
 /* The MuseScore guide's hero figure: the two routes, one filled block each,
@@ -703,7 +756,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    spans the columns, so the caption sits outside it (would otherwise leave an
    empty third column beside the two route cards on wide screens). */
 .routes-figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
-.routes-figure-route { background: var(--surface-alt, #fbfaf5); border-radius: 8px; padding: 14px 16px; }
+.routes-figure-route { background: var(--surface-alt, #f7f9f6); border-radius: 8px; padding: 14px 16px; }
 .routes-figure-name { margin: 0 0 8px; font-weight: 600; color: var(--accent); font-size: var(--type-body-s); }
 .routes-figure-route dl { margin: 0; font-size: var(--type-small); }
 .routes-figure-route dl > div + div { margin-top: 6px; }
@@ -771,9 +824,9 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   border-radius: 0; border: none; cursor: pointer;
   background: var(--surface); color: var(--text);
 }
-.plan-cycle-btn[aria-pressed="true"] { background: var(--accent); color: #f5f8f4; }
-.plan-cycle-btn:not([aria-pressed="true"]):hover { background: var(--surface-hover, #ece8dc); }
-.plan-cycle-btn:active { background: #0b463a; }
+.plan-cycle-btn[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+.plan-cycle-btn:not([aria-pressed="true"]):hover { background: var(--surface-hover, #eef4ef); }
+.plan-cycle-btn:active { background: #093227; }
 .plans-grid { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Two cards per row on wide screens too: four cards across leave each card's
@@ -796,15 +849,28 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .plan-card[data-featured] { outline: 2px solid var(--accent); outline-offset: -2px; }
 .plan-name { margin: 0; font-size: 17px; }
-.plan-price { margin: 0; font-family: Bitter, Georgia, serif; font-size: 26px; color: var(--accent); }
-.plan-price .plan-old { color: var(--muted, #6b675c); text-decoration: line-through; font-size: 15px; font-family: inherit; margin-left: 8px; }
-.plan-price .plan-terms { display: block; font-family: Public Sans, system-ui, sans-serif; font-size: 13px; color: var(--muted, #6b675c); margin-top: 4px; }
+.plan-price { margin: 0; font-family: var(--font-heading); font-size: 26px; color: var(--accent); }
+.plan-price .plan-old { color: var(--muted, #52635a); text-decoration: line-through; font-size: 15px; font-family: inherit; margin-left: 8px; }
+.plan-price .plan-terms { display: block; font-family: var(--font-body); font-size: 13px; color: var(--muted, #52635a); margin-top: 4px; }
 .plan-body { font-size: 15px; line-height: 1.5; margin: 0; }
 .plan-cta { margin-top: auto; }
 .plan-cta .btn-primary, .plan-cta .btn-ghost { width: 100%; }
 /* Pro and Studio keep both billing variants in the markup; the card's switch
    hides the unselected one. [hidden] must beat the buttons' display:inline-flex. */
 .plan-variant[hidden] { display: none; }
+/* Free sits last and reads weaker than the paid pair (pricing contract §9):
+   no card box, muted type, its ghost link back to the tool keeps its own width. */
+.plan-card[data-free] {
+  grid-column: 1 / -1;
+  background: transparent;
+  padding: 0;
+  gap: 6px;
+}
+.plan-card[data-free] .plan-name { color: var(--muted, #52635a); }
+.plan-card[data-free] .plan-price { color: var(--text); font-size: 20px; }
+.plan-card[data-free] .plan-body { color: var(--muted, #52635a); }
+.plan-card[data-free] .plan-cta { margin-top: 4px; }
+.plan-card[data-free] .plan-cta .btn-ghost { width: auto; }
 
 /* Comparison table */
 .price-table { width: 100%; border-collapse: collapse; font-size: 15px; }
@@ -819,7 +885,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 @media (max-width: 640px) {
   .price-table { min-width: 42em; }
 }
-.price-table caption { text-align: left; font-size: 13px; color: var(--muted, #6b675c); padding-bottom: 8px; }
+.price-table caption { text-align: left; font-size: 13px; color: var(--muted, #52635a); padding-bottom: 8px; }
 
 /* Documents */
 .doc-narrow { max-width: 44em; }
@@ -838,7 +904,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
   font: inherit; padding: 12px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-btn, 8px); width: 100%;
 }
-.contact-form input:hover, .contact-form textarea:hover { border-color: var(--muted, #6b675c); }
+.contact-form input:hover, .contact-form textarea:hover { border-color: var(--muted, #52635a); }
 .contact-form input:focus-visible, .contact-form textarea:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);
 }
@@ -891,7 +957,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 
 /* Batch results: each converted file gets its own row under the main result */
 .tool-extras { display: grid; gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }
-.tool-extras article { border: 1px solid var(--line, #d8d4c8); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px; }
+.tool-extras article { border: 1px solid var(--line, #c7cfc7); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px; }
 .tool-extras h4 { margin: 0; font-size: var(--type-small); }
 .tool-extras .tool-extras-note { margin: 0; font-size: var(--type-small); color: var(--muted); }
 .tool-batch-note { margin: var(--space-3, 12px) 0 0; font-size: var(--type-small); color: var(--muted); }
@@ -904,8 +970,8 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 .restore-line { max-width: 62ch; margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .restore-line button, .restore-line a { font: inherit; color: var(--accent); background: none; border: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-.recovery-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--line, #d8d4c8); border-radius: 10px; background: var(--paper, #f4f2eb); }
-.offer-dismiss { background: transparent; border: 1px solid var(--line, #d8d4c8); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }
+.recovery-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--line, #c7cfc7); border-radius: 10px; background: var(--background); }
+.offer-dismiss { background: transparent; border: 1px solid var(--line, #c7cfc7); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }
 .recovery-banner p { margin: 0; flex: 1 1 16rem; }
 .recovery-banner form { margin: 0; }
 
@@ -946,7 +1012,7 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
    items read as a wall; the numbered, ruled cells let the eye land on each
    step's phrase and jump the list one step at a time. */
 .ss-steps { display: grid; grid-template-columns: 1fr; gap: 14px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.ss-steps > li { counter-increment: step; background: var(--surface, #fff); border: 1px solid var(--line, #d8d4c8); border-radius: 10px; padding: 14px 16px; }
+.ss-steps > li { counter-increment: step; background: var(--surface, #fff); border: 1px solid var(--line, #c7cfc7); border-radius: 10px; padding: 14px 16px; }
 .ss-steps > li > h3 { margin: 0; }
 .ss-steps > li > h3::before { content: counter(step) ". "; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ss-steps > li > p { margin: 6px 0 0; }
@@ -972,17 +1038,11 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 }
 .ss-hero-tool .tool-card.ss-tool > .tool-input > .drop-zone {
   flex-grow: 1;
-  min-block-size: clamp(12rem, 32svh, 22rem);
+  min-block-size: clamp(10rem, 26svh, 16rem);
 }
 
 /* The hero headline is one line at desktop widths (HeroTool's contract). */
 .ss-hero-head > :is(h1, :has(h1)) { max-inline-size: var(--ss-feature); }
-.pack-options {display:grid;gap:6px;font-variant-numeric:tabular-nums}
-.pack-options button {cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 14px;background:white;color:#113f35;font:inherit;border:2px solid #48756c;border-radius:8px}
-.pack-options button[aria-pressed=true] {background:#d2ece1;border-color:#105641;font-weight:700}
-.pack-options button:hover {background:#b7ddcf;outline:2px solid #105641}
-.pack-options button:active {background:#19463d;color:white}
-.pack-options button:focus-visible {outline:3px solid currentColor;outline-offset:2px}
 .policy-column { max-width: 50rem; margin-inline:auto; }
 /* Heroes take the gutter inset only when they share a container with the
    page's sections: such a container lands on the full track at x=0
@@ -1001,3 +1061,31 @@ button.btn-primary.btn-not-ready:hover { background: var(--accent); color: #f5f8
 .refund-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem;background:var(--surface-alt);border-radius:var(--radius);padding:clamp(1.25rem,4vw,3rem)}
 .refund-fields dt {font-weight:750}
 .refund-fields dd {margin:.5rem 0 0}
+
+/* Practice-room engraving: shared control states (design sheet, 2026-12) */
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.btn-primary:active, .btn-play:active, .contact-send:active,
+.ss-closing-link:active, .btn-secondary:active, .plan-cycle-btn:active {
+  background: var(--accent-press);
+}
+
+/* ---- Practice-room engraving: shared states (design sheet) ---- */
+.btn-primary:active, .btn-play:active, .contact-send:active, .ss-closing-link:active {
+  background: var(--accent-press);
+}
+.btn-ghost:active {
+  background: var(--accent-press);
+  color: var(--on-accent);
+  border-color: var(--accent-press);
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; }

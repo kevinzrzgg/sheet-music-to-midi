@@ -1,57 +1,47 @@
 {
   "title": "Contact & Support – Sheet Music to MIDI",
-  "description": "Write to Sheet Music to MIDI about a wrong conversion result, a billing question or a privacy request. Tell us what you uploaded and what you expected.",
+  "description": "Write to the owner of Sheet Music to MIDI about a wrong result, a plan or payment, a missing feature or your data. Say what you converted and what went wrong.",
   "h1": "Contact Sheet Music to MIDI",
-  "heroText": "Sheet Music to MIDI is an independent site run by its owner. The message form below reaches the owner directly, and every message gets a reply.",
+  "heroText": "Use the message form below to reach the person who runs this site. Messages are read by the owner, and most get a reply within a couple of days.",
   "ctas": [],
   "sections": [
     {
-      "id": "what-to-write-about",
+      "id": "what-to-write",
       "title": "What to write about",
-      "body": "Three kinds of message come in most often. Whichever yours is, include the details listed with it so it can be acted on.",
+      "body": "One subject per message gets answered fastest. Whichever kind you send, include the page or plan it concerns. The answers to [how the converter works](/sheet-music-recognition/), [what plans cost](/pricing/) and [refunds](/refund-policy/) are already on their pages.",
       "items": [
         {
           "title": "A result that looks wrong",
-          "body": "Say what you uploaded (a photo or a PDF, and what the piece is) and what the result should have been. The playback you heard and the notes that were off are the most useful details."
+          "body": "Say what you uploaded, what the tool showed (key, time signature, note count) and what you expected instead. A screenshot of the page you scanned helps, because it shows the same reading I see."
         },
         {
-          "title": "A billing or plan question",
-          "body": "Name the plan and roughly when you subscribed, and describe the question. Refund requests have their own page: [request a refund](/refund-policy/)."
+          "title": "A plan or billing question",
+          "body": "Name the plan and, for payments, the date and the email on the order."
         },
         {
-          "title": "A privacy or deletion request",
-          "body": "Say what data the request concerns. See [the privacy policy](/privacy/) for what is collected in the first place."
+          "title": "A feature request or a bug",
+          "body": "Describe what you tried to do and where it stopped. If a page misbehaves, tell me the browser and the device."
         }
       ]
     },
     {
-      "id": "cannot-help-with",
-      "title": "What the site cannot help with",
-      "body": "Some requests fall outside what this tool does, and it is fair to say so plainly rather than leave you waiting.",
+      "id": "cannot-help",
+      "title": "What this site cannot help with",
+      "body": "Some requests fall outside what the tool does, and it is fairer to say so than to leave you waiting for a reply.",
       "items": [
         {
-          "title": "Transcribing audio recordings",
-          "body": "The converter reads printed sheet music, not recordings. A song as audio cannot be turned into notes here."
+          "title": "Transcribing audio",
+          "body": "Turning a recording into notation is a different task, and this site does not do it. Here, printed sheet music is the input and a MIDI file is the output."
         },
         {
-          "title": "Permission to copy music",
-          "body": "The site cannot grant rights to copyrighted scores. Ask the publisher or the rights holder."
+          "title": "Handwritten manuscripts",
+          "body": "The recognition is built for printed scores. Handwritten music reads poorly, and a better scan will not fix that."
         },
         {
-          "title": "Other companies' software",
-          "body": "Support for MuseScore, Sibelius, Dorico, Finale or any other product belongs with its maker."
+          "title": "Copyright questions",
+          "body": "If you believe a converted file infringes your rights, I cannot advise on that. A music lawyer, or the platform hosting the file, is the right place."
         }
       ]
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Contact & Support – Sheet Music to MIDI",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Sheet Music to MIDI",
-      "url": "https://sheetmusictomidi.org/"
-    }
-  }
+  ]
 }

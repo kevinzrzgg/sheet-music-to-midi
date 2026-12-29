@@ -1,68 +1,147 @@
 {
-  "title": "Piano Sheet Music to MIDI – Convert Piano Sheets Online",
-  "description": "Convert piano sheet music to MIDI in your browser. Both staves are recognized, playback lets you check the result, and no sign-up is needed to try.",
-  "h1": "Piano sheet music to MIDI, in your browser",
-  "heroText": "Upload a page of piano sheet music and get the recognized notes back as a midi file, playable on this page so you can check both hands against the print before you download. Recognition runs in your browser and the file stays on your device.",
-  "ctas": [
-    {
-      "label": "Convert a piano score",
-      "href": "#convert",
-      "primary": true
-    }
-  ],
+  "title": "Piano Sheet Music to MIDI – Convert Piano Sheets Free",
+  "description": "Convert piano sheet music to a MIDI file free, in your browser. Both hands, one file, with playback so you can check it against the score before downloading.",
+  "h1": "Piano sheet music to MIDI",
+  "heroText": "Upload a page of printed piano music and get a MIDI file of the whole grand staff, made on your own device. Nothing is uploaded and no account is needed. Play it back first: the key, time signature and note count are shown, so you can hear whether both hands came through before you download.",
+  "ctas": [],
   "sections": [
     {
-      "id": "what-you-get",
-      "title": "What you get from a piano page",
-      "body": "A piano score is two staves joined by a brace, and the converter reads both. The midi file carries the notes of the upper and lower staves so a piano patch in your software plays the piece as written.",
-      "image": {
-        "src": "/images/score-at-the-piano.png",
-        "alt": "A pianist turning the pages of printed piano sheet music",
-        "credit": "Галина Ласаева via Pexels",
-        "sourceUrl": "https://www.pexels.com/photo/woman-shuffling-pages-of-sheet-music-at-a-piano-18940652/"
-      }
-    },
-    {
-      "id": "piano-tips",
-      "title": "Getting a good piano conversion",
-      "body": "Piano pages are the densest scores most people convert, so input quality matters more here than on a single-line part. Working from a photo or scan of the page rather than a PDF? The [sheet music scanner](/sheet-music-scanner/) reads that input directly.",
-      "items": [
+      "id": "how-it-works",
+      "title": "How it works on a piano page",
+      "body": "A piano score is two linked staves, and the conversion treats them as one instrument.",
+      "steps": [
         {
-          "title": "Keep both staves in frame",
-          "body": "A photo that cuts off the lower staff loses the left hand. Fit the whole grand staff in the shot."
+          "title": "Add the page",
+          "body": "Use a PDF or a clear photo of printed piano music. Straight, evenly lit pages recognize best."
         },
         {
-          "title": "Expect density errors",
-          "body": "Chord clusters and fast inner voices are where readings go wrong. Play the result back and compare the passages that sound off against the page."
+          "title": "Recognition",
+          "body": "The page reads both staves, including the bass clef, and keeps the two hands in one piano part."
         },
         {
-          "title": "Print beats photos of print",
-          "body": "A born-digital PDF from a publisher converts more cleanly than a photo of the same page on a music desk."
+          "title": "Check and download",
+          "body": "Play the result back against the score, then download the MIDI file and the MusicXML file if you want to edit the notation."
         }
       ]
     },
     {
-      "id": "closing",
-      "title": "Convert your piano sheet",
-      "body": "The converter is on this page. Load a piano page and hear both hands before you download. Working from a score for a mixed ensemble rather than a piano-only page? The main converter on the home page lets you [convert sheet music to midi free](/) from the same kind of upload."
+      "id": "what-you-get",
+      "title": "What you get",
+      "body": "One MIDI file with both hands, ready for a DAW, a digital piano or a practice player.",
+      "items": [
+        {
+          "title": "Both hands in one file",
+          "body": "Right and left hand come through as one piano part, so the file plays like the score."
+        },
+        {
+          "title": "A playback check",
+          "body": "Hear the recognized notes in the browser before you commit to the download."
+        },
+        {
+          "title": "A second file for editing",
+          "body": "The MusicXML file opens in MuseScore, Finale, Sibelius or Dorico when you want to fix a note or transpose."
+        }
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Where it struggles",
+      "body": "Piano music is the hardest notation to read, and honesty saves you time.",
+      "items": [
+        {
+          "title": "Thick chords",
+          "body": "Very dense chords can drop an inner voice. Check the playback against the score."
+        },
+        {
+          "title": "Cross-staff figures",
+          "body": "Passages written across both staves occasionally land in the wrong hand."
+        },
+        {
+          "title": "Handwritten manuscripts",
+          "body": "Hand-copied parts are beyond recognition. Printed scores only."
+        },
+        {
+          "title": "Pedal and dynamics",
+          "body": "Pedal markings and dynamics are not carried into the MIDI file; the notes and rhythm are."
+        }
+      ]
+    },
+    {
+      "id": "start-now",
+      "title": "Convert a piano page now",
+      "body": "Take one page you know by ear and compare the playback with it."
     }
   ],
   "faq": [
     {
-      "question": "Does the MIDI keep the two hands separate?",
-      "answer": "The midi file carries the notes of both staves as the page presents them, so the left hand does not vanish. Exact part-splitting inside your workstation depends on how your software reads the file."
+      "question": "Does it handle both hands of a piano score?",
+      "answer": "Yes. The two staves are read as one piano part, so one MIDI file carries both hands. Cross-staff passages can occasionally land in the wrong hand, so use the playback check."
     },
     {
-      "question": "Can I use the result in a DAW?",
-      "answer": "Yes. Drop the midi file on an instrument track in any digital audio workstation, pick a piano or any other sound, and edit the notes like any other MIDI performance. Working from a born-digital PDF rather than a printout? The [pdf to midi converter](/pdf-to-midi/) takes it straight."
+      "question": "Is the piano conversion free?",
+      "answer": "Yes. It runs on your own device with no sign-up and no page count. Paid plans only cover conversions that run on our server."
     },
     {
-      "question": "What about very dense romantic-repertoire pages?",
-      "answer": "Dense pages convert with more errors than simple ones. The playback is there so you hear exactly which measures need a correction before you take the file into your project."
+      "question": "Can I use the MIDI with my digital piano?",
+      "answer": "Yes. The file is a standard MIDI file, so it loads into digital pianos, DAWs and practice apps that accept MIDI."
     },
     {
-      "question": "Is it free to try?",
-      "answer": "Yes, without an account. Free conversions cover a limited number of pages, shown beside the tool, and the [plans](/pricing/) lift that cap when a whole piece needs more."
+      "question": "What about dynamics and pedal?",
+      "answer": "The MIDI carries notes and rhythm. Pedal markings and dynamics are not read into the file."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Sheet Music to MIDI",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "url": "https://sheetmusictomidi.org/piano-sheet-to-midi/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does it handle both hands of a piano score?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The two staves are read as one piano part in one MIDI file."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the piano conversion free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It runs on your own device with no sign-up."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the MIDI with my digital piano?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It is a standard MIDI file that loads into digital pianos and DAWs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What about dynamics and pedal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The MIDI carries notes and rhythm; pedal and dynamics are not read into the file."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

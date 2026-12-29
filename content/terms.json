@@ -1,44 +1,40 @@
 {
-  "title": "Terms of Service – Sheet Music to MIDI",
-  "description": "The terms for using Sheet Music to MIDI: use only scores you have the rights to, paid plans billed via Stripe, refunds under the refund policy.",
-  "h1": "Terms of service",
-  "heroText": "These terms cover use of sheetmusictomidi.org. By using the site you accept them.",
+  "title": "Sheet Music to MIDI - Terms of Service",
+  "description": "The rules for using Sheet Music to MIDI: what you may upload, what you may do with the MIDI and MusicXML you get back, and how subscriptions work.",
+  "h1": "Terms of Service",
+  "heroText": "",
   "ctas": [],
   "sections": [
     {
+      "id": "what-you-may-upload",
+      "title": "What you may upload",
+      "body": "Upload only sheet music you have the right to convert. If a score is under copyright, clearing it for your use is your responsibility with the rights holder. We do not check the music you send, and we do not publish anything you upload."
+    },
+    {
+      "id": "what-you-get",
+      "title": "What you get and what you may do with it",
+      "body": "The tool returns a MIDI file and a MusicXML file of the notes it recognised. Those files are yours to use: open the MusicXML in your notation software, edit the MIDI in a sequencer, or play both back. Recognition is automatic, so check the result against the printed page before you rely on it, especially dense passages where the detected time signature or note count may need correcting by hand.",
+      "items": [
+        {
+          "title": "Accuracy",
+          "body": "The service is provided as is. We aim for accurate recognition of clear printed scores, but no automatic transcription is perfect, and results on handwriting or low-quality scans will vary."
+        }
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "title": "Subscriptions and page allowances",
+      "body": "Paid plans are described on the pricing page, and the refund policy explains cancelling. Your plan's page allowance resets at the start of each billing period and unused pages do not carry over."
+    },
+    {
       "id": "acceptable-use",
       "title": "Acceptable use",
-      "body": "Convert only sheet music you have the right to use. The site stores nothing you upload, but the responsibility for having the rights to a score stays with you. Do not use the service to infringe anyone's copyright."
+      "body": "Do not use the service to break the law, to attack the site, or to resell bulk conversion as if it were your own product. We may stop accounts that abuse the service."
     },
     {
-      "id": "paid-plans",
-      "title": "Paid plans and billing",
-      "body": "Pro, Studio and the 10-Page Pack are sold through Stripe, which handles the payment. Current prices, allowances and limits are listed on the [pricing page](/pricing/). Subscriptions renew per their billing period until cancelled, and cancelling stops the next charge."
-    },
-    {
-      "id": "refunds",
-      "title": "Refunds and cancellation",
-      "body": "Refunds follow the [refund and cancellation policy](/refund-policy/), which states when a refund is given and how to request one."
-    },
-    {
-      "id": "no-affiliation",
-      "title": "Independence",
-      "body": "Sheet Music to MIDI is an independent site and is not affiliated with, endorsed by or connected to MuseScore, Sibelius, Dorico, Finale, Soundslice, ScanScore or any other notation product named on this site. Their names are used to describe file compatibility and alternatives, not to claim their backing."
-    },
-    {
-      "id": "liability",
-      "title": "No warranty",
-      "body": "The service is provided as is. Recognition results can contain errors; the playback exists so they can be checked before use. The site is not liable for losses caused by an incorrect conversion or by reliance on one."
+      "id": "about-this-service",
+      "title": "About this service",
+      "body": "Sheet Music to MIDI is an independent site run by its owner. It is not affiliated with, endorsed by, or connected to MuseScore or any other notation software publisher; those names appear only to describe how to import MusicXML into tools you already use."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Terms of Service – Sheet Music to MIDI",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Sheet Music to MIDI",
-      "url": "https://sheetmusictomidi.org/"
-    }
-  }
+  ]
 }

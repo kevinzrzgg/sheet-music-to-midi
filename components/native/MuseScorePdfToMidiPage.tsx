@@ -102,33 +102,28 @@ export default function MuseScorePdfToMidiPage({ content, config, route }: Nativ
           </div>
         </section>
 
-        {sections.slice(0, sections.length - 1).map((section) =>
-          section.id === "faq" ? (
-            <Section
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              lead={section.body ? Md({ text: section.body }) : undefined}
-            >
-              <Faq
-                items={faq.map((entry: MsFaqEntry) => ({
-                  key: entry.question,
-                  question: entry.question,
-                  answer: entry.answer,
-                }))}
-              />
-            </Section>
-          ) : (
-            <Section
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              lead={section.body ? Md({ text: section.body }) : undefined}
-            >
-              <SectionBody section={section} />
-            </Section>
-          ),
-        )}
+        {sections.slice(0, sections.length - 1).map((section) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? Md({ text: section.body }) : undefined}
+          >
+            <SectionBody section={section} />
+          </Section>
+        ))}
+
+        {faq.length ? (
+          <Section id="faq" title="Questions about MuseScore PDF to MIDI">
+            <Faq
+              items={faq.map((entry: MsFaqEntry) => ({
+                key: entry.question,
+                question: entry.question,
+                answer: entry.answer,
+              }))}
+            />
+          </Section>
+        ) : null}
 
         <Closing
           id={closing?.id ?? "convert-now"}

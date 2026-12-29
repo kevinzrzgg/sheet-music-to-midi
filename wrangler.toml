@@ -56,7 +56,6 @@ WAFFO_PRICE_PRO = "PROD_59x9ps7HexyBwZwbyrKc3L"
 WAFFO_PRICE_PRO_ANNUAL = "PROD_0bowYLfLVuDA3yLFIBIs1f"
 WAFFO_PRICE_STUDIO = "PROD_06OfljnyyIBGzCiclgJAEX"
 WAFFO_PRICE_STUDIO_ANNUAL = "PROD_196OdFrJVUG7sRRUXazOPP"
-WAFFO_PRICE_PACK_10 = "PROD_0NEkYMkwV3IuXPprOy5vTZ"
 # Waffo promotion code for the Pro intro ($1.00 for the first month, then
 # $9.00); the same code is set in the production block.
 WAFFO_INTRO_PROMO = "PROFIRST9"
@@ -94,7 +93,6 @@ WAFFO_PRICE_PRO = "PROD_59x9ps7HexyBwZwbyrKc3L"
 WAFFO_PRICE_PRO_ANNUAL = "PROD_0bowYLfLVuDA3yLFIBIs1f"
 WAFFO_PRICE_STUDIO = "PROD_06OfljnyyIBGzCiclgJAEX"
 WAFFO_PRICE_STUDIO_ANNUAL = "PROD_196OdFrJVUG7sRRUXazOPP"
-WAFFO_PRICE_PACK_10 = "PROD_0NEkYMkwV3IuXPprOy5vTZ"
 # Waffo live promotion code for the Pro intro ($1.00 for the first month, then
 # $9.00).
 WAFFO_INTRO_PROMO = "SMTINTRO1"

@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section, Cards, Faq, Closing } from "@/components/Layout";
+import { HeroTool, Section, Points, Cards, Faq, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -15,6 +15,7 @@ type ToolContent = {
     id: string;
     title?: string;
     body?: string;
+    steps?: { title: string; body: string }[];
     items?: { title: string; body: string }[];
   }[];
   faq?: { question: string; answer: string }[];
@@ -39,8 +40,7 @@ function longDate(iso?: string): { dateTime: string; label: string } | null {
 export default function SheetMusicScannerPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
-  const byId = new Map(sections.map((section) => [section.id, section]));
-  const closing = byId.get("closing");
+  const closing = sections.length ? sections[sections.length - 1] : undefined;
   const faq = page.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
   const updated = longDate(route?.lastModified);
@@ -53,8 +53,7 @@ export default function SheetMusicScannerPage({ content, config, route }: Native
           <ConvertTool strings={strings} />
         </HeroTool>
 
-        {sections.map((section) => {
-          if (section.id === "closing") return null;
+        {sections.slice(0, -1).map((section) => {
           return (
             <Section
               key={section.id}
@@ -62,6 +61,12 @@ export default function SheetMusicScannerPage({ content, config, route }: Native
               title={section.title}
               lead={section.body ? <Md text={section.body} /> : undefined}
             >
+              {section.steps?.length ? (
+                <Points
+                  ordered
+                  items={section.steps.map((step) => ({ key: step.title, title: step.title, text: <Md text={step.body} /> }))}
+                />
+              ) : null}
               {section.items?.length ? (
                 <Cards className="cards-2up">
                   {section.items.map((item) => (

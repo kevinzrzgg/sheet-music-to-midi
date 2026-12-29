@@ -16,6 +16,8 @@ const primary = {
   navPricing: "Pricing",
   menuOpen: "Open menu",
   menuClose: "Close menu",
+  navTools: "Tools",
+  navMenu: "Menu",
 
   // Tool: input
   toolChooseLabel: "Drop printed sheet music here",
@@ -24,18 +26,18 @@ const primary = {
   toolFormats: "PNG · JPG · HEIC · TIFF · WebP · PDF",
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
-  toolSample: "Load demo page",
+  toolSample: "Load a demo page",
   toolSampleOutput: "Demo output: 43 notes in C major, 4/4 — a staff preview with each note listed, plus MIDI and MusicXML downloads, all read in this browser.",
   toolRemove: "Remove file",
 
   // Tool: primary action states
-  toolStartIdle: "Add a page to convert",
+  toolStartIdle: "Choose a file first",
   toolStartReady: "Convert my sheet music",
   toolStartWorking: "Reading the notation…",
   toolStartAriaIdle: "Add a page of sheet music to convert",
 
   // Play tool (smt-play): same engine, the page's own verb
-  toolPlayStartIdle: "Add a page to play",
+  toolPlayStartIdle: "Choose a file first",
   toolPlayNoAudio: "This browser can't synthesize audio, so the preview can't play here. The MIDI and MusicXML downloads still work.",
   toolDownloadStarted: "Download started. Check your downloads folder if the file does not appear.",
   toolDownloadNeedsPages: "This download needs more pages than you have left. Get Pro, or wait until your free pages reset.",
@@ -63,7 +65,7 @@ const primary = {
   toolDownloadXml: "Download MusicXML",
   toolReset: "Change file",
   toolQuotaLeft: "{n} of {m} free pages left this month",
-  toolQuotaStatic: "Free plan: {n} pages a month, no sign-up — full MIDI and MusicXML.",
+  toolQuotaStatic: "Free on your own device: {n} pages a month, with full preview, MIDI and MusicXML download — no sign-up. Need more? Pro is 50 pages a month for $9.",
   toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
   toolCheckHeading: "Check the notes",
   toolCheckHint: "Each row is one recognized note, in the order it plays. Click a row to hear that note before you download.",
@@ -84,15 +86,15 @@ const primary = {
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
   toolErrorQuota: "You have used all {n} free pages this month.",
-  toolUpgradeCta: "Get Pro — $1 first month, then $9/month",
-  toolUpgradeTitle: "Keep converting — Pro is $1 your first month, then $9/month",
+  toolUpgradeCta: "Get Pro — $9/month",
+  toolUpgradeTitle: "Keep converting — Pro is 50 pages a month for $9",
   toolFreeWorkaround: "Free stays free: 3 pages a month, full MIDI and MusicXML, no sign-up.",
   toolRetry: "Try again",
-  toolUpgradeTerms: "then $9/month",
+  toolUpgradeTerms: "$9 a month, cancel anytime",
   toolProBulletBatch: "Long songbooks — up to 10 pages per file",
   toolProBulletPages: "50 pages a month — the free tier is 3",
   toolProBulletLibrary: "Saved score library — your conversions kept in one place",
-  toolUpgradeCompare: "Get Pro — $1 first month, then $9/month · Studio $19/mo, save $38 a year billed annually — see all plans",
+  toolUpgradeCompare: "Pro $9/mo · Studio $19/mo, save $38 a year billed annually — see all plans",
   toolQuotaWorkaround: "Your result below stays downloadable — wait for the free pages to reset at the start of next month, or get Pro to keep converting now.",
   toolLimitPagesTitle: "This month's {n} free pages are used up — your file came through fine",
   toolLimitBatchTitle: "The free plan converts one page at a time.",
@@ -155,18 +157,16 @@ export function formatPrice(amount: number, currency: string, language: string):
 
 // The pricing contract, in the words the cards and buttons render. Every
 // figure here is the contract's: the checkout charges exactly these amounts.
-// Pro carries the entry offer ($1 first month, then $9/month); the annual
-// plans are billed once a year at their equivalent monthly figure.
+// Subscription only — no one-off credit pack and no intro price (the pricing
+// contract monetization/1.3 omits both; the free tier covers occasional use).
+// The annual plans are billed once a year at their equivalent monthly figure,
+// with the saving stated beside it.
 export const billingLabels = {
-  pack: "Credit pack",
-  packs: [
-    { id: "pack-10", pages: "10-page pack", price: "$6", terms: "One-time purchase. 10 pages, never expires.", cta: "Pay $6 for 10 pages" },
-  ],
   cycles: {
     pro: {
       // The annual rate and its saving live once, on the annual variant, where
       // the Monthly | Annual switch puts the visitor for that decision.
-      monthly: { plan: "pro", now: "$1", old: "$9", terms: "First month for new customers, then $9/month", cta: "Start Pro — $1 first month", className: "btn-primary" },
+      monthly: { plan: "pro", now: "$9", terms: "per month — 50 cloud pages a month, up to 10 pages per file", cta: "Get Pro — $9/month", className: "btn-primary" },
       annual: { plan: "pro-annual", now: "$7.50", terms: "per month, billed $90 a year", save: "Save $18 compared to paying monthly", cta: "Get Pro annual — $90/year", className: "btn-primary" },
     },
     studio: {

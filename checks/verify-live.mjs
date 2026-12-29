@@ -5,7 +5,7 @@
 //
 // Chromium run: the tools' real fixture job first (SHIPSITE_FIXTURES), then the
 // sample flow with every control driven (file, convert, play/pause, seek, note
-// check, both downloads, reset), pricing cycles + pack checkout links, contact
+// check, both downloads, reset), pricing cycles + paid-plan checkout links, contact
 // submit, header menu, footer links, the 1440x900 first-screen rule, and the
 // whole core flow again on a 390x844 phone context without WebGPU. Every page
 // is measured for horizontal overflow. WebKit run: every page loads, the tool
@@ -197,15 +197,16 @@ async function overflowAll(context, tag, width = 390) {
 async function pricingChecks(page) {
   await page.goto(`${BASE}/pricing/`, { waitUntil: "load", timeout: 60000 });
   const cards = await page.locator(".plan-card").count();
-  mark("pricing 4 cards", cards === 4, `${cards} plan cards`);
-  const packCard = page.locator(".pack-card");
-  mark("pricing pack pay button", (await packCard.locator("a[data-shipsite-checkout]").count()) >= 1,
-    "credit pack carries a checkout link");
-  // Pack size switch: pick pack-40, the card's checkout link follows.
-  await packCard.locator('[data-shipsite-plan-option][data-product="pack-40"]').click();
-  const packHref = await packCard.locator("a[data-shipsite-checkout]").first().getAttribute("href");
-  mark("pricing pack switch", packHref?.includes("plan=pack-40") ?? false, `href=${packHref}`);
-  // Pro cycle switch: annual shows the annual variant, monthly the intro monthly.
+  mark("pricing 3 cards", cards === 3, `${cards} plan cards (subscriptions only)`);
+  // Studio card: present, and carries its own checkout link.
+  const studio = page.locator(".plan-card", { has: page.locator('h3:text("Studio")') }).first();
+  const studioOk = (await studio.count()) === 1 && (await studio.locator('a[data-shipsite-checkout="studio"]').count()) === 1;
+  mark("pricing studio card", studioOk, "studio card carries its own checkout link");
+  // The comparison table states Studio's real monthly and annual numbers.
+  const tableText = await page.locator("table").evaluateAll((ts) => ts.map((t) => t.textContent ?? "").join(" "));
+  mark("pricing studio table", tableText.includes("$19/mo") && tableText.includes("$190/yr ($15.83/mo)"),
+    "comparison table carries Studio's prices");
+  // Pro cycle switch: annual shows the annual variant, monthly the monthly.
   const pro = page.locator(".plan-card", { has: page.locator('h3:text("Pro")') }).first();
   await pro.locator('.plan-cycle-btn:text("Annual")').click();
   const annualVisible = await pro.locator('[data-shipsite-plan-option][data-product="pro-annual"]').isVisible();
@@ -331,13 +332,24 @@ async function phonePass(browser) {
   try {
     const { noteCount } = await toolFlow(page, "phone", { withPlayback: true });
     mark("phone core flow", true, `notes=${noteCount}`);
-    const pay = await page.evaluate(() => {
-      const el = document.querySelector('.pack-card a[data-shipsite-checkout]');
+    // The paid entry is visible on the phone without scrolling: the tool's
+    // after-result offer card when it shows, else the pricing page's Pro card.
+    let pay = await page.evaluate(() => {
+      const el = document.querySelector('[data-shipsite-paywall] a[data-shipsite-checkout]');
       if (!el) return "missing";
       const r = el.getBoundingClientRect();
       return r.bottom > 0 && r.top < window.innerHeight ? "visible" : "off-screen";
     });
-    mark("phone pack pay button", pay === "visible", pay);
+    if (pay !== "visible") {
+      await page.goto(`${BASE}/pricing/`, { waitUntil: "load", timeout: 60000 });
+      pay = await page.evaluate(() => {
+        const el = document.querySelector('.plan-card a[data-shipsite-checkout="pro"]');
+        if (!el) return "missing-pro";
+        const r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight ? "visible-pricing" : "off-screen-pricing";
+      });
+    }
+    mark("phone paid entry visible", pay.startsWith("visible"), pay);
   } catch (err) {
     mark("phone core flow", false, String(err).slice(0, 140));
   }

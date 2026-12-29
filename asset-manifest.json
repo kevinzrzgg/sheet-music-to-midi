@@ -4,16 +4,17 @@
     "/images/scoring-a-page.png",
     "/images/vision-manifest.json",
     "/images/worn-photocopy.png",
-    "/images/entities/plan-free.svg",
-    "/images/entities/plan-pro.svg",
-    "/images/entities/plan-studio.svg",
-    "/images/entities/plan-pack10.svg",
-    "/images/entities/stm-self.svg",
-    "/images/entities/soundslice.svg",
-    "/images/entities/scanscore.svg",
-    "/images/entities/songscription.svg",
-    "/images/entities/format-musicxml.svg",
-    "/images/entities/format-midi.svg"
+    "/images/entities/cloud-pages-per-month.svg",
+    "/images/entities/monthly-price.svg",
+    "/images/entities/yearly-price.svg",
+    "/images/entities/where-the-conversion-runs.svg",
+    "/images/entities/account-needed.svg",
+    "/images/entities/midi-and-musicxml-output.svg",
+    "/images/entities/playback-check.svg",
+    "/images/entities/plan-pro-monthly.svg",
+    "/images/entities/plan-pro-yearly.svg",
+    "/images/entities/plan-studio-monthly.svg",
+    "/images/entities/plan-studio-yearly.svg"
   ],
   "missing": []
 }

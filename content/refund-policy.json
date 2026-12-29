@@ -1,45 +1,119 @@
 {
-  "title": "Sheet Music to MIDI – Refund & Cancellation Policy",
-  "description": "How to cancel a Sheet Music to MIDI plan, what happens to your credits, and how to request a refund.",
-  "h1": "Refund & cancellation policy",
-  "heroText": "This page explains how to cancel a paid plan and how refunds work at Sheet Music to MIDI. It sits beside the prices on the pricing page so you know what you are committing to before you buy.",
-  "ctas": [
-    {
-      "label": "Request a refund",
-      "href": "/refund/",
-      "primary": true
-    }
-  ],
+  "title": "Sheet Music to MIDI - Refund & Cancellation Policy",
+  "description": "How cancelling a Pro or Studio plan works, what happens to your page allowance, and how to request a refund.",
+  "h1": "Refund & Cancellation Policy",
+  "heroText": "",
+  "ctas": [],
   "sections": [
     {
       "id": "cancelling",
       "title": "Cancelling a plan",
-      "body": "Monthly and yearly plans can be cancelled at any time from your account settings. Cancelling stops the next renewal charge; your plan stays active until the end of the period you have already paid for, and nothing is charged after that."
+      "body": "You can cancel your Pro or Studio subscription at any time from your account. Cancellation stops the next charge; your plan stays active until the end of the period you already paid for.",
+      "items": [
+        {
+          "title": "What cancellation does",
+          "body": "Your card is not charged again. The pages that came with your plan remain usable until the period ends."
+        },
+        {
+          "title": "What cancellation does not do",
+          "body": "It does not refund the current period and it does not move unused pages into the next month. Unused page allowance expires with the period."
+        }
+      ]
     },
     {
-      "id": "plans-and-packs",
-      "title": "Plans and the one-time pack",
-      "body": "Pro costs $9 a month (or $90 a year) and Studio costs $19 a month (or $190 a year). New Pro customers pay $1 for their first month, then $9 a month. The 10-Page Pack costs $6 once and never renews."
+      "id": "plans-and-billing",
+      "title": "Plans and billing",
+      "body": "All paid plans renew automatically until cancelled. The current prices are on the pricing page.",
+      "table": {
+        "caption": "Paid plans and billing periods",
+        "columns": [
+          "Plan",
+          "Price",
+          "Billing period",
+          "Pages per month"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Pro",
+              "$9",
+              "monthly",
+              "50 pages"
+            ],
+            "status": "working",
+            "recordKey": "plan-pro-monthly",
+            "observedAt": "2026-12-29"
+          },
+          {
+            "cells": [
+              "Pro",
+              "$90",
+              "yearly",
+              "50 pages"
+            ],
+            "status": "working",
+            "recordKey": "plan-pro-yearly",
+            "observedAt": "2026-12-29"
+          },
+          {
+            "cells": [
+              "Studio",
+              "$19",
+              "monthly",
+              "200 pages"
+            ],
+            "status": "working",
+            "recordKey": "plan-studio-monthly",
+            "observedAt": "2026-12-29"
+          },
+          {
+            "cells": [
+              "Studio",
+              "$190",
+              "yearly",
+              "200 pages"
+            ],
+            "status": "working",
+            "recordKey": "plan-studio-yearly",
+            "observedAt": "2026-12-29"
+          }
+        ],
+        "lastCheckedAt": "2026-12-29"
+      }
     },
     {
-      "id": "refunds",
-      "title": "Refunds",
-      "body": "If the converter did not work for you, tell us through the refund request form within 14 days of the charge, with the order date and what went wrong. We review each case and refund where the product did not deliver what the pricing page describes. Where a refund is approved, it is returned through the original payment method."
+      "id": "when-we-refund",
+      "title": "When we refund",
+      "body": "We handle refund requests case by case. Tell us what went wrong and we will look at it: a charge you did not expect, a tool that failed on every page you tried, or a duplicate payment. We do not refund simply because a month's allowance ran out.",
+      "items": [
+        {
+          "title": "How to ask",
+          "body": "Use the form on the refund request page. We read every request and reply by email to the address on your account."
+        },
+        {
+          "title": "What helps us decide",
+          "body": "The email you paid with, the date of the charge, and a short note on what failed or surprised you. With that we can usually answer within a few working days."
+        }
+      ]
     },
     {
-      "id": "questions",
-      "title": "Questions first",
-      "body": "If you are unsure whether a plan fits, write to us through the contact page form before you buy. Tell us what you are converting and how often; we will tell you straight which plan covers it."
+      "id": "free-use",
+      "title": "Free use and refunds",
+      "body": "There is nothing to refund on the free path: it runs in your browser on your own device and costs nothing. The converter that turns a printed page into a MIDI file there never reaches a payment step."
     }
   ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Refund & cancellation policy",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Sheet Music to MIDI",
-      "url": "https://sheetmusictomidi.org/"
+  "faq": [
+    {
+      "question": "Does cancelling refund the current month?",
+      "answer": "No. Cancelling stops the next charge and keeps the plan active until the paid period ends. If a charge was made in error, ask for a refund through the refund request page instead."
+    },
+    {
+      "question": "Do unused pages carry over after renewal?",
+      "answer": "No. A plan's page allowance resets at the start of each billing period, and pages left unused in the old period are not moved into the new one."
+    },
+    {
+      "question": "How long does a refund take to arrive?",
+      "answer": "If a refund is granted, it goes back through the payment provider to the card that was charged. How quickly it appears depends on your bank, usually a few working days."
     }
-  }
+  ]
 }

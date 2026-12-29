@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { Section, Points, Cards, Closing, Faq } from "@/components/Layout";
+import { Section, Cards, Closing, Faq } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -14,36 +14,16 @@ type FaqEntry = NonNullable<NativeRouteProps["content"]["faq"]>[number];
 function SectionBody({ section }: { section: HomeSection }) {
   if (section.id === "how-it-works") {
     return (
-      <div className="ss-how-row">
-        <Points
-          ordered
-          items={(section.steps ?? []).map((s) => ({ title: s.title, text: Md({ text: s.body }) }))}
-        />
-        <figure className="ss-sample-figure ss-how-media">
-          <picture>
-            <source
-              type="image/avif"
-              srcSet="/images/derived/scoring-a-page.w480.avif 480w, /images/derived/scoring-a-page.w960.avif 960w, /images/derived/scoring-a-page.w1440.avif 1440w"
-              sizes="(min-width: 720px) 420px, 90vw"
-            />
-            <source
-              type="image/webp"
-              srcSet="/images/derived/scoring-a-page.w480.webp 480w, /images/derived/scoring-a-page.w960.webp 960w, /images/derived/scoring-a-page.w1440.webp 1440w"
-              sizes="(min-width: 720px) 420px, 90vw"
-            />
-            <img
-              src="/images/scoring-a-page.png"
-              alt="A keyboard player with printed sheet music on the stand and a phone mounted to photograph it"
-              width={1880}
-              height={1253}
-              loading="lazy"
-            />
-          </picture>
-          <figcaption>
-            Printed scores like this one convert in a few seconds on the page. Photo: Tima Miroshnichenko via Pexels.
-          </figcaption>
-        </figure>
-      </div>
+      <ol className="ss-steps-grid">
+        {(section.steps ?? []).map((s) => (
+          <li key={s.title}>
+            <h3>{s.title}</h3>
+            <p>
+              <Md text={s.body} />
+            </p>
+          </li>
+        ))}
+      </ol>
     );
   }
   if (section.table?.columns?.length) {
@@ -74,7 +54,7 @@ function SectionBody({ section }: { section: HomeSection }) {
   }
   if (section.items?.length) {
     return (
-      <Cards className="cards-2up">
+      <Cards>
         {section.items.map((item) => (
           <article key={item.title}>
             <h3>{item.title}</h3>
@@ -114,27 +94,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           </div>
         </section>
 
-        {sections.slice(0, sections.length - 1).map((section) =>
-          section.id === "faq" ? (
-            <Section
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              lead={section.body ? Md({ text: section.body }) : undefined}
-            >
-              <Faq items={faq.map((entry: FaqEntry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
-            </Section>
-          ) : (
-            <Section
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              lead={section.body ? Md({ text: section.body }) : undefined}
-            >
-              <SectionBody section={section} />
-            </Section>
-          ),
-        )}
+        {sections.slice(0, sections.length - 1).map((section) => (
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            lead={section.body ? Md({ text: section.body }) : undefined}
+          >
+            <SectionBody section={section} />
+          </Section>
+        ))}
 
         <Closing
           id={closing?.id ?? "convert-now"}
@@ -144,6 +113,18 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <a className="ss-closing-link" href="#tool">{primaryCta?.label ?? "Convert my sheet music"}</a>
           }
         />
+
+        {faq.length > 0 ? (
+          <Section id="faq" title="Frequently asked questions">
+            <Faq
+              items={faq.map((entry: FaqEntry) => ({
+                key: entry.question,
+                question: entry.question,
+                answer: entry.answer,
+              }))}
+            />
+          </Section>
+        ) : null}
 
         <p className="page-updated">
           Last updated <time dateTime="2026-12-22">22 December 2026</time>
