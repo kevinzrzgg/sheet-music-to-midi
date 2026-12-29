@@ -32,11 +32,6 @@ export const PLANS = {
     pages_limit: 200, max_pdf_pages_per_file: 30, batch_max: 1, library_autosave: true,
     priority_support: true, midi_download: true, musicxml_download: true, commercial_license: true,
   },
-  "pack-10": {
-    id: "pack-10", tier: "pack-10", name: "Page pack · 10 pages", price_usd: 6, period: "onetime",
-    pages_limit: 10, max_pdf_pages_per_file: 1, batch_max: 1, one_time: true,
-    midi_download: true, musicxml_download: true,
-  },
 };
 
 const PRICE_VAR = {
@@ -44,7 +39,6 @@ const PRICE_VAR = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
-  "pack-10": "WAFFO_PRICE_PACK_10",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The

@@ -8,11 +8,6 @@
       "label": "Convert my MuseScore PDF now",
       "href": "/pdf-to-midi/",
       "primary": true
-    },
-    {
-      "label": "Read what MusicXML is",
-      "href": "/what-is-musicxml/",
-      "primary": false
     }
   ],
   "sections": [

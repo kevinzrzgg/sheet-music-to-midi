@@ -1,7 +1,7 @@
 {
   "contract": "shipsite.backend-manifest.v1",
   "backendMode": "WORKER_REQUIRED",
-  "authEnabled": false,
+  "authEnabled": true,
   "routes": [
     { "method": "GET", "path": "/api/health", "implementation": "handler", "responseKeys": ["ok"] },
     {
@@ -14,6 +14,9 @@
     },
     { "method": "GET", "path": "/api/library", "implementation": "handler", "responseKeys": ["items"] },
     { "method": "POST", "path": "/api/library/save", "implementation": "handler", "responseKeys": ["id", "created_at"] },
+    { "method": "POST", "path": "/api/quota/consume", "implementation": "handler", "responseKeys": ["ok", "pages_used", "pages_limit", "pages_remaining", "limit_reached"] },
+    { "method": "POST", "path": "/api/convert/cloud", "implementation": "handler", "responseKeys": ["job_id", "status", "pages_remaining"] },
+    { "method": "GET", "path": "/api/convert/cloud", "implementation": "handler", "responseKeys": ["job_id", "status", "pages", "pages_remaining"] },
     { "method": "GET", "path": "/api/auth/config", "implementation": "handler", "responseKeys": ["sign_in_ready"] },
     { "method": "GET", "path": "/api/auth/google/start", "implementation": "handler" },
     { "method": "GET", "path": "/api/auth/google/callback", "implementation": "handler" },

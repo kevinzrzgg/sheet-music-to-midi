@@ -1,19 +1,25 @@
 {
-  "title": "Sheet Music to MIDI - Request a Refund",
-  "description": "Ask for a refund of a Pro or Studio charge: what to include in your request and how it is handled.",
-  "h1": "Request a Refund",
-  "heroText": "",
+  "title": "Refund Policy — Sheet Music to MIDI",
+  "description": "Refund Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "before-you-write",
-      "title": "Before you write",
-      "body": "Read the refund policy first. It explains when a charge is refunded and what cancelling does to your page allowance. If your case matches what it describes, send the request through the message form on this page. A request we can act on carries three things: the email address you paid with, the approximate date of the payment and which plan it was, and one or two sentences on what went wrong, for example a duplicate charge or a tool that failed on every page you tried."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "what-happens-next",
-      "title": "What happens next",
-      "body": "We review each request individually and reply to the email on your account. If a refund is granted, it goes back through the payment provider to the card that was charged; how fast it lands depends on your bank, not on us."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "dateModified": "2026-12-29"
+  }
 }
