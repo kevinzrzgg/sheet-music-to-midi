@@ -14,7 +14,8 @@
       "href": "/pricing/",
       "primary": true,
       "action": "checkout",
-      "product": "pro"
+      "product": "pro",
+      "provider": "stripe"
     }
   ],
   "sections": [
@@ -53,31 +54,27 @@
             "cells": [
               "Cloud pages per month",
               "0",
-              "50",
-              "200"
+              "50"
             ]
           },
           {
             "cells": [
               "Monthly price",
               "$0",
-              "$9/mo",
-              "$19/mo"
+              "$9/mo"
             ]
           },
           {
             "cells": [
               "Yearly price",
               "$0",
-              "$90/yr ($7.50/mo)",
-              "$190/yr ($15.83/mo)"
+              "$90/yr ($7.50/mo)"
             ]
           },
           {
             "cells": [
               "Where the conversion runs",
               "Your device",
-              "Our server",
               "Our server"
             ]
           },
@@ -85,7 +82,6 @@
             "cells": [
               "Account needed",
               "No",
-              "Yes",
               "Yes"
             ]
           },
@@ -93,14 +89,12 @@
             "cells": [
               "MIDI and MusicXML output",
               "Yes",
-              "Yes",
               "Yes"
             ]
           },
           {
             "cells": [
               "Playback check",
-              "Yes",
               "Yes",
               "Yes"
             ]

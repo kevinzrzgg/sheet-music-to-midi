@@ -4,8 +4,8 @@
   "description": "Turn printed sheet music into MIDI and MusicXML in your browser. Hear it back, check it, download both files. Free for 3 pages, no sign-up.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f0f2ef",
-  "theme_color": "#f0f2ef",
+  "background_color": "#e9b23a",
+  "theme_color": "#e9b23a",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -1,25 +1,34 @@
 {
-  "title": "Cookie Policy — Sheet Music to MIDI",
-  "description": "Cookie Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "title": "Sheet Music to MIDI - Cookie Policy",
+  "description": "Which cookies Sheet Music to MIDI sets: what keeps you signed in, what Stripe sets during checkout, and what we do not use cookies for.",
   "h1": "Cookie Policy",
-  "heroText": "This page states the cookie policy for Sheet Music to MIDI. Practices change only after this page is updated.",
+  "heroText": "",
   "ctas": [],
   "sections": [
     {
-      "id": "cookies",
-      "title": "Cookies",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "which-cookies",
+      "title": "Which cookies this site sets",
+      "body": "We keep cookies to the minimum the site needs to work.",
+      "items": [
+        {
+          "title": "Essential cookies",
+          "body": "A cookie that keeps you signed in after you buy a plan, and one that remembers security state during checkout. Without them the paid features cannot work."
+        },
+        {
+          "title": "Payment provider cookies",
+          "body": "During checkout Stripe may set cookies to prevent fraud. These are covered by Stripe's own policies, and we do not use them for anything else."
+        }
+      ]
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "what-we-do-not-do",
+      "title": "What we do not do",
+      "body": "No advertising cookies, no cross-site trackers, no profiling. We do not sell or share browsing behaviour. Your conversions happen in your browser or on our server for the job alone; they are not logged against advertising identifiers."
+    },
+    {
+      "id": "managing-cookies",
+      "title": "Managing cookies",
+      "body": "You can clear or block cookies in your browser settings at any time. Blocking essential cookies will sign you out and may stop a purchase from completing; the free converter works without any cookie at all."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Cookie Policy",
-    "dateModified": "2026-12-29"
-  }
+  ]
 }
