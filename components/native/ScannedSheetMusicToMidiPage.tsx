@@ -2,6 +2,7 @@ import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Section, Points, Faq } from "@/components/Layout";
 import { Md } from "./Md";
+import RelatedPages from "./RelatedPages";
 
 const PATH = "/scanned-sheet-music-to-midi/";
 
@@ -121,6 +122,14 @@ export default function ScannedSheetMusicToMidiPage({ content, config, route }: 
             <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
+
+        <RelatedPages
+          label="Related pages"
+          links={[
+            { label: "Melody Scanner", href: "/melody-scanner/" },
+            { label: "Sheet music scanner", href: "/sheet-music-scanner/" },
+          ]}
+        />
 
         <p className="ss-container ss-cta-row">
           <a className="btn-primary" href="/sheet-music-scanner/">Convert a scan now</a>

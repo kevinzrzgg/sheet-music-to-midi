@@ -2,6 +2,8 @@ import type { NativeRouteProps } from "./registry";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { Section, Cards, Closing, Faq } from "@/components/Layout";
 import { Md } from "./Md";
+import RelatedPages from "./RelatedPages";
+import { uiStringsFor } from "@/lib/ui-strings";
 
 type GuideSection = NativeRouteProps["content"]["sections"][number];
 type GuideFaq = NonNullable<NativeRouteProps["content"]["faq"]>[number];
@@ -81,6 +83,9 @@ export default function SheetMusicRecognitionPage({ content, config, route }: Na
   const closing = sections[sections.length - 1];
   const body = sections.filter((section) => section.id !== "faq" && section !== closing);
   const updated = longDate(route?.lastModified);
+  const strings = uiStringsFor(config.language ?? "en");
+  const navLabelFor = (path: string) =>
+    config.routes?.find((r) => r.path === path)?.navLabel ?? path;
   const primary = content.ctas?.find((cta) => cta.primary) ?? content.ctas?.[0];
 
   return (
@@ -124,6 +129,14 @@ export default function SheetMusicRecognitionPage({ content, config, route }: Na
             />
           </Section>
         ) : null}
+
+        <RelatedPages
+          label={strings.relatedPages}
+          links={[
+            { label: navLabelFor("/melody-scanner/"), href: "/melody-scanner/" },
+            { label: navLabelFor("/sheet-music-scanner/"), href: "/sheet-music-scanner/" },
+          ]}
+        />
 
         {primary && closing ? (
           <Closing

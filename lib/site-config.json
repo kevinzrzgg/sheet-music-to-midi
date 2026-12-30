@@ -492,6 +492,17 @@
       "copyContractRef": "copy:2c95bd707f3193bdc9df5f967ae04c84693cdea41ac4d87eb07d8e75cead2902",
       "verdict": "not_applicable",
       "lastModified": "2026-12-29"
+    },
+    {
+      "path": "/melody-scanner/",
+      "contentKey": "melody-scanner",
+      "role": "tool_adjacent",
+      "title": "Melody Scanner – Scan a Printed Melody in Your Browser",
+      "description": "Scan a printed melody from a photo or PDF and hear the notes play back in your browser. The scan runs on your device — hand your melody to the scanner.",
+      "index": true,
+      "navLabel": "Melody Scanner",
+      "lastModified": "2026-12-30",
+      "canonical": "/melody-scanner/"
     }
   ],
   "nav": [
@@ -504,7 +515,29 @@
       "href": "/pricing/"
     }
   ],
-  "navGroups": [],
+  "navGroups": [
+    {
+      "label": "Tools",
+      "items": [
+        {
+          "label": "PDF to MIDI",
+          "href": "/pdf-to-midi/"
+        },
+        {
+          "label": "PDF to MusicXML",
+          "href": "/pdf-to-musicxml/"
+        },
+        {
+          "label": "Sheet music to sound",
+          "href": "/sheet-music-to-sound/"
+        },
+        {
+          "label": "Melody Scanner",
+          "href": "/melody-scanner/"
+        }
+      ]
+    }
+  ],
   "navMore": [],
   "design": {
     "background": "#f0f2ef",
@@ -1569,6 +1602,10 @@
         {
           "label": "Sheet music recognition",
           "href": "/sheet-music-recognition/"
+        },
+        {
+          "label": "Melody Scanner",
+          "href": "/melody-scanner/"
         }
       ]
     },

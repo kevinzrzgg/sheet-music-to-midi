@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Points, Cards, Faq, Closing } from "@/components/Layout";
 import ConvertTool from "./ConvertTool";
 import { Md } from "./Md";
+import RelatedPages from "./RelatedPages";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 /** This page's content shape: the approved copy's fields, read defensively so the
@@ -43,6 +44,8 @@ export default function SheetMusicScannerPage({ content, config, route }: Native
   const closing = sections.length ? sections[sections.length - 1] : undefined;
   const faq = page.faq ?? [];
   const strings = uiStringsFor(config.language ?? "en");
+  const navLabelFor = (path: string) =>
+    config.routes?.find((r) => r.path === path)?.navLabel ?? path;
   const updated = longDate(route?.lastModified);
 
   return (
@@ -88,6 +91,14 @@ export default function SheetMusicScannerPage({ content, config, route }: Native
             <Faq items={faq.map((entry) => ({ key: entry.question, question: entry.question, answer: entry.answer }))} />
           </Section>
         ) : null}
+
+        <RelatedPages
+          label={strings.relatedPages}
+          links={[
+            { label: navLabelFor("/melody-scanner/"), href: "/melody-scanner/" },
+            { label: navLabelFor("/scanned-sheet-music-to-midi/"), href: "/scanned-sheet-music-to-midi/" },
+          ]}
+        />
 
         {closing ? (
           <Closing

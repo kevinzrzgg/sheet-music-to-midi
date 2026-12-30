@@ -1,0 +1,68 @@
+{
+  "title": "Melody Scanner – Scan a Printed Melody in Your Browser",
+  "description": "Scan a printed melody from a photo or PDF and hear the notes play back in your browser. The scan runs on your device — hand your melody to the scanner.",
+  "h1": "Melody Scanner: Scan a Printed Melody and Hear It Play",
+  "heroText": "A melody scanner does one thing: it reads a printed melody off a photo or a PDF and turns the picture back into notes you can play. You do not install anything, and you do not enter the notes by hand — the scanner does the reading, and you get a melody you can hear.",
+  "ctas": [
+    {
+      "label": "Scan your melody",
+      "href": "/sheet-music-scanner/",
+      "primary": true
+    },
+    {
+      "label": "Convert a full score to MIDI",
+      "href": "/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How the scan works here",
+      "body": "The reading is done by the same in-browser sheet scanner this site already runs. Drop a photo or a PDF of the melody into it, and the recognition happens on your device: the file is not uploaded anywhere, because the browser itself does the work. When the scan finishes, you are looking at the melody it read."
+    },
+    {
+      "id": "example",
+      "title": "A real example: Ode to Joy",
+      "body": "We ran the live scanner on a printed copy of the opening of Ode to Joy — Beethoven's tune, public domain, short enough to check note by note. What this page shows is exactly what that run produced: the notation preview and the playable result, captured from the scanner, not redrawn by hand.",
+      "items": [
+        {
+          "title": "Why this melody",
+          "body": "It is public domain, it is one phrase long, and almost everyone knows how it goes — which makes a wrong note impossible to miss."
+        },
+        {
+          "title": "Check it yourself",
+          "body": "Play the result and follow along with any printed copy of the tune. It should match, phrase for phrase."
+        }
+      ]
+    },
+    {
+      "id": "the-result",
+      "title": "What you get back",
+      "body": "The result view shows the recognized melody as notation: the key and the time signature the scanner read, a note count, and a playhead that moves while the melody plays. The playback preview exists so you can check by ear — compare what you hear against the printed page before you trust the scan."
+    },
+    {
+      "id": "from-melody-to-midi",
+      "title": "When you need files, not just playback",
+      "body": "Hearing a melody is often the whole job. When it is not — when the melody is one line of a score you want to keep — the converter on the home page takes full sheet music and produces a MIDI file and a MusicXML file you can download and import into your own software. Same engine, same browser, bigger job."
+    },
+    {
+      "id": "scan-yours",
+      "title": "Scan your melody",
+      "body": "Have a printed melody within reach? Scan it now and hear it play."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does it read handwritten music?",
+      "answer": "The scanner reads printed notation — the kind that comes out of engraving software, method books and songbooks. Handwritten manuscripts are a different recognition problem, and the scanner does not claim to solve it."
+    },
+    {
+      "question": "Can I point it at a complete score?",
+      "answer": "A melody scan is at its best on a single line you want to hear. If what you have is a full score with several parts, the converter on the home page is the tool built for it."
+    },
+    {
+      "question": "What makes a good photo to scan?",
+      "answer": "A sharp, evenly lit, straight-on shot of the page — or the PDF itself. If you can read the notes comfortably in the picture, the scanner has what it needs."
+    }
+  ]
+}
