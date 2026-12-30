@@ -607,13 +607,20 @@ async function cloudConvertPost(request, env, db, user) {
   }
   const ent = await entitlement(db, request, user);
   const tier = ent?.tier ?? "free";
-  // Free is on-device and unmetered; the cloud lane is a paid entitlement.
+  // Free is on-device and unmetered; the cloud lane is a paid entitlement
+  // (contract: 402 no_paid_pages with the free path named).
   if (tier === "free") {
-    return err("paid_tier_required", 402, { pages_remaining: 0, tier });
+    return err("no_paid_pages", 402, {
+      detail: "Free converts on your device; Pro and Studio add cloud pages.",
+      pages_remaining: 0,
+      tier,
+    });
   }
-  // No provider yet: answer before deducting quota (owner launch item).
-  if (!env.OMR_PROVIDER_API_KEY) {
-    return err("omr_provider_not_connected", 503);
+  // The provider key is checked before any quota moves, so a missing provider
+  // never spends a page: the contract's replicate_not_connected until the
+  // owner adds REPLICATE_API_TOKEN (OMR_PROVIDER_API_KEY stays as a fallback).
+  if (!env.REPLICATE_API_TOKEN && !env.OMR_PROVIDER_API_KEY) {
+    return err("replicate_not_connected", 503);
   }
   // Spend through the metering route's own accounting so both surfaces
   // share one ledger: monthly allowance first, then pack pages.

@@ -14,68 +14,68 @@
     {
       "id": "how-it-works",
       "title": "From PDF to MIDI in four steps",
-      "body": "A PDF is the easiest input there is: the whole page is already an image, so there is nothing to photograph or align.",
+      "body": "The PDF is opened in your browser, its page is rendered as a picture and the notation on that picture is read.",
       "steps": [
         {
-          "title": "Drop in your PDF",
-          "body": "Choose a PDF of printed sheet music, or drag it onto the converter. Each page renders on your device and recognition begins at once, with no upload and no account."
+          "title": "Drop the PDF",
+          "body": "Any PDF up to 25 MB, exported from MuseScore, Sibelius, Finale or a publisher's download."
         },
         {
-          "title": "The notation is read locally",
-          "body": "The tool finds the staves, clefs, noteheads and rests on each page and turns them into pitches and rhythm. The reading runs entirely in your browser, so the file never leaves your device."
+          "title": "The page is rendered",
+          "body": "The PDF is drawn into the page canvas at full resolution; no file is uploaded on the free path."
         },
         {
-          "title": "Play it back and check",
-          "body": "The recognized notes play in the page with the key, the time signature and the note count on screen, so a misread note shows up before you save anything."
+          "title": "The notes are read",
+          "body": "Staff lines are located first, then each notehead, stem, rest and accidental on them."
         },
         {
-          "title": "Download MIDI and MusicXML",
-          "body": "Save a MIDI file for your DAW and a [MusicXML](/what-is-musicxml/) file for notation programs. Only need the notation side? The same reading is what [PDF to MusicXML](/pdf-to-musicxml/) hands over."
+          "title": "MIDI is built",
+          "body": "Each note becomes a MIDI event with its pitch, start beat and length, timed to the tempo you hear in the preview."
         }
       ]
     },
     {
       "id": "limitations",
       "title": "What a PDF can and cannot give the reader",
-      "body": "Most failed conversions trace back to the PDF itself, not the tool.",
+      "body": "A PDF is a drawing of notation, not the notation itself, so the reader sees what you see.",
       "items": [
         {
-          "title": "Quality of the scan decides",
-          "body": "A crisp scan or a clean digital export converts far better than a dark photocopy or a heavily compressed image. If notes go missing, re-export the PDF at higher quality before trying again."
+          "title": "Works well",
+          "body": "Vector PDFs from notation software, with clean staff lines and one staff system per line."
         },
         {
-          "title": "Handwritten and lead-sheet styles",
-          "body": "The reader is built for printed notation. Handwritten charts, and pages that are mostly chord symbols over lyrics, will not come back as usable notes."
+          "title": "Works with care",
+          "body": "Scanned PDFs, old editions with uneven ink, pages with many staves crowded together."
         },
         {
-          "title": "Dense or unusual layouts",
-          "body": "Very dense orchestral pages and unusual notation can confuse the reading. The playback is there so you hear a problem before you download."
+          "title": "Not read",
+          "body": "Text, page numbers and lyrics are ignored; tablature is not supported."
         }
       ]
     },
     {
       "id": "after-the-download",
       "title": "After the download",
-      "body": "The two files are a starting point, not a finished engraving.",
+      "body": "The .mid file opens in every DAW and notation program that imports MIDI.",
       "items": [
         {
-          "title": "In your DAW",
-          "body": "Assign instruments, quantize the timing and tweak velocities. The MIDI carries the notes and tempo; the sound comes from your own instruments."
+          "title": "In a DAW",
+          "body": "Import the MIDI onto an instrument track; the notes keep their order and timing, not the original instrument."
         },
         {
           "title": "In notation software",
-          "body": "Open the MusicXML file in your music notation software, fix any missed accidentals or ties, then print parts or transpose the whole score in a couple of clicks."
+          "body": "Import it to edit or transpose. For the notation itself, take the MusicXML download instead."
         },
         {
-          "title": "On a piano or player",
-          "body": "Send the MIDI to a digital piano or a playback app and the piece plays itself — useful for rehearsal tracks and teaching demos."
+          "title": "Changed your mind",
+          "body": "Press Change file to convert another page; the previous result stays until the new one is ready."
         }
       ]
     },
     {
       "id": "why-free-here",
       "title": "Why this PDF to MIDI conversion is free",
-      "body": "The reading runs on your own device, so it stays free with no sign-up. Paid plans sell a cloud conversion for scores your device cannot handle. By comparison, [Soundslice](https://www.soundslice.com/sheet-music-scanner/) limits its free tier to two trial scans a month, one page each (checked 29 December 2026)."
+      "body": "The reader runs inside your browser, on your own device, so a free conversion costs this site no server time. That is why the free tier has no page count, no watermark and no sign-in, and why the MIDI download is the complete file. The paid plans add a cloud reader, used for scores that a phone or an older laptop reads badly, with 50 cloud pages a month on Pro ($2 the first month, then $9) or 200 on Studio. You only need them when a result looks wrong on the free path."
     }
   ],
   "faq": [

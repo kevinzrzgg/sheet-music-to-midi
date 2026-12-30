@@ -372,8 +372,8 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
     metadata: { shipsite_tier_id: plan.id, ...(buyer.userId ? { shipsite_user_id: buyer.userId } : {}) },
     orderMerchantExternalId: orderRef,
   };
-  // The intro price ($2 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
-  // promotion code ($4.00 off the first invoice; the per-environment codes are
+  // The intro price ($2 first month on Pro, new customers only — pricing contract appendix; the same $2 every surface shows) rides Waffo's generated
+  // promotion code ($7.00 off the first invoice; the per-environment codes are
   // recorded in wrangler.toml). The displayed intro price is the price the
   // buyer pays: an intro plan always checks out with its approved promotion
   // code, and a rejected code or a missing checkout URL stops here — the

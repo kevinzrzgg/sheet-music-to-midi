@@ -19,54 +19,54 @@
     {
       "id": "how-it-works",
       "title": "How the conversion works",
-      "body": "Three steps, and the file never leaves your device.",
+      "body": "The same reader as the MIDI conversion, writing the notation instead of only the timing.",
       "steps": [
         {
-          "title": "Add your PDF",
-          "body": "Pick a PDF of printed sheet music. Engraved scores from publishers or MuseScore exports give the cleanest result; a clear photocopy also works."
+          "title": "Choose the PDF",
+          "body": "Up to 25 MB. The file stays on your device on the free tier."
         },
         {
-          "title": "Wait for the recognition pass",
-          "body": "The page reads the staves, notes, beams, accidentals and time signatures on your device, so a page that takes a few seconds on a phone is still private."
+          "title": "The page is read",
+          "body": "Staves, clefs, key and time signatures are found first, then every note and rest."
         },
         {
-          "title": "Check, then download",
-          "body": "Play the result back and compare it with the page. When it sounds right, download the MusicXML file and the MIDI file."
+          "title": "MusicXML is written",
+          "body": "Each measure is written with its notes, durations, accidentals, clef changes and the detected key and time signature."
+        },
+        {
+          "title": "Open it in your editor",
+          "body": "MuseScore, Sibelius, Finale and Dorico all import the .musicxml file directly."
         }
       ]
     },
     {
       "id": "why-musicxml",
       "title": "Why MusicXML",
-      "body": "MusicXML is the file format score editors exchange. MuseScore, Finale, Sibelius and Dorico all import MusicXML, so a recognized page becomes editable notation instead of a locked picture. Once the file imports, you can fix the odd wrong note, transpose the part, or extract a single instrument. If you only need playback or a backing track, the MIDI file from the same conversion already does that job."
+      "body": "MIDI stores only when a note sounds. MusicXML stores the notation: the pitch, the written length, the rest, the accidental and the clef. That is the difference between a file you can play and a file you can edit. Open the MusicXML download in MuseScore and you get a score you can transpose, rearrange or print, with each measure intact. Where the reader was unsure, the doubtful note shows in the note list below the preview, so you can fix it in the editor rather than hunt for it."
     },
     {
       "id": "limitations",
       "title": "Limits to expect",
-      "body": "Recognition is strong on printed scores and honest about where it struggles.",
+      "body": "The free reader runs on your device and does its best with clean print.",
       "items": [
         {
-          "title": "Handwritten music",
-          "body": "Manuscript written by hand is beyond it. The recognizer is trained on printed shapes."
+          "title": "Detected",
+          "body": "Notes, rests, ties, accidentals, key and time signatures, single and double staff."
         },
         {
-          "title": "Dense or unusual layouts",
-          "body": "Cue-sized notes, heavy tuplets and exotic percussion notation can come through simplified."
+          "title": "Approximated",
+          "body": "Dynamics, articulation marks, slurs and lyrics: they affect playback little or not at all and may be dropped."
         },
         {
-          "title": "Poor scans",
-          "body": "Skewed, dark or low-resolution pages lose notes. Straighten and brighten the page first."
-        },
-        {
-          "title": "Big scores",
-          "body": "Very long multi-page files take longer on an older device. Split the PDF if a page stalls."
+          "title": "Not detected",
+          "body": "Tablature and chord symbols written above the staff."
         }
       ]
     },
     {
       "id": "start-now",
       "title": "Try it on one page",
-      "body": "The fastest way to judge the result is to convert one page of a score you know well."
+      "body": "Convert one page and open the MusicXML in MuseScore to see what it keeps."
     }
   ],
   "faq": [

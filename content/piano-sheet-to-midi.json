@@ -8,68 +8,68 @@
     {
       "id": "how-it-works",
       "title": "How it works on a piano page",
-      "body": "A piano score is two linked staves, and the conversion treats them as one instrument.",
+      "body": "A piano score is two staves read as one; the reader keeps them in the same file.",
       "steps": [
         {
-          "title": "Add the page",
-          "body": "Use a PDF or a clear photo of printed piano music. Straight, evenly lit pages recognize best."
+          "title": "Choose the page",
+          "body": "Photo, scan or PDF of one page of the piano score, up to 25 MB."
         },
         {
-          "title": "Recognition",
-          "body": "The page reads both staves, including the bass clef, and keeps the two hands in one piano part."
+          "title": "Both staves are found",
+          "body": "The treble and bass staff of each system are paired before any note is read."
         },
         {
-          "title": "Check and download",
-          "body": "Play the result back against the score, then download the MIDI file and the MusicXML file if you want to edit the notation."
+          "title": "The notes are read together",
+          "body": "Each hand's notes are placed on the same timeline, so chords across the two staves line up."
+        },
+        {
+          "title": "Play and download",
+          "body": "Hear both hands at once, then download MIDI or MusicXML."
         }
       ]
     },
     {
       "id": "what-you-get",
       "title": "What you get",
-      "body": "One MIDI file with both hands, ready for a DAW, a digital piano or a practice player.",
+      "body": "The result is a single file with both hands.",
       "items": [
         {
-          "title": "Both hands in one file",
-          "body": "Right and left hand come through as one piano part, so the file plays like the score."
+          "title": "Two tracks in one MIDI",
+          "body": "Right and left hand are separated so you can mute one in your DAW or digital piano."
         },
         {
-          "title": "A playback check",
-          "body": "Hear the recognized notes in the browser before you commit to the download."
+          "title": "A note list per hand",
+          "body": "Check a doubtful chord by clicking its row and hearing it alone."
         },
         {
-          "title": "A second file for editing",
-          "body": "The MusicXML file opens in MuseScore, Finale, Sibelius or Dorico when you want to fix a note or transpose."
+          "title": "MusicXML with both staves",
+          "body": "A grand staff you can open in MuseScore and keep editing."
         }
       ]
     },
     {
       "id": "limitations",
       "title": "Where it struggles",
-      "body": "Piano music is the hardest notation to read, and honesty saves you time.",
+      "body": "Dense piano engraving is the hardest page for any music reader.",
       "items": [
         {
-          "title": "Thick chords",
-          "body": "Very dense chords can drop an inner voice. Check the playback against the score."
+          "title": "Reads well",
+          "body": "Standard grand staff, hymn-style writing, method books and lead-line accompaniments."
         },
         {
-          "title": "Cross-staff figures",
-          "body": "Passages written across both staves occasionally land in the wrong hand."
+          "title": "Reads with care",
+          "body": "Very dense Romantic scores, cross-staff beaming and many ledger lines; try the cloud reader on these."
         },
         {
-          "title": "Handwritten manuscripts",
-          "body": "Hand-copied parts are beyond recognition. Printed scores only."
-        },
-        {
-          "title": "Pedal and dynamics",
-          "body": "Pedal markings and dynamics are not carried into the MIDI file; the notes and rhythm are."
+          "title": "Not read",
+          "body": "Pedal markings and fingering numbers; they are left out of the file."
         }
       ]
     },
     {
       "id": "start-now",
       "title": "Convert a piano page now",
-      "body": "Take one page you know by ear and compare the playback with it."
+      "body": "Photograph one page of your piano book and hear it played with both hands."
     }
   ],
   "faq": [
