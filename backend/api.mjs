@@ -81,6 +81,10 @@ async function quotaPost(request, env, db, user) {
   const ent = await entitlement(db, request, user);
   const plan = PLANS[ent.tier] ?? PLANS.free;
   const subject = ent.userId ?? user.id;
+  // The free plan runs on the device and is not metered (no page count).
+  if (plan.pages_limit <= 0) {
+    return json({ ok: true, allowed: true, pages_used: 0, pages_limit: null, pages_remaining: null, limit_reached: false });
+  }
   const used = await pagesUsed(db, subject);
   const monthlyAvailable = Math.max(0, plan.pages_limit - used);
   const packRemaining = await packPagesRemaining(db, ent.userId);
@@ -154,8 +158,8 @@ async function quotaPost(request, env, db, user) {
         access: ent.tier === "free" ? "free" : "paid",
         outcome: "ok",
         costMicros: 0,
-        allowance: ent.tier === "free" ? PLANS.free.pages_limit : null,
-        hit: ent.tier === "free" && now >= plan.pages_limit ? 1 : 0,
+        allowance: plan.pages_limit,
+        hit: now >= plan.pages_limit ? 1 : 0,
         coveredFrom: null,
       });
     } catch {
@@ -216,6 +220,7 @@ export async function handleApi(request, env) {
   if (path === "/api/quota/consume" && request.method === "POST") return consumeQuotaPost(request, env, db, user);
   if (path === "/api/convert/cloud" && request.method === "POST") return cloudConvertPost(request, env, db, user);
   if (path === "/api/convert/cloud" && request.method === "GET") return cloudJobGet(request, env, db, user);
+  if (path === "/api/conversions" && request.method === "GET") { if (!user) return err("auth_required", 401); if (!db) return err("db_missing", 500); const rows = await db.prepare("SELECT id, status, note_count, created_at FROM cloud_jobs WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(user.id).all(); return json({ conversions: (rows.results ?? []).map((r) => ({ id: r.id, created_at: r.created_at, status: r.status, note_count: r.note_count ?? 0 })) }); }
 
   // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
@@ -602,8 +607,9 @@ async function cloudConvertPost(request, env, db, user) {
   }
   const ent = await entitlement(db, request, user);
   const tier = ent?.tier ?? "free";
+  // Free is on-device and unmetered; the cloud lane is a paid entitlement.
   if (tier === "free") {
-    return err("quota_exhausted", 402, { pages_remaining: 0, tier });
+    return err("paid_tier_required", 402, { pages_remaining: 0, tier });
   }
   // No provider yet: answer before deducting quota (owner launch item).
   if (!env.OMR_PROVIDER_API_KEY) {
@@ -633,6 +639,21 @@ async function cloudConvertPost(request, env, db, user) {
     new Date().toISOString(),
   ).run();
   return json({ job_id: jobId, status: "queued", pages_remaining: spend.pages_remaining ?? 0 });
+}
+
+// GET /api/conversions — the signed-in visitor's recent cloud conversions
+// (newest first). Anonymous visitors answer 401.
+async function conversionsList(request, env, db, user) {
+  if (!user) return err("auth_required", 401);
+  if (!db) return err("db_missing", 500);
+  const rows = await db.prepare(
+    "SELECT id, status, note_count, created_at FROM cloud_jobs WHERE user_id = ? ORDER BY created_at DESC LIMIT 50"
+  ).bind(user.id).all();
+  return json({
+    conversions: (rows.results ?? []).map((r) => ({
+      id: r.id, created_at: r.created_at, status: r.status, note_count: r.note_count ?? 0,
+    })),
+  });
 }
 
 // GET /api/convert/cloud?job=<id> — poll a queued job (the same usage's

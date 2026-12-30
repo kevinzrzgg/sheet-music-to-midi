@@ -8,18 +8,26 @@ import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 export const PLANS = {
   free: {
     id: "free", tier: "free", name: "Free", price_usd: 0, period: "month",
-    pages_limit: 3, max_pdf_pages_per_file: 1, batch_max: 1, library_autosave: false,
+    pages_limit: 0, max_pdf_pages_per_file: 1, batch_max: 1, library_autosave: false,
     priority_support: false, midi_download: true, musicxml_download: true,
   },
   pro: {
     id: "pro", tier: "pro", name: "Pro", price_usd: 9, period: "month",
     pages_limit: 50, max_pdf_pages_per_file: 10, batch_max: 1, library_autosave: true,
+    intro_price_usd: 2, intro_applies_to: "pro",
     priority_support: false, midi_download: true, musicxml_download: true,
   },
   "pro-annual": {
     id: "pro-annual", tier: "pro", name: "Pro annual", price_usd: 90, period: "year",
     pages_limit: 50, max_pdf_pages_per_file: 10, batch_max: 1, library_autosave: true,
     priority_support: false, midi_download: true, musicxml_download: true,
+  },
+  // One-off cloud pages (owner: Free, Pro, Studio and a Credit pack). Never
+  // renews; its pages land in pack_grants and never expire.
+  "credit-pack": {
+    id: "credit-pack", tier: "credit-pack", name: "Credit pack", price_usd: 6, period: "once",
+    one_time: true, pages_limit: 25, max_pdf_pages_per_file: 10, batch_max: 1,
+    library_autosave: true, priority_support: false, midi_download: true, musicxml_download: true,
   },
   studio: {
     id: "studio", tier: "studio", name: "Studio", price_usd: 19, period: "month",
@@ -38,6 +46,7 @@ const PRICE_VAR = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
+  "credit-pack": "WAFFO_PRICE_CREDIT_PACK",
 };
 
 // Waffo: one merchant id for both modes, one private key per mode. The
@@ -363,7 +372,7 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
     metadata: { shipsite_tier_id: plan.id, ...(buyer.userId ? { shipsite_user_id: buyer.userId } : {}) },
     orderMerchantExternalId: orderRef,
   };
-  // The intro price ($1 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
+  // The intro price ($2 first month on Pro, new customers only — pricing contract appendix; the same $1 every surface shows) rides Waffo's generated
   // promotion code ($4.00 off the first invoice; the per-environment codes are
   // recorded in wrangler.toml). The displayed intro price is the price the
   // buyer pays: an intro plan always checks out with its approved promotion

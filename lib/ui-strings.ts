@@ -65,7 +65,7 @@ const primary = {
   toolDownloadXml: "Download MusicXML",
   toolReset: "Change file",
   toolQuotaLeft: "{n} of {m} free pages left this month",
-  toolQuotaStatic: "Free on your own device: {n} pages a month, with full preview, MIDI and MusicXML download — no sign-up. Need more? Pro is 50 pages a month for $9.",
+  toolQuotaStatic: "Free and unlimited on your device: full preview, MIDI and MusicXML download, no sign-up. Pro adds 50 cloud pages a month for $2 the first month.",
   toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
   toolCheckHeading: "Check the notes",
   toolCheckHint: "Each row is one recognized note, in the order it plays. Click a row to hear that note before you download.",
@@ -85,18 +85,18 @@ const primary = {
   toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
-  toolErrorQuota: "You have used all {n} free pages this month.",
-  toolUpgradeCta: "Get Pro — $9/month",
-  toolUpgradeTitle: "Keep converting — Pro is 50 pages a month for $9",
-  toolFreeWorkaround: "Free stays free: 3 pages a month, full MIDI and MusicXML, no sign-up.",
+  toolErrorQuota: "You have used all {n} pages this month.",
+  toolUpgradeCta: "Get Pro — $2 first month",
+  toolUpgradeTitle: "Keep converting — Pro is 50 cloud pages a month, $2 the first month",
+  toolFreeWorkaround: "Free stays free: unlimited pages on your device, full MIDI and MusicXML, no sign-up.",
   toolRetry: "Try again",
-  toolUpgradeTerms: "$9 a month, cancel anytime",
+  toolUpgradeTerms: "$2 for the first month, then $9 a month. Cancel anytime",
   toolProBulletBatch: "Long songbooks — up to 10 pages per file",
-  toolProBulletPages: "50 pages a month — the free tier is 3",
+  toolProBulletPages: "50 cloud pages a month — free runs on your device",
   toolProBulletLibrary: "Saved score library — your conversions kept in one place",
   toolUpgradeCompare: "Pro $9/mo · Studio $19/mo, save $38 a year billed annually — see all plans",
-  toolQuotaWorkaround: "Your result below stays downloadable — wait for the free pages to reset at the start of next month, or get Pro to keep converting now.",
-  toolLimitPagesTitle: "This month's {n} free pages are used up — your file came through fine",
+  toolQuotaWorkaround: "Your result below stays downloadable — your pages refill at the start of next month, or add a page pack to keep converting now.",
+  toolLimitPagesTitle: "This month's {n} pages are used up — your file came through fine",
   toolLimitBatchTitle: "The free plan converts one page at a time.",
   toolLimitBatchWorkaround: "Your first file is ready — convert it now, then queue the next one.",
   toolLimitLibraryTitle: "The score library is Pro only. Free pages download from this page.",
@@ -157,21 +157,26 @@ export function formatPrice(amount: number, currency: string, language: string):
 
 // The pricing contract, in the words the cards and buttons render. Every
 // figure here is the contract's: the checkout charges exactly these amounts.
-// Subscription only — no one-off credit pack and no intro price (the pricing
-// contract monetization/1.3 omits both; the free tier covers occasional use).
-// The annual plans are billed once a year at their equivalent monthly figure,
-// with the saving stated beside it.
+// The free plan converts on the visitor's own device with no account; Pro and
+// Studio sell cloud pages, monthly or yearly, and the credit pack is a one-off
+// 25 cloud pages. Pro's first month is the contract's intro price; the renewal
+// is the regular monthly price.
 export const billingLabels = {
   cycles: {
+    // Pro's first month is the contract's intro price; the renewal is the
+    // regular monthly price. Annual cards show the monthly equivalent beside
+    // the yearly bill and the saving, where the Monthly | Annual switch puts
+    // the visitor for that decision.
     pro: {
-      // The annual rate and its saving live once, on the annual variant, where
-      // the Monthly | Annual switch puts the visitor for that decision.
-      monthly: { plan: "pro", now: "$9", terms: "per month — 50 cloud pages a month, up to 10 pages per file", cta: "Get Pro — $9/month", className: "btn-primary" },
-      annual: { plan: "pro-annual", now: "$7.50", terms: "per month, billed $90 a year", save: "Save $18 compared to paying monthly", cta: "Get Pro annual — $90/year", className: "btn-primary" },
+      monthly: { plan: "pro", now: "$2", old: "$9", terms: "first month — then renews at $9/month · 50 cloud pages a month, up to 10 pages per file", cta: "Get Pro — $2 first month", className: "btn-primary" },
+      annual: { plan: "pro-annual", now: "$7.50", terms: "a month, billed $90 yearly · 50 cloud pages a month", save: "Save 17% ($18 a year)", cta: "Get Pro annual — $90/year", className: "btn-primary" },
     },
     studio: {
-      monthly: { plan: "studio", now: "$19", terms: "per month — 200 pages a month, up to 30 pages per file", cta: "Get Studio — $19/month", className: "btn-ghost" },
-      annual: { plan: "studio-annual", now: "$15.83", terms: "per month, billed $190 a year", save: "Save $38 compared to paying monthly", cta: "Get Studio annual — $190/year", className: "btn-ghost" },
+      monthly: { plan: "studio", now: "$19", terms: "per month · 200 cloud pages a month, up to 30 pages per file", cta: "Get Studio — $19/month", className: "btn-ghost" },
+      annual: { plan: "studio-annual", now: "$15.83", terms: "a month, billed $190 yearly · 200 cloud pages a month", save: "Save 17% ($38 a year)", cta: "Get Studio annual — $190/year", className: "btn-ghost" },
     },
   },
+  // The one-off credit pack (25 cloud pages, never expiring).
+  pack: { plan: "credit-pack", now: "$6", terms: "once · 25 cloud pages, never expire", cta: "Buy 25 pages — $6" },
+
 };

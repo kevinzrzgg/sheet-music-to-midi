@@ -25,7 +25,7 @@
         },
         {
           "title": "From notation software",
-          "body": "If your score lives in a notation program, its MusicXML export is the interchange format, and [what MusicXML is](/what-is-musicxml/) explains it. The [PDF to MusicXML](/pdf-to-musicxml/) route shows the conversion side of the same format."
+          "body": "If your score lives in a notation program, its MusicXML export is the interchange format, and [MusicXML](/pdf-to-musicxml/) explains it. The [PDF to MusicXML](/pdf-to-musicxml/) route shows the conversion side of the same format."
         }
       ]
     },

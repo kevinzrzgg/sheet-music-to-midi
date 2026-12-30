@@ -656,6 +656,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // The sample page is prefetched on mount so clicking it starts the
   // conversion at once, with no network fetch in the click path.
   const sampleRef = useRef<File | null>(null);
+  const [sampleRan, setSampleRan] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch("/examples/sample-page.png")
@@ -667,6 +668,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
 
   const startSample = (file: File) => {
     sampleRef.current = file;
+    // The result line is the sample's own walkthrough: it appears only once
+    // the sample has actually been asked for and run, never before.
+    setSampleRan(true);
     // Set the file and the working phase in this click, before recognize.
     setFileState({ file, name: file.name });
     setBatch([]);
@@ -804,7 +808,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample data-demo-sample>
             {t.toolSample}
           </button>
-          <p className="tool-demo-result" data-demo-result>{t.toolSampleOutput}</p>
+          {sampleRan ? (
+            <p className="tool-demo-result" data-demo-result>{t.toolSampleOutput}</p>
+          ) : null}
         </div>
         {working ? (
           <div className="tool-progress" role="progressbar" aria-valuenow={stage === "render" ? 90 : stage === "notes" ? 60 : stage === "scan" ? 30 : 10} aria-valuemin={0} aria-valuemax={100}>
@@ -881,7 +887,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
         ) : null}
         {phase !== "working" ? (
           <p className="tool-quota">
-            {quota
+            {quota && quota.pages_limit
               ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
               : formatMessage(t.toolQuotaStatic, { n: FREE_PAGES })}
           </p>
@@ -1017,7 +1023,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
               over when the free allowance is actually met. */}
           {result && phase === "done" && !prompt ? (
             <p className="tool-upgrade" data-shipsite-paywall data-shipsite-moment="export" data-shipsite-offer={offer.id}>
-              {quota
+              {quota && quota.pages_limit
                 ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
                 : t.toolFreeWorkaround}
               {" · "}

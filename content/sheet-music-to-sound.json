@@ -86,7 +86,7 @@
     },
     {
       "question": "Can I save the playback as an audio file?",
-      "answer": "The tool returns MIDI and MusicXML, not a recording. Open the MIDI file in any player or DAW and render audio there, with whatever instrument sounds you prefer. [What MusicXML is](/what-is-musicxml/) covers the second file."
+      "answer": "The tool returns MIDI and MusicXML, not a recording. Open the MIDI file in any player or DAW and render audio there, with whatever instrument sounds you prefer. [MusicXML](/pdf-to-musicxml/) covers the second file."
     }
   ],
   "schema": {

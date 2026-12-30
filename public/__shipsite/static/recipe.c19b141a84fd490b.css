@@ -1,0 +1,16 @@
+:root{--background:#FBF5E4;--brand:#E9B23A;--surface:#FFFFFF;--surface-alt:#F7F0DC;--text:#1F1A12;--text-muted:#4A4133;--accent:#1F1A12;--on-accent:#FFFFFF;--secondary:#0B5A4E;--line:#D9CFB4;--radius:14px;--heading:"Alegreya",Georgia,serif;--font:"Figtree",system-ui,sans-serif}
+html{background:var(--background);color:var(--text)}
+body{line-height:1.6}
+h1,h2,h3{font-family:var(--heading);font-weight:700;letter-spacing:0;text-wrap:balance}
+p{text-wrap:pretty}
+.ss-tool{background:var(--surface);border-radius:var(--radius)}
+.ss-primary{background:var(--accent);color:var(--on-accent);border-radius:10px;border:none}
+.ss-primary:hover{background:#3A3226}
+.ss-primary:active{background:#000}
+.ss-secondary{background:var(--surface);color:var(--text);border:2px solid var(--text);border-radius:10px}
+.ss-secondary:hover{background:var(--surface-alt)}
+.ss-secondary:active{background:var(--text);color:var(--surface)}
+.ss-drop{border:2px dashed var(--text);border-radius:10px}
+.ss-drop:hover,.ss-drop.is-over{background:var(--surface-alt)}
+:focus-visible{outline:3px solid var(--secondary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

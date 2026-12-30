@@ -33,7 +33,7 @@ function PricingBody({ content }: { content: NativeRouteProps["content"] }) {
     <>
         <ResumeCheckout />
         <Container>
-          <section className="page-hero">
+          <section className="page-hero pricing-hero">
             <h1>{content.h1}</h1>
             <p className="lead">{Md({ text: content.heroText })}</p>
           </section>

@@ -1,8 +1,8 @@
 {
   "title": "Sheet Music to MIDI Pricing – Free, Pro & Studio",
-  "description": "Free conversion in your browser, or cloud pages from $9 a month. Compare the Pro and Studio plans, yearly billing and allowances before you choose.",
+  "description": "Free conversion in your browser, or cloud pages from $2 for the first month of Pro, then $9 a month. Compare Pro, Studio, yearly billing and the 25-page credit pack before you choose.",
   "h1": "Sheet Music to MIDI pricing",
-  "heroText": "The free tool converts a score on your own device and needs no account. The paid plans cover conversions that run on our server: for visitors who want their pages processed there and sent in from any device, with a monthly page allowance.",
+  "heroText": "The free tool converts a score on your own device and needs no account. The paid plans cover conversions that run on our server: Pro from $2 for the first month, Studio for whole sets of parts, or a one-off Credit pack.",
   "ctas": [
     {
       "label": "Convert a score free",
@@ -22,19 +22,23 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Three plans, billed monthly or yearly. Yearly billing gives you two months free on both paid tiers.",
+      "body": "Four tiers. Pro and Studio are billed monthly or yearly; yearly costs ten months. The Credit pack is a one-off purchase.",
       "items": [
         {
-          "title": "Free",
-          "body": "Convert on your own device for $0. MIDI and MusicXML output, playback check, no account. Nothing is uploaded."
-        },
-        {
           "title": "Pro",
-          "body": "$9 a month, or $7.50 a month billed $90 yearly. 50 cloud pages a month. For a player who converts a few scores a week."
+          "body": "50 cloud pages a month. For a player who converts a few scores a week."
         },
         {
           "title": "Studio",
-          "body": "$19 a month, or $15.83 a month billed $190 yearly. 200 cloud pages a month. For teachers and arrangers who process whole sets of parts."
+          "body": "200 cloud pages a month. For teachers and arrangers who process whole sets of parts."
+        },
+        {
+          "title": "Credit pack",
+          "body": "25 cloud pages to use once, whenever you need them. No subscription and the pages never expire."
+        },
+        {
+          "title": "Free",
+          "body": "Convert on your own device for $0. MIDI and MusicXML output, playback check, no account, no page limit. Nothing is uploaded."
         }
       ]
     },
@@ -47,41 +51,61 @@
         "columns": [
           "Free",
           "Pro",
-          "Studio"
+          "Studio",
+          "Credit pack"
         ],
         "rows": [
           {
             "cells": [
-              "Cloud pages per month",
+              "Price",
+              "$0",
+              "$9 a month, or $90 a year",
+              "$19 a month, or $190 a year",
+              "$6 once"
+            ]
+          },
+          {
+            "cells": [
+              "First month",
+              "Full price",
+              "$2, then $9 a month",
+              "Full price",
+              "Not applicable"
+            ]
+          },
+          {
+            "cells": [
+              "Cloud pages",
               "0",
-              "50"
+              "50 a month",
+              "200 a month",
+              "25, never expire"
             ]
           },
           {
             "cells": [
-              "Monthly price",
-              "$0",
-              "$9/mo"
+              "Pages per file on the cloud path",
+              "Not available",
+              "10",
+              "30",
+              "10"
             ]
           },
           {
             "cells": [
-              "Yearly price",
-              "$0",
-              "$90/yr ($7.50/mo)"
-            ]
-          },
-          {
-            "cells": [
-              "Where the conversion runs",
-              "Your device",
-              "Our server"
+              "Conversion on your device",
+              "Unlimited",
+              "Unlimited",
+              "Unlimited",
+              "Unlimited"
             ]
           },
           {
             "cells": [
               "Account needed",
               "No",
+              "Yes",
+              "Yes",
               "Yes"
             ]
           },
@@ -89,12 +113,16 @@
             "cells": [
               "MIDI and MusicXML output",
               "Yes",
+              "Yes",
+              "Yes",
               "Yes"
             ]
           },
           {
             "cells": [
               "Playback check",
+              "Yes",
+              "Yes",
               "Yes",
               "Yes"
             ]

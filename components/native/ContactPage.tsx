@@ -53,30 +53,38 @@ export default function ContactPage({ content, config, route }: NativeRouteProps
     <>
       <SiteHeader config={config} />
       <main id="main">
-        <header className="page-hero contact-hero">
-          <div className="ss-container">
-            <h1>{page.h1}</h1>
-            <p className="lead">{page.heroText}</p>
-            {config.contactEmail ? (
-              <p className="contact-mail">
-                <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
-              </p>
-            ) : null}
-            {back ? (
-              <p className="contact-back">
-                <a className="ss-secondary" href={back.href}>{back.label}</a>
-              </p>
+        <header className="page-hero contact-hero ss-brand-band">
+          <div className="ss-container contact-grid">
+            <div className="contact-main">
+              <h1>{page.h1}</h1>
+              <p className="lead">{page.heroText}</p>
+              {config.contactEmail ? (
+                <p className="contact-mail">
+                  <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
+                </p>
+              ) : null}
+              <ContactForm labels={labels} />
+              {back ? (
+                <p className="contact-back">
+                  <a className="ss-secondary" href={back.href}>{back.label}</a>
+                </p>
+              ) : null}
+            </div>
+            {sections[0] ? (
+              <aside className="contact-aside" aria-labelledby="contact-what">
+                <h2 id="contact-what">{sections[0].title}</h2>
+                {sections[0].body ? <Md text={sections[0].body} /> : null}
+                {sections[0].items?.length ? (
+                  <Points
+                    items={sections[0].items.map((item) => ({ key: item.title, title: item.title, text: <Md text={item.body} /> }))}
+                  />
+                ) : null}
+              </aside>
             ) : null}
           </div>
         </header>
 
-        <Section>
-          <div className="contact-column">
-            <ContactForm labels={labels} />
-          </div>
-        </Section>
-
-        {sections.map((section) => (
+        {sections.slice(1).map((section) => (
           <Section
             key={section.id}
             id={section.id}
