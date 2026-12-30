@@ -85,7 +85,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <h1 id="tool-title">{content.h1}</h1>
           </div>
           <div className="ss-hero-tool">
-            <ConvertTool strings={strings} />
+            <ConvertTool strings={strings} capability="score-to-midi" />
           </div>
           <div className="ss-hero-intro">
             <p>

@@ -23,7 +23,7 @@
       "steps": [
         {
           "title": "Give it a page",
-          "body": "Drop a photo, a scan or a PDF of printed music (PNG, JPG, HEIC, TIFF, WebP or PDF, up to 25 MB)."
+          "body": "Drop a photo, a scan or a PDF of printed music — any of the formats the converter lists above — up to 25 MB."
         },
         {
           "title": "Watch it read",
@@ -61,25 +61,17 @@
     {
       "id": "free-vs-cloud",
       "title": "Free on your device, cloud on the paid plans",
-      "body": "The free tier runs the whole recognition in your browser: unlimited pages, no sign-up, and your file never leaves your device.",
-      "items": [
-        {
-          "title": "Free",
-          "body": "On-device recognition, full preview, Play and both downloads. No page count and no account."
-        },
-        {
-          "title": "Pro — $2 the first month, then $9 a month",
-          "body": "Cloud recognition for scores your device struggles with: 50 cloud pages a month, $90 a year if you pay yearly."
-        },
-        {
-          "title": "Studio — $19 a month",
-          "body": "For arrangers and teachers: 200 cloud pages a month, $190 a year, the same cloud reader as Pro."
-        },
-        {
-          "title": "Credit pack — $6 once",
-          "body": "25 cloud pages that never expire, with no subscription."
-        }
-      ]
+      "body": "The free tier runs the whole recognition in your browser: no page count, no sign-up, and your file never leaves your device.",
+      "table": {
+        "caption": "The four plans side by side",
+        "columns": ["Plan", "Price", "Cloud pages", "Yearly price"],
+        "rows": [
+          { "cells": ["Free — runs on your device", "$0", "No page count", "—"] },
+          { "cells": ["Pro", "$2 the first month, then $9 a month", "50 a month", "$90"] },
+          { "cells": ["Studio", "$19 a month", "200 a month", "$190"] },
+          { "cells": ["Credit pack", "$6 once", "25 pages, never expire", "—"] }
+        ]
+      }
     },
     {
       "id": "why-free-here",

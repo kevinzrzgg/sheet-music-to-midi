@@ -148,7 +148,7 @@ function staffSvg(result: OmrResult, playhead: { system: number; x: number } | n
   );
 }
 
-export default function ConvertTool({ strings: t, primaryDownload = "midi", capability = "smt-convert" }: { strings: UiStrings; primaryDownload?: "midi" | "musicxml"; capability?: "smt-convert" | "smt-play" }) {
+export default function ConvertTool({ strings: t, primaryDownload = "midi", capability = "smt-convert" }: { strings: UiStrings; primaryDownload?: "midi" | "musicxml"; capability?: "smt-convert" | "smt-play" | "score-to-midi" }) {
   const [fileState, setFileState] = useState<FileState | null>(null);
   const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
   const [stage, setStage] = useState<Stage | null>(null);
