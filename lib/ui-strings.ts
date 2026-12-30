@@ -157,21 +157,26 @@ export function formatPrice(amount: number, currency: string, language: string):
 
 // The pricing contract, in the words the cards and buttons render. Every
 // figure here is the contract's: the checkout charges exactly these amounts.
-// Subscription only — no one-off credit pack and no intro price (the pricing
-// contract monetization/1.3 omits both; the free tier covers occasional use).
-// The annual plans are billed once a year at their equivalent monthly figure,
-// with the saving stated beside it.
+// Pro carries the owner-approved intro (B2, 2026-12-30): $3 for the first
+// month, shown on every surface, then $9 — Waffo's once coupon takes $6.00
+// off the first invoice only. Pro and Studio carry their Monthly | Annual
+// switch (B1/B3); the annual plans bill once a year at their equivalent
+// monthly figure, with the saving stated beside it. The credit pack (B4) is
+// one-time: 25 cloud pages for $6, never renews.
 export const billingLabels = {
   cycles: {
     pro: {
       // The annual rate and its saving live once, on the annual variant, where
       // the Monthly | Annual switch puts the visitor for that decision.
-      monthly: { plan: "pro", now: "$9", terms: "per month — 50 cloud pages a month, up to 10 pages per file", cta: "Get Pro — $9/month", className: "btn-primary" },
+      monthly: { plan: "pro", now: "$3", old: "$9", terms: "first month, then $9 per month — 50 cloud pages a month, up to 10 pages per file", cta: "Get Pro — $3 first month", className: "btn-primary" },
       annual: { plan: "pro-annual", now: "$7.50", terms: "per month, billed $90 a year", save: "Save $18 compared to paying monthly", cta: "Get Pro annual — $90/year", className: "btn-primary" },
     },
     studio: {
       monthly: { plan: "studio", now: "$19", terms: "per month — 200 pages a month, up to 30 pages per file", cta: "Get Studio — $19/month", className: "btn-ghost" },
       annual: { plan: "studio-annual", now: "$15.83", terms: "per month, billed $190 a year", save: "Save $38 compared to paying monthly", cta: "Get Studio annual — $190/year", className: "btn-ghost" },
+    },
+    "credit-pack": {
+      monthly: { plan: "credit-pack", now: "$6", terms: "once — 25 cloud pages, up to 10 pages per file", cta: "Pay $6 for 25 pages", className: "btn-primary" },
     },
   },
 };
