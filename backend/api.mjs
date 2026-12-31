@@ -226,7 +226,10 @@ export async function handleApi(request, env) {
     if (!db) return err("db_missing", 500);
 
     if (path === "/api/auth/me") {
-      if (!user) return err("signin_required", 401);
+      // Signed-out is a shape, not a site-specific error code: the contract's
+      // session answer is {"signedIn":false} with 401, so every client (the
+      // site's page and the platform bridge's) reads the same boolean.
+      if (!user) return json({ signedIn: false }, 401);
       const ent = await entitlement(db, request, user);
       const plan = PLANS[ent.tier] ?? PLANS.free;
       const profile = await db.prepare(`SELECT name, picture FROM users WHERE id = ?`).bind(user.id).first();
@@ -379,10 +382,35 @@ export async function handleApi(request, env) {
       }
       return finishGoogleSignIn(sid, next);
     }
-    if (path === "/api/auth/logout" && request.method === "POST") {
+    // GET and POST both log out: a browser follows a link (303 to /), a fetch
+    // client gets the JSON answer. Both session stores are revoked — the
+    // site's own smt_session row and the platform bridge's shipsite_sessions
+    // row (token_hash = SHA-256 hex of the cookie token) — and every session
+    // cookie is cleared, so no signed-out cookie can be replayed.
+    if (path === "/api/auth/logout" && (request.method === "POST" || request.method === "GET")) {
       const sid = getCookie(request, "smt_session");
       if (sid) await db.prepare(`DELETE FROM sessions WHERE id = ?`).bind(sid).run();
-      return json({ ok: true }, 200, { "Set-Cookie": ["smt_session=; Path=/; Max-Age=0; SameSite=Lax; Secure", "shipsite_session_hint=; Path=/; Max-Age=0; SameSite=Lax; Secure"] });
+      const bridgeToken = getCookie(request, "shipsite_session");
+      if (bridgeToken) {
+        try {
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(bridgeToken));
+          const tokenHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+          await db.prepare(`DELETE FROM shipsite_sessions WHERE token_hash = ?`).bind(tokenHash).run();
+        } catch { /* shipsite_sessions may not exist yet: the cookie is cleared below regardless */ }
+      }
+      const clear = [
+        "smt_session=; Path=/; Max-Age=0; SameSite=Lax; Secure",
+        "shipsite_session=; Path=/; Max-Age=0; SameSite=Lax; Secure",
+        "shipsite_session_hint=; Path=/; Max-Age=0; SameSite=Lax; Secure",
+      ];
+      const accepts_html = (request.headers.get("accept") || "").includes("text/html")
+        || request.headers.get("sec-fetch-dest") === "document";
+      if (accepts_html) {
+        const h = new Headers({ location: `${url.origin}/` });
+        for (const c of clear) h.append("Set-Cookie", c);
+        return new Response(null, { status: 303, headers: h });
+      }
+      return json({ ok: true }, 200, { "Set-Cookie": clear });
     }
 
     // ---- contact form (kept in D1, delivered to the owner's Studio inbox) ----
