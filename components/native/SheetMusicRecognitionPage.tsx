@@ -138,12 +138,12 @@ export default function SheetMusicRecognitionPage({ content, config, route }: Na
           ]}
         />
 
-        {primary && closing ? (
+        {closing ? (
           <Closing
             id={closing.id}
             title={closing.title}
             line={closing.body ? Md({ text: closing.body }) : undefined}
-            action={<a className="ss-closing-link" href={primary.href}>{primary.label}</a>}
+            action={primary ? <a className="ss-closing-link" href={primary.href}>{primary.label}</a> : null}
           />
         ) : null}
 

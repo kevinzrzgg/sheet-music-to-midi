@@ -23,11 +23,23 @@ type ToolContent = {
   faqTitle?: string;
 };
 
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+function longDate(iso?: string): { dateTime: string; label: string } | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.split("-").map((part) => Number.parseInt(part, 10));
+  if (!y || !m || !d || m < 1 || m > 12) return null;
+  return { dateTime: iso, label: `${d} ${MONTHS[m - 1]} ${y}` };
+}
+
 /** /pdf-to-musicxml/ — the converter first, then every section the copy ships, in
  * its array order, the questions visitors ask, and the closing action back to the
  * tool. The copy's last section is the closing; the rest render as a plain array
  * so a reorder in the Studio moves the page with it. */
-export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps) {
+export default function PdfToMusicXmlPage({ content, config, route }: NativeRouteProps) {
   const page = content as unknown as ToolContent;
   const sections = page.sections ?? [];
   const closing = sections.length ? sections[sections.length - 1] : undefined;
@@ -36,6 +48,7 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
   const ctas = page.ctas ?? [];
   const primaryCta = ctas.find((cta) => cta.primary) ?? ctas[0];
   const strings = uiStringsFor(config.language ?? "en");
+  const updated = longDate(route?.lastModified);
 
   return (
     <>
@@ -74,11 +87,17 @@ export default function PdfToMusicXmlPage({ content, config }: NativeRouteProps)
 
         {closing ? (
           <Closing
-            id="closing"
+            id={closing.id || "closing"}
             title={closing.title}
             line={closing.body}
             action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
           />
+        ) : null}
+
+        {updated ? (
+          <p className="page-updated ss-container">
+            Last updated <time dateTime={updated.dateTime}>{updated.label}</time>
+          </p>
         ) : null}
       </main>
       <SiteFooter config={config} />
