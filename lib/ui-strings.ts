@@ -120,6 +120,9 @@ const primary = {
   contactStatusFailed: "The message could not be stored just now. Please try again in a moment.",
   contactStatusOffline: "The message could not be sent. Please try again in a moment.",
 
+  // Related-pages nav (one quiet line on tool-adjacent pages)
+  relatedPages: "Related pages",
+
   // Footer
   footerTagline: "Free sheet music to MIDI and MusicXML conversion, right in your browser.",
   footerExplore: "Explore",

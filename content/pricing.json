@@ -21,7 +21,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Three plans, billed monthly or yearly. Yearly billing gives you two months free on both paid tiers.",
+      "body": "Free, Pro and Studio, billed monthly or yearly, plus a one-time credit pack. Yearly billing gives you two months free on both paid tiers.",
       "items": [
         {
           "title": "Free",
@@ -34,6 +34,10 @@
         {
           "title": "Studio",
           "body": "$19 a month, or $15.83 a month billed $190 yearly. 200 cloud pages a month. For teachers and arrangers who process whole sets of parts."
+        },
+        {
+          "title": "Credit pack",
+          "body": "$6 once. 25 cloud pages, up to 10 pages per file. For a visitor who wants a few cloud conversions without a recurring plan."
         }
       ]
     },

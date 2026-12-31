@@ -127,7 +127,10 @@ function waffoClient(env) {
   return new WaffoPancake({
     merchantId: creds.merchant,
     privateKey: creds.pem,
-    environment: creds.mode === "test" ? "test" : "prod",
+    // No `environment` here: the gateway derives test/prod from the API key,
+    // and a forced X-Environment on a live-store request misroutes hosted
+    // checkout to the sandbox host. Webhook verification passes its own
+    // explicit environment for the per-environment public keys.
   });
 }
 
