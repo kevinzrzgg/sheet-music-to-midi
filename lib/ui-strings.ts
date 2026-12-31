@@ -65,7 +65,7 @@ const primary = {
   toolDownloadXml: "Download MusicXML",
   toolReset: "Change file",
   toolQuotaLeft: "{n} of {m} free pages left this month",
-  toolQuotaStatic: "Free on your device: {n} pages a month — no sign-up. Pro: 50 pages a month for $9.",
+  toolQuotaStatic: "Free on your device: {n} pages a month — no sign-up.",
   toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
   toolCheckHeading: "Check the notes",
   toolCheckHint: "Each row is one recognized note, in the order it plays. Click a row to hear that note before you download.",

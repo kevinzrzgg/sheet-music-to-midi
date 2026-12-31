@@ -439,6 +439,13 @@ button.btn-primary.btn-not-ready:active { background: #8fa799; }
 .ss-steps-grid > li > h3 { margin: 0; }
 .ss-steps-grid > li > h3::before { content: counter(step) ". "; font-variant-numeric: tabular-nums; }
 .ss-steps-grid > li > p { margin: 6px 0 0; max-inline-size: var(--ss-measure); }
+.ss-steps-grid > li > .ss-step-lead { margin: 6px 0 0; max-inline-size: var(--ss-measure); }
+.ss-steps-grid > li > .ss-step-detail {
+  margin: 4px 0 0;
+  max-inline-size: var(--ss-measure);
+  font-size: var(--type-small);
+  color: var(--muted);
+}
 @media (max-width: 760px) {
   .ss-steps-grid { grid-template-columns: 1fr; }
 }
