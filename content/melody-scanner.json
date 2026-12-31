@@ -46,9 +46,254 @@
       "body": "Hearing a melody is often the whole job. When it is not — when the melody is one line of a score you want to keep — the converter on the home page takes full sheet music and produces a MIDI file and a MusicXML file you can download and import into your own software. Same engine, same browser, bigger job."
     },
     {
+      "id": "melody-vs-staff",
+      "title": "What makes a melody scan different from full-staff recognition",
+      "body": "A melody scanner and a full-score recogniser point at the same page of music, but they answer different questions. Full-staff recognition tries to rebuild everything the engraver put on the page: every voice, both staves of a piano part, inner harmonies, dynamics and fingering. A melody scan answers the narrower question most visitors actually arrive with — what is the tune, and what does it sound like?",
+      "items": [
+        {
+          "title": "One line, fully resolved",
+          "body": "Because the scanner follows a single melodic voice, it can put its effort into the details that matter for a tune: whether that dotted note really is dotted, whether the beam groups two notes or four, whether an accidental carries through the bar. Multi-voice software spreads that effort across every staff and every voice at once."
+        },
+        {
+          "title": "Pitch and rhythm together",
+          "body": "The output is a performed melody: pitch, duration and position in the bar travel together, so the playback you hear is the tune as written, not a list of pitches without timing."
+        },
+        {
+          "title": "Simpler to check by ear",
+          "body": "A single line is easy to verify. Play it back against the sheet in front of you and any wrong note stands out immediately — you do not have to disentangle it from an accompaniment."
+        },
+        {
+          "title": "Feeds arrangement work",
+          "body": "Producers, arrangers and teachers usually want the tune first and the texture later. The melody line is the part you reharmonise, transpose or teach; the scanner gives you that part directly as editable notation."
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "title": "What the melody scanner reads",
+      "body": "The scanner is built for printed sheet music that reaches your device as an image or a document. Three kinds of input cover nearly every case, and all of them are read locally in your browser.",
+      "items": [
+        {
+          "title": "Scans",
+          "body": "A flatbed scan at 300 DPI or higher is the ideal input: even lighting, true black notation on white paper and no perspective skew. Scan at native resolution rather than rescaling, and keep the whole page in frame."
+        },
+        {
+          "title": "Photos",
+          "body": "A phone photo works when you take it well: shoot straight down at the page, fill the frame with the music, avoid shadows and glare, and turn the flash off under glossy laminated pages. PNG, JPG and HEIC images are all accepted."
+        },
+        {
+          "title": "PDFs",
+          "body": "A PDF of engraved or printed music works page by page. Vector PDFs exported from notation software are the cleanest input the scanner can receive; scanned PDFs behave like scans, so the same sharpness rules apply."
+        },
+        {
+          "title": "What it does not read",
+          "body": "Handwritten manuscripts and heavily stylised handwritten charts are outside what optical recognition can resolve reliably, and audio files are not an input — for recorded melody, see the comparison with humming-based extraction below."
+        }
+      ]
+    },
+    {
+      "id": "accuracy",
+      "title": "Getting an accurate scan: what actually matters",
+      "body": "Optical music recognition is only as good as the image it receives. The differences between a flawless result and a mangled one are usually photographic, not musical. Five habits cover almost every failure.",
+      "steps": [
+        {
+          "title": "Keep the page flat",
+          "body": "Curl, curvature near a book's spine and wavering paper shift note heads vertically, which is exactly the dimension pitch is measured in. Press the page flat, scan single sheets when you can, and avoid the inner margin of bound books."
+        },
+        {
+          "title": "Shoot square, not at an angle",
+          "body": "Perspective distortion stretches one end of a system and compresses the other, so spacing-based rhythm inference goes wrong. Hold the camera parallel to the page; most phone cameras show a level or grid overlay that helps."
+        },
+        {
+          "title": "Use real contrast",
+          "body": "The engine separates ink from paper. Grey photocopies, faded thermals, yellowed newsprint and pencil marks thin the ink until note heads vanish or bleed together. A dark, crisp black-on-white print is worth more than any setting."
+        },
+        {
+          "title": "Go 300 DPI or higher",
+          "body": "Below about 300 DPI small symbols — staccato dots, grace notes, accidentals a step away from their note head — stop being individually resolvable. At or above 300 DPI the scanner can measure them; below, it guesses."
+        },
+        {
+          "title": "Crop to the music",
+          "body": "Desk edges, fingers, coffee rings and page numbers give the analyser edges to trip over. Trim the image so the staves fill the frame before you drop it in."
+        }
+      ]
+    },
+    {
+      "id": "editing",
+      "title": "Editing the result in MuseScore or your own software",
+      "body": "The melody scanner's notation view is for checking and playing back. For real editing, export MusicXML and continue in the editor you already know — the export carries pitches, durations, key and time signatures, ties and bar lines.",
+      "items": [
+        {
+          "title": "Import into MuseScore",
+          "body": "In MuseScore choose File → Open, or drag the MusicXML file onto the window. The melody arrives as a normal score part. From there you can transpose, change clef, add accompaniment, extract parts or re-voice the line entirely."
+        },
+        {
+          "title": "Fix the rare misread first",
+          "body": "When a scan was marginal, correct any doubtful note while the sheet is still in front of you. MuseScore's note input makes a one-step fix; finding the same slip after arranging costs much more time."
+        },
+        {
+          "title": "Take MIDI into a DAW",
+          "body": "The MIDI file drops straight onto a DAW track or instrument. Quantise it if you want grid alignment, or leave the timing as written and let the groove stay where the composer put it."
+        },
+        {
+          "title": "Round-trip safely",
+          "body": "Keep the exported MusicXML as your source of truth. If you re-export from another editor later, you keep an untouched copy of what the scanner read."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limits to know before you scan",
+      "body": "Honest limits save time. The melody scanner is strong on printed, engraved, machine-set music and honest about everything else.",
+      "items": [
+        {
+          "title": "Printed music, not handwriting",
+          "body": "Hand-copied manuscripts vary too much from writer to writer for reliable optical recognition. For handwriting, expect fragments rather than a clean line."
+        },
+        {
+          "title": "Dense piano textures",
+          "body": "On a busy two-staff piano page the top line is usually the melody, but in passages where the melody dips into inner voices the scanner may follow the wrong strand. Check such passages against playback."
+        },
+        {
+          "title": "Small print and miniature scores",
+          "body": "Miniature and study scores shrink notation below the resolvable size. Scan the full-size edition when one exists, or scan the miniature at very high DPI and expect to proofread more."
+        },
+        {
+          "title": "Recognition, not transcription",
+          "body": "The scanner reads what is printed. It does not guess harmony behind the melody, add ornaments, or reconstruct missing bars — and it does not claim to."
+        }
+      ]
+    },
+    {
+      "id": "who-uses",
+      "title": "Who points a melody scanner at their music",
+      "body": "The same recognised melody serves very different jobs, and the page is built so each of them starts from the same place: a picture of the tune.",
+      "items": [
+        {
+          "title": "Producers and beatmakers",
+          "body": "Pull the hook out of a printed lead sheet, drop the MIDI into your sampler or synth rack, and build around it. A melody you can hear in seconds beats hunting through sample packs for something close."
+        },
+        {
+          "title": "Teachers",
+          "body": "Turn an exercise from an out-of-print method book into playback your student can hear at home, or into a MusicXML part you can transpose for a different instrument in minutes."
+        },
+        {
+          "title": "Students",
+          "body": "Check your reading against real playback before your next lesson: if the line you practised sounds different from the scanner's performance, one of you is wrong, and it is quick to find out which."
+        },
+        {
+          "title": "Choir singers and instrumentalists",
+          "body": "Grab your own line from a choral score or an orchestral part to hear how it moves, or to slow the piece down note by note while learning it."
+        }
+      ]
+    },
+    {
+      "id": "humming",
+      "title": "Melody scanning and humming-based extraction: not the same job",
+      "body": "Several tools promise a melody from you singing or humming into a microphone. That is melody extraction from audio; this page is melody recognition from notation. They look similar in a search result and do fundamentally different work.",
+      "items": [
+        {
+          "title": "Notation is exact, humming is approximate",
+          "body": "A printed page states the composer's pitches and rhythms exactly. A hummed line carries your breath, pitch drift and rubato, so the tool behind it has to guess what you meant. When the source is a score, reading the score is simply more faithful."
+        },
+        {
+          "title": "Rhythm arrives intact",
+          "body": "Humming-based tools often return a pitch contour with rough durations. A melody scan returns the notated rhythm — beams, flags, dots and rests — so the exported MIDI lands on the grid the composer wrote."
+        },
+        {
+          "title": "No microphone, no performance",
+          "body": "Some people cannot hold a pitch long enough to hum a phrase reliably, and some melodies sit awkwardly in any voice range. Scanning a page needs neither a microphone nor a confident singer."
+        },
+        {
+          "title": "Use both, in the right order",
+          "body": "If all you have is a recording, a hummed query into an audio tool is a reasonable way to hunt for a match. If you have the sheet music, scan it here and the result is already correct enough to arrange from."
+        }
+      ]
+    },
+    {
+      "id": "omr-inside",
+      "title": "What the recognition engine actually sees",
+      "lead": "Optical music recognition is pattern reading under strict rules, and knowing those rules explains both the successes and the failures a melody scanner has with real paper.",
+      "items": [
+        {
+          "title": "Staff lines first",
+          "body": "The engine finds the five long horizontal lines before anything else, measures their spacing, and removes them so the symbols stand alone for classification."
+        },
+        {
+          "title": "Noteheads, not letters",
+          "body": "Filled and hollow ovals are matched against known shapes; a stray letter, a fingerprint or a coffee ring can occasionally sneak past as a note."
+        },
+        {
+          "title": "Stems and beams",
+          "body": "Vertical strokes decide durations: no stem means a whole note, one stem a quarter or half, and connected beams sixteenths and shorter values."
+        },
+        {
+          "title": "Symbols left over",
+          "body": "Clefs, accidentals, dots, rests and ties are classified next; anything the classifier cannot name with confidence is discarded rather than guessed."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting a bad scan",
+      "lead": "Most failed scans trace back to the image, not to the tool. Match your symptom below before re-scanning.",
+      "items": [
+        {
+          "title": "Nothing is detected",
+          "body": "Contrast is too low or the image is tiny; re-scan at 300 DPI, black on white, and crop away the margins."
+        },
+        {
+          "title": "Wrong octaves everywhere",
+          "body": "The page was photographed at an angle, so staff lines converge and pitches slide. Lay the page flat and shoot straight down."
+        },
+        {
+          "title": "The rhythm is a mess",
+          "body": "The print is faint or photocopy-degraded; boost the contrast, or re-print the PDF before scanning it again."
+        },
+        {
+          "title": "Extra short notes appear",
+          "body": "Paper noise, specks or a watermark are being read as noteheads; clean the image or use a fresh copy."
+        },
+        {
+          "title": "Notes with wrong pitch names",
+          "body": "Check the clef: old C clefs and octave-down treble clefs confuse the mapping; transpose after export instead."
+        }
+      ]
+    },
+    {
       "id": "scan-yours",
       "title": "Scan your melody",
       "body": "Have a printed melody within reach? Scan it now and hear it play."
+    },
+    {
+      "id": "repertoire-guide",
+      "title": "Which kinds of music read best",
+      "body": "Single-line parts are where the melody scanner does its finest work, and the repertoire below shows why. A violinist practising Wohlfahrt etudes can photograph a page, and the melody scanner returns every sixteenth note in the right order. Flute players working through Trevor Wye tone exercises get the same clean read from the melody scanner, because one staff and one voice leave the engine nothing to guess about. A clarinettist scanning a Rose etude, a trumpeter reading Arban, or a recorder student opening a Tudor dance tune all follow the same path through the melody scanner: photograph, scan, play back, export.\n\nSuzuki Book 1 is a frequent visitor here. A parent with a printed volume of Twinkle variations photographs page after page, and the melody scanner keeps the tempo marks so the playback matches the teacher's model. The same holds for hymn tune tops: point the melody scanner at the soprano line of a hymnal and you have a choir rehearsal melody in a minute.\n\nFiddle and folk collections are favourite melody scanner material too. O'Neill's dance tunes, Irish session standards, a dulcimer anthology, or a tin whistle tutor in D major all present single staves with simple rhythms, which is exactly what the melody scanner was tuned for. Vocal lines from art songs and arias behave the same way: a Schubert Lied melody or an aria from a public-domain anthology scans cleanly once you crop away the accompaniment.\n\nWhat the melody scanner avoids guessing on is dense piano writing, two-hand counterpoint and full orchestral scores. If a page mixes voices, crop to the line you want before the melody scanner reads it. Cropping, in practice, is the difference between a perfect read and a puzzle."
+    },
+    {
+      "id": "scan-to-daw",
+      "title": "From scan to your DAW",
+      "body": "The MusicXML and MIDI files the melody scanner exports drop straight into the programs producers already use. Import the MIDI into GarageBand and assign a grand piano; the phrase appears on the timeline at the scanned tempo. Logic Pro takes the same file onto an instrument track, where you can swap the sound for strings or a marimba in one click. Ableton Live users drag the clip onto a session lane, and FL Studio, Cubase and Reaper all open MusicXML through MuseScore or directly.\n\nA common studio workflow looks like this. A guitarist finds an old Django Reinhardt transcription in a book, photographs the page, and the melody scanner turns it into MIDI. In the DAW they quantise gently, keep the swing feel the scan preserved, and layer a rhythm part behind it. A songwriter with a melody from a 1920s songbook does the same with the melody scanner, then sings over the imported line instead of starting from silence.\n\nTiming notes help: the melody scanner reads the tempo marking on the page, so playback starts at the printed speed. Change it in your software afterwards rather than expecting the scanner to guess an intent the page never states. Dynamics printed on the page arrive in MusicXML where the notation supports them; most producers retouch them by ear. That is normal — a scan gives you the notes and rhythm, your ears give the performance."
+    },
+    {
+      "id": "teaching-and-classroom",
+      "title": "Scanning for teachers and classrooms",
+      "body": "Teachers put the melody scanner to work every week. A strings teacher photographs an exercise from a method book, plays the melody scanner playback so beginners hear the target rhythm before they bow a note, and prints the MusicXML for sight-reading drill. A band director scans a B-flat clarinet line and, in MuseScore, transposes it for an alto saxophone student covering the part — the melody scanner produced the clean source line that transposition needs.\n\nChoir directors use it too. Take the soprano line from a hymn or an anthem, scan it, and email an audio file to a section that rehearsed nothing at home. An AP Music Theory class scans a figured-bass melody and analyses the intervals against the playback. Suzuki teachers photograph each piece in volume order so a five-year-old can hear book one played correctly at any hour.\n\nSight-singing instructors build exercises the same way: photograph a line from a printed sight-reading anthology, let the melody scanner render it audibly, then project it while students sing. The point is never to skip learning to read notation — the playback simply shows whether what the class read matches what the page says. Where a school uses tablets instead of paper, a photograph of a projected slide works the same as a textbook page."
+    },
+    {
+      "id": "old-editions",
+      "title": "Old, rare and out-of-print pages",
+      "body": "A great deal of worthiest repertoire survives only as yellowed pages, and this is where a melody scanner earns its keep. Public-domain anthologies on library scans, a 1911 hymnal, a nineteenth-century flute method, a faded photocopy of a folk tune notebook: photograph the page in even light and the melody scanner reads it like any modern print. Older engravings have heavier stems and wider spacing, which often helps recognition rather than hurting it.\n\nPractical cautions matter more than with new print. Hold the camera flat so the engraved staff lines stay parallel; skew on old paper confuses the line finder. Deal with foxing and shadows by scanning near a window rather than under a single bulb. If a page is brittle, photograph it rather than pressing a scanner lid — and if the melody scanner misreads a smudged accidental, fix the one note in MuseScore instead of fighting the source.\n\nA genealogist recovering a great-grandmother's manuscript copy of a parlour song, a church organist digitising a Victorian carol leaflet, a graduate student transcribing a field-collection melody: each photographs the page once and owns an editable, playable copy for good. That is the quiet promise of a melody scanner — music locked in paper becomes music you can hear, edit and share."
+    },
+    {
+      "id": "other-clefs-and-repertoire",
+      "title": "Less common clefs and repertoire",
+      "body": "Most requests are treble-clef lines, but the melody scanner meets other clefs every day. A violist bringing an alto-clef etude, a cellist with a tenor-clef orchestral part, or a bassoonist reading a Brazilian choro melody all get the same treatment: the melody scanner reads the clef first and then the notes, so nothing lands in the wrong octave. Baroque repertoire works well once it is cropped. Hand the melody scanner a single Telemann flute fantasy staff and it plays the line back at its written tempo; the same trick suits a Corelli sonata movement, a slow movement from a Bach violin sonata, or a Quantz quartet part, though a fully figured continuo staff is better left out of frame. Brass and wind players send plenty of work too. A euphonium solo from a brass band contest piece, a cornet part in B-flat, or a fife-and-drum march arrive as clean single staves, and the melody scanner hands them back as playable MIDI. Demand for less standard material keeps growing: klezmer Wedding tunes with their frequent grace notes, a Balkan line in 7/8, a tango violin part full of slides, or a sea shanty from a sailor-song anthology. What the melody scanner will not guess at is handwriting, tablature and drum notation — it is a staff-music reader, and saying so plainly has saved many visitors a wasted upload."
+    },
+    {
+      "id": "music-around-the-world",
+      "title": "Printed music traditions around the world",
+      "body": "Editions from different publishing traditions scan equally well because the notation itself is shared. Japanese standard editions from Zen-on or Ongaku no Tomo, German Urtext volumes, French Conservatoire solfege books, and British ABRSM sight-reading albums all arrive with crisp staves, and the melody scanner treats them no differently from a US print. A choir director in Kenya, a penny-whistle teacher in Cork, a mandolin player in Melbourne and a church organist in Ontario have all run the same kind of page through the melody scanner and exported what they needed. Regional repertoire shapes the requests. Irish session players photograph jigs and reels from well-known tune books; a Bavarian brass player scans a Weihnachtslied first violin line; a Scandinavian folk fiddler brings a polska from a spelmansbok; a Portuguese guitarist photographs a fado melody; a Hungarian Kodaly classroom uses the melody scanner to turn hand-sign exercises into listening tracks. What changes with tradition is paper, not notation. Older regional imprints sometimes sit on thicker, yellower stock, so the photography advice stays the same everywhere: flat page, even light, steady hands, and the melody scanner does the rest. Where a tradition writes lyrics under the staff, cropping to the staff alone keeps the read clean."
     }
   ],
   "faq": [
@@ -63,6 +308,114 @@
     {
       "question": "What makes a good photo to scan?",
       "answer": "A sharp, evenly lit, straight-on shot of the page — or the PDF itself. If you can read the notes comfortably in the picture, the scanner has what it needs."
+    },
+    {
+      "q": "Can the melody scanner read a song I hum or whistle into the microphone?",
+      "a": "No. This melody scanner works from pictures and documents, not from audio: it reads the printed notation itself and turns the notes it sees into playable, editable data. If all you have is a hummed tune, there is nothing on the page for it to look at yet, so the honest first step is to write that tune down - even a rough sketch in a notation app, photographed clearly, gives the scanner something to read. That is also why the tool differs from humming-based melody extraction services: those guess at pitches from an audio waveform, while this one reads the exact pitches, rhythm and key a composer or engraver already wrote down, which is why its output opens cleanly in MuseScore with the note values intact."
+    },
+    {
+      "q": "Which files can I scan, and what can I export?",
+      "a": "You can drop in a photo or scan saved as PNG, JPG or HEIC, or a PDF of printed music; the on-device engine runs straight in your browser and nothing is uploaded on the free tier. Once a melody has been recognised you can play it back, check it against the original, and export it as a standard music file that MuseScore, Finale, Sibelius and most DAWs open without fuss, so the few seconds spent scanning become minutes saved retyping. The demo output on this page - 43 notes in C major in 4/4 - shows the shape of a typical result: a staff you can read, edit and download rather than a picture of music."
+    },
+    {
+      "q": "Do I need an account to use it?",
+      "a": "Not for the scanner itself. Recognition runs on your own device, so you can scan pages without signing up, without a page counter and without your files ever leaving the browser. An account only comes into it if you choose a paid plan for cloud recognition, which handles scores your device struggles with - dense ensembles, older engravings, long PDFs - and it is billed per the pages you send, not per seat. Everything else on this page, including the worked example and the playback, works the same whether you are signed in or not."
+    },
+    {
+      "q": "What if the scan comes out wrong?",
+      "a": "Most wrong notes trace back to the image, not the engine: a photo taken at an angle, a photocopy with grey specks, or a page shot under warm lamp light. Re-shoot the page flat, in even light, at 300 DPI or better, and the same page that failed will usually read cleanly. When a note or two still comes out wrong, fix it in MuseScore rather than re-scanning - editing three notes takes less time than re-photographing a book. If a whole page resists every clean attempt, that is what cloud recognition on a paid plan is for: it runs a heavier engine on the same file and usually gets the difficult page on the first try."
+    },
+    {
+      "q": "Why does a photo of a page scan worse than a flatbed scan?",
+      "a": "A flatbed scan presses the page against glass, so every staff line stays straight and evenly lit; a phone photo introduces everything a melody scanner has to undo before it can read a single note. Perspective turns parallel staff lines into a trapezoid, page curl bends the ends of systems toward the spine, and the phone's exposure makes some staff lines fade to near-invisible while others thicken. None of this is fatal - the scanner is built for ordinary photos, not laboratory conditions - but each flaw spends accuracy. Set the page on a table, hold the phone square above it, and let daylight or a bright ceiling light do the work, and a photo becomes close enough to a flatbed scan that the results are hard to tell apart. If a photographed page keeps misreading the same bar, scan that page on glass instead; the engine reads both equally well once the image is honest."
+    },
+    {
+      "q": "How is a melody scanner different from humming-based melody extraction?",
+      "a": "The two tools answer different questions. A melody scanner reads notation: it looks at printed or handwritten-look engraved music and recovers the exact pitches, note values, key and time signature the composer wrote, so the export carries the rhythm and accidentals on the page. Humming-based extraction starts from a recording of your voice and guesses pitch and duration from a waveform, which means it inherits every waver, scoop and imprecise interval you sing, and it has no idea about key signatures, dotted notes or ties. If you already have the music on paper, scanning wins on faithfulness every time; the melody scanner never confuses an F sharp with an F natural because the sharp sign is sitting on the page. If you only have a tune in your head, no image scanner can help until that tune exists as notation, so sketch it roughly first and let the scanner take over from there."
+    },
+    {
+      "q": "How do I fix a scanned melody in MuseScore?",
+      "a": "Export the result as a MusicXML or MIDI file and open it in MuseScore, then work through it bar by bar with the original page beside you. Most corrections are small: a wrong accidental the scan could not resolve, an augmented second where the engraver spaced two notes oddly, or a rhythm that needs one dot added. Use MuseScore's note input mode for those edits rather than dragging notes around, because note input keeps the beat structure tidy. After editing, save natively so the file keeps everything the export could not, then print or export a PDF from MuseScore for rehearsal. Editors who do this weekly report that fixing a scanned melody takes a fraction of the time of entering the same melody by hand, and unlike hand entry, a scanned file already has the correct starting key and metre, so you are proofreading rather than transcribing from nothing."
+    },
+    {
+      "q": "What happens on dense pages with several voices or a full score?",
+      "a": "The on-device engine is tuned for melody lines: single-staff tunes, lead sheets, vocal lines, recorder and violin parts, the top line of simple piano arrangements. A dense orchestral page gives it more staves, more layers and more chance that a chord or a second voice confuses the reading, and that is exactly why cloud recognition exists on the paid plans - a heavier engine handles full scores your device strains at. The practical advice is to crop first: photograph or scan the one staff that carries the melody you want, and the melody scanner will return it cleanly instead of guessing at four simultaneous lines. Teachers scanning a single line from a method book, choir singers scanning their own part, and producers pulling a theme out of a lead sheet all work this way, and none of them needs the rest of the page."
+    },
+    {
+      "q": "Does the scan keep key signatures, accidentals and time signatures?",
+      "a": "Yes - they are the first things the engine reads, because a wrong key signature would shift every note that follows. The scanner picks up the key signature at the start of each system, watches for mid-page changes, and reads sharps, flats and naturals attached to individual notes, so a melody that modulates or borrows an accidental comes through with those marks intact. Time signature changes are handled the same way: a 4/4 verse that moves to 3/4 in the bridge is exported with the metre change in place. What matters most for accuracy here is image quality, because a faint flat sign or a squashed natural is the easiest mark for any optical recognition to miss, and that is the main reason the accuracy guide keeps repeating the same advice: sharp image, straight page, good contrast, and the symbols survive."
+    },
+    {
+      "q": "Is my music uploaded anywhere when I scan on the free tier?",
+      "a": "No. On the free tier recognition runs entirely inside your browser on your own device: the image is read by the page you have open, the notes are assembled locally, and the file never leaves your computer, which is also why no sign-up is needed. Your unpublished drafts, your students' photocopies and your publisher's proofs are as private as any file on your desk. Upload only happens when you deliberately choose cloud recognition on a paid plan, because a heavier engine has to run on a server rather than on a phone, and even then the scan is used to produce your result rather than shared onward. If privacy is the reason you came, scan with the page open and watch the browser work - no network request carries your sheet music anywhere."
+    },
+    {
+      "q": "What resolution and lighting give the best scan?",
+      "a": "Aim for 300 DPI or better, which for a typical A4 page means an image roughly 2480 pixels wide; most phones overshoot this comfortably, so detail is rarely the limit. The limits are usually light and angle: even, diffuse light with no lamp glare across the staves, the page flat, and the camera square to it. Avoid shadows from your own hand, avoid flash on glossy paper, and avoid pages photographed with the staff lines running uphill. Contrast matters more than brightness - black ink on white paper reads far better than pencil on cream - so a fresh photocopy or a reprint beats an old yellowed page every time. Following the checklist on this page, most visitors get a usable melody scanner result on their first or second attempt, and the failures that remain are almost always one unclear symbol rather than the whole page."
+    },
+    {
+      "q": "Does the melody scanner work on handwritten music?",
+      "a": "Handwritten manuscripts are the hardest input the melody scanner can be pointed at, and results are honest but uneven. Printed notation is drawn to exact conventions: noteheads sit on precise staff positions, stems lean a fixed way, and beams connect at consistent angles, and the recognition engine is trained mostly on that world. A careful handwritten copy that mimics printed spacing can scan well, especially with a fine black pen on white paper and a ruler-drawn staff. A loose sketch with slanted noteheads, wobbly staff lines and smudged corrections will produce guesses, wrong octaves and misplaced accidentals. If you must scan handwriting, photograph it straight on in even light, avoid pencil, and check the first few measures against the page before trusting the rest. When a handwritten scan fails, copying the melody into any free notation program, printing it and scanning that printout usually takes less time than cleaning up a page of wrong notes."
+    },
+    {
+      "q": "What does the melody scanner do with a grand staff of piano music?",
+      "a": "Piano pages carry two staves joined by a brace, and a melody scanner built for a single line has to decide which voice is the tune. The engine follows the most melodically active voice: the line with the longest notes, the widest leaps and the strongest rhythmic identity, which on most piano pages is the right hand. Heavy arpeggiated accompaniment, Alberti bass figures and dense left-hand chords can temporarily pull the selection astray, so a run of pure accompaniment may come back as a jagged, unusable line. If the hands trade the melody back and forth, expect the extraction to switch with them and check the seams at each handover. For the cleanest result, give the tool a page where one voice clearly leads; if your source is a dense piano reduction, simplify by ear first, or hide the accompaniment staff in an editor before you scan the page."
+    },
+    {
+      "q": "Can I scan a page with chord symbols or lyrics?",
+      "a": "Chord symbols above the staff, fretboard diagrams and lyric syllables under it are not part of the note line, and the melody scanner treats them as decoration to be skipped. That is deliberate: text fragments are a common source of false noteheads, and dropping them keeps the extracted line clean. The trade-off is that a scanned melody exports as notes only. The MIDI or MusicXML file carries pitch, rhythm and tempo, but the words and the harmony symbols stay behind on the paper. If you need the lyrics, type them back into your notation program and paste the melody underneath; the alignment takes minutes because the note order already matches. Guitar tablature is likewise out of scope: the tool reads standard five-line staff notation, so a tab-only page should be converted to standard notation, or scanned from the equivalent staff edition, before you run it through the melody scanner."
+    },
+    {
+      "q": "Why does the melody scanner prefer 300 DPI over a screenshot?",
+      "a": "Resolution decides how much evidence the recognition engine has to work with. At 300 DPI a printed notehead spans roughly fifteen pixels, enough for the engine to tell a filled notehead from a hollow half note, to see whether a stem points up or down, and to separate two sixteenth notes that share a beam. Screenshots taken from a zoomed-out PDF viewer often land near 72 or 96 DPI, where those details blur into grey mush; anti-aliasing smears edges, staff lines touch neighbouring symbols, and the engine starts guessing. Higher is not always better either: above about 600 DPI, file sizes balloon, faint paper texture and scan noise get sharpened into specks the engine may mistake for dots or staccato marks. Scan at 300 to 400 DPI, in black-and-white or greyscale where your scanner allows it, and the melody scanner has everything it needs to read the page cleanly."
+    },
+    {
+      "q": "How do I fix a wrong note after scanning?",
+      "a": "Every scan of real-world paper produces a handful of wrong notes, and cleaning them up is a normal step, not a failure. The fastest route is to export the result as a MusicXML or MIDI file and open it in MuseScore, which is free on Windows, macOS and Linux. There you can drag a misread pitch to the correct staff position, fix a duration by shortening or lengthening the note, delete an accidental the engine invented, and add ties where a long note was split across a bar line. Working bar by bar while listening to the playback is quicker than reading the note list, because your ear catches an octave error before your eye does. Save the corrected score as MusicXML so future edits stay editable. Many musicians scan a page with the melody scanner, spend five focused minutes in MuseScore, and end up with a file better than a second slower pass at the same page."
+    },
+    {
+      "q": "Does the melody scanner read key signatures, accidentals and ties?",
+      "a": "Key signatures, time signatures, sharps, flats and naturals are all part of what the melody scanner reads, and on clean printed pages they come through reliably. Tied notes, dotted rhythms and simple triplet groups are handled too, because they are common in the repertoire the engine was tuned on. Trouble appears at the exotic end of notation: nested tuplets, grace-note clusters, microtonal accidentals, unusual clefs such as the old vocal tenor clef, and pages where the time signature changes mid-piece. When the engine meets something it cannot resolve, it snaps the rhythm to the nearest simple value, so a run of quintuplets may return as ordinary sixteenths: musically close on paper, but not exact. That bias towards simple, playable output is the right default for a tool you will finish in an editor anyway. Check any passage with unusual rhythms against the page and correct it once rather than re-scanning the whole piece."
+    },
+    {
+      "question": "Can I scan a flute tune and play it on alto saxophone?",
+      "answer": "Yes, and this is one of the melody scanner's most useful round trips. Scan the printed flute line, export MusicXML, and transpose the part in MuseScore, Finale or Dorico to E-flat for alto sax. Because the melody scanner produced a clean single-voice source with the key signature intact, the transposed part keeps the phrasing and articulation of the original rather than a rough guess. Trombone, horn, trumpet and viola players do the identical move for their own clefs."
+    },
+    {
+      "question": "Does the scan keep tempo markings and dynamics?",
+      "answer": "Tempo words and metronome marks on the page are read, so melody scanner playback starts at the printed speed — a page marked Andante plays like Andante. Dynamics depend on the export: MusicXML carries printed dynamics where notation supports them, while a MIDI file generally does not. Treat either file as accurate notes and rhythm; shape the expression yourself in your notation program or DAW, exactly as a performer would."
+    },
+    {
+      "question": "How do I scan a piece that runs over several pages?",
+      "answer": "One page at a time, in order, works best. Photograph page one, scan it, then turn the page and repeat. Each melody scanner pass produces its own result you can play, export or fix immediately, and you can merge the exported MusicXML files in MuseScore afterwards. Keeping pages separate also means a smudge on page four never forces you to redo page one."
+    },
+    {
+      "question": "Will it read a screenshot taken on a tablet?",
+      "answer": "Usually, if the app on screen renders music at a generous size. A melody scanner prefers about 300 DPI of effective detail, so zoom the score so a staff fills much of the screen before capturing. Tiny thumbnails, dark reader modes and blurry zoomed screenshots are the usual failures. When a screenshot comes out mangled, photograph the paper instead — cameras and flatbeds still give the engine the cleanest staves."
+    },
+    {
+      "question": "Can I scan a duet or a page with two instruments?",
+      "answer": "Crop first, then scan. Duet pages put two staves side by side or stacked, and a full-page photograph gives the melody scanner two lines at once, which invites crossed notes. Crop to the first instrument, scan it, export, then crop to the second and repeat. Each pass is a clean single line, and combining the exports in MuseScore takes seconds."
+    },
+    {
+      "question": "What image formats can I feed it?",
+      "answer": "JPG, PNG and HEIC photos, PDF pages and flatbed scans all work. A PDF of an etude book, a PNG exported from a library reader, or an iPhone HEIC photo of a method book are all ordinary melody scanner inputs. Whatever the source, the rules stay constant: sharp staves, even light, the whole line visible, and nothing cropped mid-phrase."
+    },
+    {
+      "question": "Does it work on brass band and wind band single parts?",
+      "answer": "Very well, because band parts are single-staff by design. A euphonium part with bass clef, a horn part in F, a cornet line full of sixteenth runs: photograph the part and the melody scanner returns it at the printed pitch and rhythm. Long rests and multi-bar rests read as rests, and repeat signs are honoured in playback. Directors scan an entire folder of parts before a rehearsal week and hand every section a playable reference."
+    },
+    {
+      "question": "Does the melody scanner read alto and tenor clefs?",
+      "answer": "Yes. The melody scanner recognises treble, bass, alto and tenor clefs and places every pitch by the clef it finds. A viola part, a cello passage written high, or a trombone excerpt in tenor clef comes out at sounding pitch. Give the melody scanner the whole staff rather than a sliver, because the clef sits at the line's left edge."
+    },
+    {
+      "question": "Can I scan music in an unusual time signature?",
+      "answer": "Common meters read perfectly, and so do 5/4, 7/8 and cut time when the beams are clear. A Balkan tune in 7/8 or a Takemitsu-style 5/4 line works when the beaming is printed sharply. If the melody scanner miscounts a beat group, check that the beams did not fade into the paper texture at the photo's edges."
+    },
+    {
+      "question": "Does it work on editions printed outside the US?",
+      "answer": "Yes. Notation is international, so a Japanese Zen-on edition, a German Baerenreiter volume, a French solfege book or an ABRSM album all read the same. The melody scanner only asks for the same photography: flat page, even light, full staff in frame."
     }
   ]
 }
