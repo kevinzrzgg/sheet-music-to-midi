@@ -27,7 +27,7 @@ const primary = {
   toolChooseButton: "Choose file",
   toolFileName: "Selected",
   toolSample: "Load a demo page",
-  toolSampleOutput: "Demo output: 43 notes in C major, 4/4 — a staff preview with each note listed, plus MIDI and MusicXML downloads, all read in this browser.",
+  toolSampleOutput: "Demo output: 43 notes in C major, 4/4 — preview, MIDI and MusicXML, all read in this browser.",
   toolRemove: "Remove file",
 
   // Tool: primary action states
@@ -65,7 +65,7 @@ const primary = {
   toolDownloadXml: "Download MusicXML",
   toolReset: "Change file",
   toolQuotaLeft: "{n} of {m} free pages left this month",
-  toolQuotaStatic: "Free on your own device: {n} pages a month, with full preview, MIDI and MusicXML download — no sign-up. Need more? Pro is 50 pages a month for $9.",
+  toolQuotaStatic: "Free on your device: {n} pages a month — no sign-up. Pro: 50 pages a month for $9.",
   toolPlaybackHint: "Hear the page, check each note against the paper, then take the playable file.",
   toolCheckHeading: "Check the notes",
   toolCheckHint: "Each row is one recognized note, in the order it plays. Click a row to hear that note before you download.",
