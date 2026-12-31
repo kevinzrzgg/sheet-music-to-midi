@@ -379,7 +379,12 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
     // Rides the order onto every webhook delivery, so the grant knows the plan
     // and the account even when the buyer closed the tab after paying. A guest
     // checkout carries no account id — its grant keys on the buyer identity.
-    metadata: { shipsite_tier_id: plan.id, ...(buyer.userId ? { shipsite_user_id: buyer.userId } : {}) },
+    metadata: {
+      shipsite_project_id: env.SHIPSITE_PROJECT_ID ?? "",
+      order_id: orderRef,
+      shipsite_tier_id: plan.id,
+      ...(buyer.userId ? { shipsite_user_id: buyer.userId } : {}),
+    },
     orderMerchantExternalId: orderRef,
   };
   // The intro price ($3 first month on Pro, new buyers once — pricing decision
@@ -715,7 +720,7 @@ export async function handlePay(path, request, env, db, user) {
     return json({ url: portalUrl });
   }
 
-  if (path === "/pay/webhook") return handleWebhook(request, env, db);
+  if (path === "/pay/webhook") return handleStripeWebhook(request, env, db);
 
   return err("not_found", 404);
 }
@@ -862,6 +867,162 @@ export async function handleWebhook(request, env, db) {
   }
 
   return json({ ok: true });
+}
+
+// ---- Stripe-shaped fulfillment, shared by the site's webhook surface and
+// the platform's signed relay (/api/pay/relay, lib/shipsite-relay.mjs) ----
+// The site's /api/pay/webhook verifies STRIPE_WEBHOOK_SECRET (Stripe's own
+// t=…,v1=… HMAC over "timestamp.body") before handing the parsed event to
+// fulfillStripeEvent; the relay verifies its OWNER_RELAY_SECRET signature and
+// passes the event to the same fulfill callback. fulfillStripeEvent therefore
+// only ever receives an already-verified event.
+
+async function verifyStripeEvent(body, header, secret) {
+  if (!header || !secret) throw new Error("bad_signature");
+  const parts = Object.fromEntries(header.split(",").map((p) => {
+    const eq = p.indexOf("=");
+    return eq > 0 ? [p.slice(0, eq).trim(), p.slice(eq + 1).trim()] : ["", ""];
+  }));
+  const timestamp = parts.t ?? "";
+  const v1 = parts.v1 ?? "";
+  if (!/^\d+$/.test(timestamp) || !v1) throw new Error("bad_signature");
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) throw new Error("stale_timestamp");
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`));
+  const expected = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const a = expected.match(/../g)?.map((h) => parseInt(h, 16)) ?? [];
+  const b = v1.match(/../g)?.map((h) => parseInt(h, 16)) ?? [];
+  if (a.length !== b.length || a.some((v, i) => v !== b[i])) throw new Error("bad_signature");
+}
+
+// The site's own webhook route: Waffo's signed deliveries keep their handler
+// unchanged; when STRIPE_WEBHOOK_SECRET is bound, Stripe-shaped deliveries of
+// this signature scheme are verified and fulfilled here instead.
+export async function handleStripeWebhook(request, env, db) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return handleWebhook(request, env, db);
+  const body = await request.text();
+  let event;
+  try {
+    await verifyStripeEvent(body, request.headers.get("stripe-signature") ?? "", env.STRIPE_WEBHOOK_SECRET);
+    event = JSON.parse(body);
+  } catch {
+    return err("bad_signature", 400);
+  }
+  try {
+    return await fulfillStripeEvent(event, { ...env, DB: db });
+  } catch {
+    return err("fulfillment_exception", 503);
+  }
+}
+
+// Grants a verified Stripe-shaped checkout event exactly once, deduplicated by
+// the provider's event id and the business effect (one shipsite_orders row per
+// event, the second delivery finds it). checkout.session.completed and
+// checkout.session.async_payment_succeeded with payment_status=paid grant;
+// an unpaid or unconfirmed session stays pending and grants nothing. The
+// { received: true } answer is returned only after the database writes commit.
+// storeEvent only reads a URL path and a cookie header off its request; the
+// webhook has no browser request, so it gets a hostless stub (no network).
+const webhookEventRequest = { url: "webhook", headers: new Headers() };
+
+export async function fulfillStripeEvent(event, env) {
+  const db = env?.DB;
+  if (!db) return { received: false };
+  const eventType = typeof event?.type === "string" ? event.type : "";
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  // Unrelated notifications are acknowledged without side effects.
+  if (eventType !== "checkout.session.completed" && eventType !== "checkout.session.async_payment_succeeded") {
+    return { received: true };
+  }
+  const data = event?.data?.object && typeof event.data.object === "object" ? event.data.object : {};
+  const meta = data.metadata && typeof data.metadata === "object" ? data.metadata : {};
+  const sessionId = typeof data.id === "string" ? data.id : "";
+  // Unpaid and unconfirmed sessions stay pending: nothing is granted yet.
+  if (data.payment_status !== "paid") {
+    if (sessionId) {
+      await db
+        .prepare(`UPDATE checkout_sessions SET status = 'pending' WHERE external_id = ? AND status = 'pending'`)
+        .bind(sessionId)
+        .run();
+    }
+    return { received: true, pending: true };
+  }
+  // One grant per provider event: a retried delivery carries the same id.
+  if (eventId) {
+    const seen = await db
+      .prepare(`INSERT INTO webhook_events (id) VALUES (?) ON CONFLICT(id) DO NOTHING`)
+      .bind(`stripe:${eventId}`)
+      .run();
+    if (!seen.meta.changes) return { received: true, duplicate: true };
+  }
+  const planId = typeof meta.shipsite_tier_id === "string" ? meta.shipsite_tier_id : "";
+  const plan = PLANS[planId];
+  const orderId = typeof meta.order_id === "string" && meta.order_id ? meta.order_id : sessionId;
+  const email = typeof data.customer_details?.email === "string" && data.customer_details.email
+    ? data.customer_details.email
+    : typeof data.customer_email === "string" ? data.customer_email : null;
+  const identity = typeof data.customer === "string" && data.customer ? data.customer : null;
+  const amountUsd = Number.isFinite(Number(data.amount_total)) ? Number(data.amount_total) / 100 : NaN;
+  // The buyer's account for this delivery: the account the checkout was made
+  // for (checkout metadata), else an existing account with the paid email or
+  // buyer identity; a guest buyer keys on the buyer identity itself. Nobody
+  // is created here — the same resolution order the provider webhook uses.
+  let userId = typeof meta.shipsite_user_id === "string" && meta.shipsite_user_id ? meta.shipsite_user_id : null;
+  if (userId && !(await db.prepare(`SELECT id FROM users WHERE id = ?`).bind(userId).first())) userId = null;
+  if (!userId && email) {
+    const row = await db.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first();
+    userId = row?.id ?? null;
+  }
+  if (!userId && identity) {
+    const row = await db.prepare(`SELECT user_id FROM shipsite_plans WHERE stripe_customer_id = ?`).bind(identity).first();
+    userId = row?.user_id ?? null;
+  }
+  if (!userId && identity) userId = identity;
+  if (plan) {
+    if (userId) await grantPlanRow(db, userId, plan, identity);
+    // The guest checkout's buyer email: recorded on the checkout row so a
+    // later sign-in can claim the entitlement granted under the guest identity.
+    if (identity && email && orderId) {
+      await db
+        .prepare(`UPDATE checkout_sessions SET email = ? WHERE external_id = ? AND (email IS NULL OR email = '')`)
+        .bind(email, orderId)
+        .run();
+    }
+    await db
+      .prepare(
+        `INSERT INTO shipsite_orders (id, user_id, stripe_event_id, kind, tier, amount_usd, status)
+         VALUES (?, ?, ?, 'purchase', ?, ?, 'active')
+         ON CONFLICT(stripe_event_id) DO NOTHING`
+      )
+      .bind(crypto.randomUUID(), userId ?? null, eventId ? `stripe:${eventId}` : crypto.randomUUID(), plan.tier, Number.isFinite(amountUsd) ? amountUsd : plan.price_usd)
+      .run();
+    let granted = false;
+    if (orderId) {
+      const row = await db.prepare(`SELECT session_id FROM checkout_sessions WHERE external_id = ? LIMIT 1`).bind(orderId).first();
+      if (row?.session_id) {
+        await markSessionGranted(db, row.session_id);
+        granted = true;
+      }
+    }
+    // One funnel completion per purchase: when the session was already marked
+    // granted the return verification counted it, so only the ledger row is
+    // written again. The event goes to the synthetic request of this delivery.
+    if (!granted) {
+      await storeEvent(db, webhookEventRequest, "checkout_completed", {
+        plan: plan.id,
+        amount_usd: Number.isFinite(amountUsd) ? amountUsd : plan.price_usd,
+        source: "webhook",
+      });
+    }
+  } else {
+    await storeEvent(db, webhookEventRequest, "checkout_completed", {
+      plan: planId || null,
+      amount_usd: Number.isFinite(amountUsd) ? amountUsd : null,
+      source: "webhook",
+      reason: "plan_unmatched",
+    });
+  }
+  return { received: true };
 }
 
 export async function buyerSession(db, request, env) {

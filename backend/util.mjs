@@ -112,17 +112,44 @@ export async function storeEvent(db, request, name, props = {}) {
 
 export async function sessionUser(db, request) {
   const sid = getCookie(request, "smt_session");
-  if (!sid) return null;
-  const row = await db
-    .prepare(
-      `SELECT u.id, u.email, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
-    )
-    .bind(sid)
-    .first();
-  if (!row) return null;
-  const expires = row.expires_at && row.expires_at.includes(" ") ? `${row.expires_at.replace(" ", "T")}Z` : row.expires_at;
-  if (expires && expires < new Date().toISOString()) return null;
-  return { id: row.id, email: row.email, sessionId: sid };
+  if (sid) {
+    const row = await db
+      .prepare(
+        `SELECT u.id, u.email, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
+      )
+      .bind(sid)
+      .first();
+    if (row) {
+      const expires = row.expires_at && row.expires_at.includes(" ") ? `${row.expires_at.replace(" ", "T")}Z` : row.expires_at;
+      if (!expires || expires >= new Date().toISOString()) return { id: row.id, email: row.email, sessionId: sid };
+      return null;
+    }
+  }
+  // The platform bridge's session cookie (shipsite_session -> shipsite_sessions,
+  // token_hash = SHA-256 hex of the token): the very account the mounted auth
+  // module's /api/auth/me reports, so every gated route reads the session the
+  // same way. Expired rows read as signed out; the table may simply not exist
+  // before the bridge is first used, which also reads as no session.
+  const token = getCookie(request, "shipsite_session");
+  if (token) {
+    try {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+      const tokenHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const session = await db
+        .prepare(`SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ?`)
+        .bind(tokenHash)
+        .first();
+      if (session && session.user_sub) {
+        if (session.expires_at && String(session.expires_at) < new Date().toISOString()) return null;
+        // The real account row when this Google subject has one, so grants and
+        // entitlements key on the same id the site's own sign-in created.
+        const account = await db.prepare(`SELECT id, email FROM users WHERE google_sub = ?`).bind(session.user_sub).first();
+        if (account) return { id: account.id, email: account.email ?? session.user_email ?? "", shipsiteSession: true };
+        return { id: session.user_sub, email: session.user_email ?? "", shipsiteSession: true };
+      }
+    } catch { /* shipsite_sessions not created yet: reads as signed out */ }
+  }
+  return null;
 }
 
 // The buyer identity for payments: the signed-in user, else the smt_buyer
