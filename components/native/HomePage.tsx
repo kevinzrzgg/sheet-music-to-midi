@@ -11,35 +11,21 @@ type FaqEntry = NonNullable<NativeRouteProps["content"]["faq"]>[number];
 /* The sections render in the approved copy's order: the steps row with its
    picture, the local-processing prose, the questions, then the way back to
    the tool. Each section's id is its rendered anchor. */
-/* Each step's approved copy runs two sentences; render the first as the step's
-   lead line and the rest as its detail, so the grid stays scannable under the
-   numbered heading — every word of the copy is kept, only the paragraphs split. */
-function stepParts(body: string): [string, string | null] {
-  const text = String(body ?? "").trim();
-  const split = /^(.+?[.!?])\s+(?=[A-Z\[])([\s\S]+)$/.exec(text);
-  return split ? [split[1], split[2]] : [text, null];
-}
-
 function SectionBody({ section }: { section: HomeSection }) {
   if (section.id === "how-it-works") {
     return (
       <ol className="ss-steps-grid">
-        {(section.steps ?? []).map((s) => {
-          const [lead, detail] = stepParts(s.body);
-          return (
-            <li key={s.title}>
+        {(section.steps ?? []).map((s, index) => (
+          <li key={s.title}>
+            <span className="ss-step-index" aria-hidden="true">{index + 1}</span>
+            <div className="ss-step-copy">
               <h3>{s.title}</h3>
-              <p className="ss-step-lead">
-                <Md text={lead} />
+              <p>
+                <Md text={s.body} />
               </p>
-              {detail ? (
-                <p className="ss-step-detail">
-                  <Md text={detail} />
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
       </ol>
     );
   }
