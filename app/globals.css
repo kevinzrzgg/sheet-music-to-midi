@@ -262,8 +262,23 @@ a[data-prose-link],
 }
 .hero-copy .hero-lede a { color: #c9e2d6; text-decoration: underline; }
 .hero-ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
-/* A tool page's closing actions: the approved ctas, centred at the page's end. */
-.ss-ctas-end { justify-content: center; margin-top: var(--space-4, 32px); }
+/* A tool page's closing actions: the approved ctas, laid on the same two
+   column tracks as the page's card sections (column 2 on the section's
+   column line, x of .ss-cards cards-2up), not on a centred flex row.
+   Drop the page container's 1180px cap, as the section containers already
+   do: the track, not the cap, sets the column line. */
+.ss-ctas-end.ss-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ss-group);
+  justify-items: start;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-top: var(--space-4, 32px);
+}
+@media (max-width: 760px) {
+  .ss-ctas-end.ss-container { grid-template-columns: minmax(0, 1fr); }
+}
 /* The page's one picture (the score at the piano beside the reading's limits). */
 /* The scanned-sheet-music guide's wide quiet band: the aged-page photograph at the
    column's width, above the failure section it illustrates. */
