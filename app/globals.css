@@ -513,6 +513,13 @@ button.btn-primary.btn-not-ready:active { background: #8fa799; }
 .note-check-table { width: 100%; border-collapse: collapse; font-size: var(--type-small); font-variant-numeric: tabular-nums; }
 .note-check-table th, .note-check-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
 .note-check-play { min-height: 44px; min-width: 48px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  /* The shared audio loading spinner: the first Play press of a fresh session
+     spends a moment initializing the audio engine, and the click must show it
+     answered instead of reading as dead. */
+  .tool-audio-spinner { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tool-audio-spin 0.7s linear infinite; }
+  .note-check-play[data-loading] { display: inline-flex; align-items: center; justify-content: center; }
+  .note-check-play[data-playing] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  @keyframes tool-audio-spin { to { transform: rotate(1turn); } }
 /* A row answers a tap (patrol 2026-12-26: dead taps in the result area on a phone read as a
    broken table): the interactive rows light up on hover and while pressed, so tappable and
    static cells are one glance apart and every tap shows a response. */
