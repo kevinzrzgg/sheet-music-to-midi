@@ -36,6 +36,29 @@
       ]
     },
     {
+      "id": "what-is-musicxml",
+      "title": "What is MusicXML?",
+      "body": "MusicXML is the open file format notation programs use to exchange scores: a converted page arrives not as a locked picture but as notation a score editor can reopen and edit.",
+      "items": [
+        {
+          "title": "What it contains",
+          "body": "The notes and their rhythm, plus the layout of the page, written out so a notation editor can reopen the score exactly as it was engraved."
+        },
+        {
+          "title": "How it differs from MIDI",
+          "body": "MIDI plays the notes back; MusicXML reopens them as editable notation. A MIDI file is for playback, a MusicXML file is for editing in MuseScore, Finale, Sibelius or Dorico."
+        },
+        {
+          "title": "When to pick each",
+          "body": "Pick the MusicXML file when you want to fix, transpose or re-voice the score in a notation editor; pick the MIDI file when you only need to hear it or use it in a DAW."
+        },
+        {
+          "title": "See one for yourself",
+          "body": "Scroll back up and [convert a PDF to MusicXML free in your browser](#convert)."
+        }
+      ]
+    },
+    {
       "id": "why-musicxml",
       "title": "Why MusicXML",
       "body": "MusicXML is the file format score editors exchange. MuseScore, Finale, Sibelius and Dorico all import MusicXML, so a recognized page becomes editable notation instead of a locked picture. Once the file imports, you can fix the odd wrong note, transpose the part, or extract a single instrument. If you only need playback or a backing track, the MIDI file from the same conversion already does that job."
