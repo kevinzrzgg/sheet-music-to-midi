@@ -102,7 +102,7 @@ export default function SheetMusicScannerPage({ content, config, route }: Native
 
         {closing ? (
           <Closing
-            id="closing"
+            id={closing.id || "start-now"}
             title={closing.title}
             line={closing.body}
             action={<a className="btn-primary" href="#convert">{closing.title}</a>}

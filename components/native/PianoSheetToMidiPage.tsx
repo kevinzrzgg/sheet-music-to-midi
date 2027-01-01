@@ -118,7 +118,7 @@ export default function PianoSheetToMidiPage({ content, config, route }: NativeR
 
         {closing ? (
           <Closing
-            id="closing"
+            id={closing.id || "start-now"}
             title={closing.title}
             line={closing.body}
             action={primaryCta ? <a className="btn-primary" href="#convert">{primaryCta.label}</a> : null}
