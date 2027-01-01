@@ -199,6 +199,17 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // or export-card link sits screens away and would scroll the card out of
   // view with the visitor still looking at it).
   const pagesOfferRef = useRef<HTMLDivElement | null>(null);
+  // The pages-limit card waits: a refused conversion still delivers the page
+  // first, so the card renders only once that result is on screen and the
+  // visitor has had it in reach (patrol chg_ux_920193553f50e665) — never as
+  // an instant overlay on top of a result they have not seen.
+  const [offerShown, setOfferShown] = useState(false);
+  const OFFER_REVEAL_MS = 8000;
+  // Only an explicit interaction reveal (a download or play press at the
+  // point of intent) brings the card to the visitor; the timed reveal after a
+  // conversion never scrolls — the visitor stays on the result they are
+  // previewing, and the card sits quietly right below it.
+  const offerScrollPending = useRef(false);
   const scrollOfferIntoView = useCallback(() => {
     if (pagesOfferRef.current) {
       pagesOfferRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -210,12 +221,24 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // An upgrade prompt (a limit just hit) is brought to where the visitor is
   // looking on a phone, where the result's own card can sit below the fold.
   useEffect(() => {
-    // Scroll only when the meter itself refused a free page. A quiet offer
-    // under a real result, and a batch or library prompt, stay put.
-    if (prompt !== "pages" || !limitHit) return;
+    // Scroll only when the meter itself refused a free page and an explicit
+    // press asked for the card. A quiet offer under a real result, and a
+    // batch or library prompt, stay put.
+    if (prompt !== "pages" || !limitHit || !offerShown || !offerScrollPending.current) return;
+    offerScrollPending.current = false;
     const timer = window.setTimeout(scrollOfferIntoView, 150);
     return () => window.clearTimeout(timer);
-  }, [prompt, limitHit, scrollOfferIntoView]);
+  }, [prompt, limitHit, offerShown, scrollOfferIntoView]);
+  // The card is revealed only after the result it was refused beside has been
+  // on screen: the visitor sees, plays and downloads the page they just got
+  // first. A download or play press (the point of intent) reveals it at once;
+  // otherwise it waits briefly and never replaces the result.
+  useEffect(() => {
+    if (prompt !== "pages" || !limitHit) return;
+    if (phase !== "done" || !result) return;
+    const timer = window.setTimeout(() => setOfferShown(true), OFFER_REVEAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [prompt, limitHit, phase, result]);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
   // One generation per playback run. A press that lands while an earlier
@@ -275,6 +298,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setError(null);
     setLimitHit(false);
     setPrompt(null);
+    setOfferShown(false);
     setBatch([]);
     setExtras([]);
     setBatchNote(null);
@@ -298,6 +322,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setError(null);
     setLimitHit(false);
     setPrompt(null);
+    setOfferShown(false);
     setPressNote(null);
     setExtras([]);
     setBatchNote(null);
@@ -413,6 +438,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       // the pages upgrade the meter just refused, or points at the picker.
       if (limitHit) {
         setPrompt("pages");
+        setOfferShown(true);
         scrollOfferIntoView();
       } else {
         setPressNote(t.toolPlayStartIdle);
@@ -432,11 +458,15 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       // A real file download is a browser save, which looks like a dead click
       // when nothing on the page changes. Say it started, next to the buttons.
       setPressNote(t.toolDownloadStarted);
+      // At the point of intent with the result on screen: if the limit was
+      // just hit, the pages card may now show (below the result, never on it).
+      if (limitHit) setOfferShown(true);
       return;
     }
     e.preventDefault();
     setLimitHit(true);
     setPrompt("pages");
+    setOfferShown(true);
     setPressNote(t.toolDownloadNeedsPages);
     scrollOfferIntoView();
   };
@@ -638,6 +668,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setError(null);
     setLimitHit(false);
     setPrompt(null);
+    setOfferShown(false);
     setLibraryState("idle");
     stopAudio();
     setExtras([]);
@@ -832,11 +863,19 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
               // never returns early because a previous render had working true.
               setPhase("working");
               setPrompt(null);
+              setOfferShown(false);
               void convert(fileState);
             }}
           >
             {working ? t.toolStartWorking : ready ? startReady : startIdle}
           </button>
+          {phase !== "working" ? (
+            <p className="tool-quota">
+              {quota
+                ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
+                : formatMessage(t.toolQuotaStatic, { n: FREE_PAGES })}
+            </p>
+          ) : null}
         </div>
         {/* The tool's public demo sits apart from the customer's own actions:
             one sample control with its verifiable output beside it. */}
@@ -884,19 +923,6 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             </div>
           )
         ) : null}
-        {prompt === "pages" ? (
-          <div ref={pagesOfferRef}>
-          <OfferCard
-            moment="limit" where="pages"
-            offer={offer}
-            title={formatMessage(t.toolLimitPagesTitle, { n: quota?.pages_limit ?? FREE_PAGES })}
-            bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
-            workaround={t.toolQuotaWorkaround}
-            compare={t.toolUpgradeCompare}
-            compareHref={offer.href}
-          />
-          </div>
-        ) : null}
         {prompt === "batch" ? (
           <OfferCard
             moment="limit" where="batch"
@@ -918,13 +944,6 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             compare={t.toolUpgradeCompare}
             compareHref={offer.href}
           />
-        ) : null}
-        {phase !== "working" ? (
-          <p className="tool-quota">
-            {quota
-              ? formatMessage(t.toolQuotaLeft, { n: Math.max(0, quota.pages_remaining), m: quota.pages_limit })
-              : formatMessage(t.toolQuotaStatic, { n: FREE_PAGES })}
-          </p>
         ) : null}
       </div>
 
@@ -1107,6 +1126,19 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
               ))}
             </ul>
           ) : null}
+        </div>
+      ) : null}
+      {prompt === "pages" && offerShown ? (
+        <div ref={pagesOfferRef}>
+          <OfferCard
+            moment="limit" where="pages"
+            offer={offer}
+            title={formatMessage(t.toolLimitPagesTitle, { n: quota?.pages_limit ?? FREE_PAGES })}
+            bullets={[t.toolProBulletBatch, t.toolProBulletPages, t.toolProBulletLibrary]}
+            workaround={t.toolQuotaWorkaround}
+            compare={t.toolUpgradeCompare}
+            compareHref={offer.href}
+          />
         </div>
       ) : null}
     </div>
