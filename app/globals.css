@@ -374,6 +374,12 @@ a[data-prose-link],
   border-color: var(--accent);
   background: #eef4ef;
 }
+/* The chosen file's own name reads as the answer, not a caption. */
+.drop-zone.drop-zone-has-file .drop-word {
+  font-weight: 700;
+  color: var(--accent-deep, #0b3d31);
+  overflow-wrap: anywhere;
+}
 .tool-choose-title { font-weight: 600; font-size: clamp(19px, 2vw, 22px); color: var(--text); }
 .tool-choose-label .btn-ghost { min-width: 160px; }
 /* The not-ready primary keeps one shape and one hue through its states
