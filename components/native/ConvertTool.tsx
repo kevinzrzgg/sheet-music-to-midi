@@ -171,6 +171,16 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const [midiUrl, setMidiUrl] = useState<string | null>(null);
   const [xmlUrl, setXmlUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
+  // The notes table's per-row Play: which row is initializing its audio engine
+  // ("loading") or sounding ("playing"), so the first click answers visibly
+  // instead of reading as dead (patrol chg_ux_9695b103ed666f63). Duplicate
+  // clicks on the loading row are ignored; a click on the sounding row stops it.
+  const [noteState, setNoteState] = useState<{ index: number; phase: "loading" | "playing" } | null>(null);
+  // The main Play press while AudioContext.resume() is pending.
+  const [playLoading, setPlayLoading] = useState(false);
+  // The row whose engine initialization is in flight, readable inside async
+  // continuations without waiting for a render.
+  const noteLoadRef = useRef<number | null>(null);
   const [position, setPosition] = useState(0); // seconds
   // A Play or Download press with nothing to give yet answers with this short
   // status line, never with a silent no-op.
@@ -247,6 +257,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     audioRef.current?.stop();
     audioRef.current = null;
     setPlaying(false);
+    // A stop from anywhere (pause, seek, reset, a newer row) must also clear
+    // the loading/spinner states, or a cancelled press would spin forever.
+    noteLoadRef.current = null;
+    setNoteState(null);
+    setPlayLoading(false);
   }, []);
 
   const onStage = useCallback((s: Stage) => setStage(s), []);
@@ -324,6 +339,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       return;
     }
     const gen = ++playGen.current;
+    setPlayLoading(true);
     const ctx = new AudioCtor();
     // Autoplay policy: a context Chrome or Safari hands back suspended has
     // ctx.currentTime frozen at 0, so every note scheduled against it fires at
@@ -338,6 +354,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     }
     if (gen !== playGen.current || ctx.state === "closed") {
       void ctx.close();
+      setPlayLoading(false);
       return;
     }
     if (ctx.state === "suspended") {
@@ -371,6 +388,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     const stop = () => { for (const o of oscs) { try { o.stop(); } catch { /* already stopped */ } } void ctx.close(); };
     audioRef.current = { ctx, stop, length };
     setPlaying(true);
+    // The Play button's loading spinner ends the moment sound actually starts.
+    setPlayLoading(false);
     const tick = () => {
       const elapsed = Math.max(0, ctx.currentTime - t0) + start;
       if (elapsed >= length) {
@@ -422,17 +441,32 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     scrollOfferIntoView();
   };
 
-  const previewNote = async (midi: number) => {
+  // One row of the notes table (index `index`). The first click answers
+  // visibly: it starts the audio engine right here in the click and keeps the
+  // row's button in a loading state while AudioContext.resume() is pending
+  // (patrol chg_ux_9695b103ed666f63: the silent first Play read as a dead
+  // click). Duplicate clicks on the loading row are ignored instead of
+  // re-triggering; a click on the sounding row stops the blip (P9).
+  const previewNote = async (midi: number, index: number) => {
+    if (noteLoadRef.current === index) return;
+    if (noteState && noteState.index === index) {
+      stopAudio();
+      return;
+    }
     stopAudio();
     const AudioCtor: typeof AudioContext | undefined =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) {
       // Never a silent no-op: the note-check row looks clickable, so say why
       // nothing sounded.
+      noteLoadRef.current = null;
       console.warn("[convert-tool] Web Audio unavailable; note preview cannot play in this browser");
       setPressNote(t.toolPlayNoAudio);
+      setNoteState(null);
       return;
     }
+    noteLoadRef.current = index;
+    setNoteState({ index, phase: "loading" });
     const gen = ++playGen.current;
     const ctx = new AudioCtor();
     // Same autoplay rule as play(): resume inside the click before reading
@@ -446,8 +480,14 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     }
     if (gen !== playGen.current || ctx.state === "closed") {
       void ctx.close();
+      // A newer row owns the audio now (stopAudio already cleared the shared
+      // state); only drop this row's loading state when nothing took over.
+      if (noteLoadRef.current === index) noteLoadRef.current = null;
+      setNoteState((cur) => (cur && cur.index === index && cur.phase === "loading" ? null : cur));
       return;
     }
+    noteLoadRef.current = null;
+    setNoteState({ index, phase: "playing" });
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const when = ctx.currentTime + 0.02;
@@ -911,8 +951,17 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           {pressNote ? <p className="tool-playback-hint" role="status">{pressNote}</p> : null}
           {passAudio ? null : (
           <div className="tool-playback">
-            <button type="button" className="btn-play" aria-label={playing ? t.toolPause : t.toolPlay} aria-pressed={playing} onClick={togglePlay}>
-              {playing ? (
+            <button
+              type="button"
+              className="btn-play"
+              aria-label={playLoading ? t.toolAudioLoading : playing ? t.toolPause : t.toolPlay}
+              aria-pressed={playing}
+              aria-busy={playLoading || undefined}
+              onClick={togglePlay}
+            >
+              {playLoading ? (
+                <span className="tool-audio-spinner" aria-hidden="true" />
+              ) : playing ? (
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" /></svg>
               ) : (
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
@@ -948,16 +997,26 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
                   <tbody>
                     {(() => {
                       return result.notes.map((note, i) => {
+      const rowLoading = noteState?.index === i && noteState.phase === "loading";
+      const rowPlaying = noteState?.index === i && noteState.phase === "playing";
                         const start = note.beat + 1;
                         return (
-                      <tr key={`${note.midi}-${note.x}-${i}`} onClick={() => previewNote(note.midi)} style={{ cursor: "pointer" }}>
+                      <tr key={`${note.midi}-${note.x}-${i}`} onClick={() => void previewNote(note.midi, i)} style={{ cursor: "pointer" }}>
                         <td>{i + 1}</td>
                         <td>{pitchName(note.midi)}</td>
                         <td>{start.toFixed(1)}</td>
                         <td>{note.duration.toFixed(1)}</td>
                         <td>
-                          <button type="button" className="note-check-play" aria-label={`${t.toolPlay} ${pitchName(note.midi)}`} onClick={() => previewNote(note.midi)}>
-                            {t.toolPlay}
+                          <button
+                            type="button"
+                            className="note-check-play"
+                            data-loading={rowLoading || undefined}
+                            data-playing={rowPlaying || undefined}
+                            aria-busy={rowLoading || undefined}
+                            aria-label={`${rowLoading ? t.toolAudioLoading : rowPlaying ? t.toolStop : t.toolPlay} ${pitchName(note.midi)}`}
+                            onClick={(e) => { e.stopPropagation(); void previewNote(note.midi, i); }}
+                          >
+                            {rowLoading ? <span className="tool-audio-spinner" aria-hidden="true" /> : rowPlaying ? t.toolStop : t.toolPlay}
                           </button>
                         </td>
                       </tr>

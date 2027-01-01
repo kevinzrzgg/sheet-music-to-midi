@@ -59,6 +59,7 @@ const primary = {
   toolPlay: "Play",
   toolPause: "Pause",
   toolStop: "Stop",
+  toolAudioLoading: "Loading…",
   toolCancel: "Cancel",
   toolSeek: "Playback position",
   toolDownloadMidi: "Download MIDI",
