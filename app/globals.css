@@ -369,14 +369,20 @@ a[data-prose-link],
 /* The upload area: a box a visitor can see, on every screen. */
 .tool-choose-label.drop-zone,
 .tool-choose-label.dropzone {
+  position: relative;
   display: grid;
   border: 2px dashed var(--accent);
   background: var(--surface);
   padding: var(--space-4, 20px) var(--space-3);
   row-gap: 8px;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over { background: #eef4ef; }
+.tool-choose-label.drop-zone:hover, .tool-choose-label.drop-zone.drop-zone-over, .tool-choose-label.drop-zone:focus-within {
+  background: #eef4ef;
+  border-style: solid;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
 /* A chosen file shows at once: solid accent edge on the light green wash,
    and the hover/focus wash never overrides the selected state. */
 .drop-zone.drop-zone-has-file {
@@ -397,6 +403,36 @@ a[data-prose-link],
 }
 .tool-choose-title { font-weight: 600; font-size: clamp(19px, 2vw, 22px); color: var(--text); }
 .tool-choose-label .btn-ghost { min-width: 160px; }
+.tool-choose-label.drop-zone > .drop-zone-file {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.drop-zone-face,
+.drop-zone-face * { pointer-events: none; }
+.drop-zone-face {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.tool-choose-label.drop-zone .drop-zone-choose { position: relative; z-index: 3; }
+.tool-choose-label.drop-zone:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 /* The not-ready primary keeps one shape and one hue through its states
    (one-path): the comp's not-ready fill, solid #9db3a8 with the dark ink on
    it, and it says "not yet" with its label, not by losing its colour. */
@@ -803,6 +839,24 @@ button.btn-primary.btn-not-ready:active { background: #8fa799; }
 .tool-guidance .tool-error-row { margin-top: var(--space-1); }
 
 .tool-downloads { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.tool-short-result {
+  display: grid;
+  gap: 8px;
+  position: relative;
+  z-index: 4;
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: #eef4ef;
+  scroll-margin-block: 16px;
+}
+.tool-short-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
 
 /* ---- Sections below the band ---- */
 .section { padding-block: var(--space-4); }
