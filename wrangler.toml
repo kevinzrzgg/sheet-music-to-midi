@@ -22,6 +22,11 @@ binding = "CF_VERSION_METADATA"
 SHIPSITE_PROJECT_ID = "prj_5ba4e69f-417"
 NEXT_PUBLIC_SITE_URL = "https://prj-5ba4e69f-417-sheet-music-to.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+# Waffo promotion code for the Pro intro ($3.00 for the first month, then
+# $9.00 — $6.00 off once, first purchase only, Pro monthly product only).
+# The production Worker name loads this top-level set, so the code must live
+# here as well as in the preview and production env blocks.
+WAFFO_INTRO_PROMO = "PROFIRST3"
 
 [env.preview]
 name = "shipsite-site-prj-5ba4e69f-417-sheet-music-to-preview"

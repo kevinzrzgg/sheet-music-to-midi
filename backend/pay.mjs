@@ -387,31 +387,43 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
     },
     orderMerchantExternalId: orderRef,
   };
-  // The intro price ($3 first month on Pro, new buyers once — pricing decision
-  // 2026-12-30; the same $3 every surface shows) rides Waffo's generated
-  // promotion code ($6.00 off the first invoice; the per-environment codes are
-  // recorded in wrangler.toml). The displayed intro price is the price the
-  // buyer pays: an intro plan always checks out with its approved promotion
-  // code, and a rejected code or a missing checkout URL stops here — the
-  // session is never retried plain, which would charge full price.
-  const promo = plan.intro_price_usd ? (env.WAFFO_INTRO_PROMO ?? "") : "";
-  if (plan.intro_price_usd && !promo) {
+  // The intro price ($3 first month on Pro monthly, new buyers once — pricing
+  // decision 2026-12-30; the same $3 every surface shows) rides Waffo's
+  // promotion code ($6.00 off the first invoice, then $9). Only monthly Pro
+  // carries that intro. Annual Pro and Studio never receive the code, and a
+  // guest uses the same call as a signed-in buyer. The displayed intro price
+  // is the price the buyer pays: a missing or rejected code stops here — the
+  // session is never retried plain, which would charge $9 on the first invoice.
+  const introMonthly = plan.id === "pro" && plan.period === "month" && Boolean(plan.intro_price_usd);
+  const promo = introMonthly ? String(env.WAFFO_INTRO_PROMO ?? "").trim() : "";
+  if (introMonthly && !promo) {
     return { ok: false, reason: "promotion_failed", detail: "promo_missing" };
   }
   const params = promo ? { ...base, promotionCode: promo } : base;
-  // checkout.authenticated.create's token call sends only productId +
-  // buyerIdentity. The attempt still passes storeId on the session params so
-  // the session is store-scoped the same way the portal link and the order
-  // verification are. A missing store id fails before any attempt.
+  // checkout.authenticated.create is subscription billing. Its token call sends
+  // productId + buyerIdentity, and Waffo rejects a one-time product id on that
+  // call (the pack has no intro, so the failure is not a promotion). A credit
+  // pack opens checkout.onetime.create instead: same store, the $6 product id,
+  // no promotion code, and no subscription session. A missing store id fails
+  // before any attempt. Never fall back from a one-time pack to subscription
+  // billing, and never retry an intro plan at full price.
   if (!env.WAFFO_STORE_ID) return { ok: false, reason: "unavailable", detail: "store_id_missing" };
+  const sessionParams = { ...params, storeId: env.WAFFO_STORE_ID };
+  if (plan.one_time) delete sessionParams.promotionCode;
+  if (plan.one_time && typeof client.checkout?.onetime?.create !== "function") {
+    return { ok: false, reason: "unavailable", detail: "onetime_checkout_unavailable" };
+  }
   let last = null;
   try {
-    const session = await client.checkout.authenticated.create({ ...params, storeId: env.WAFFO_STORE_ID });
-    if (session?.checkoutUrl) {
+    const session = plan.one_time
+      ? await client.checkout.onetime.create(sessionParams)
+      : await client.checkout.authenticated.create(sessionParams);
+    const url = session?.checkoutUrl || (plan.one_time ? session?.url : null);
+    if (url) {
       const exp = session.expiresAt ? Math.floor(new Date(session.expiresAt).getTime() / 1000) : 0;
       return {
         ok: true,
-        url: session.checkoutUrl,
+        url,
         plan: plan.id,
         sessionId: session.sessionId ?? null,
         externalId: orderRef,
@@ -427,7 +439,7 @@ export async function createCheckoutSession(env, origin, planId, buyer) {
   // detail goes only to the checkout_error event and JSON callers, so the
   // failure is diagnosable without exposing anything to the buyer's page. An
   // intro plan that failed its promotion reports promotion_failed — never a
-  // full-price retry.
+  // full-price retry. A one-time pack is never retried as a subscription.
   return {
     ok: false,
     reason: promo ? "promotion_failed" : "unavailable",
