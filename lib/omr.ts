@@ -4,6 +4,10 @@
 // binarize → staff-line detection → staff-line removal → notehead blobs →
 // pitch assignment → result. The MIDI and MusicXML writers run from the same
 // result. Everything runs on the visitor's device; nothing uploads.
+//
+// Each stage reports progress with a last-progress timestamp. If a stage
+// stops advancing for STAGE_STALL_MS, it fails with a retryable error
+// instead of hanging. This file does not substitute another page.
 
 export type OmrNote = {
   /** Horizontal position in source pixels (for the drawn staff). */
@@ -36,13 +40,20 @@ export type OmrResult = {
 };
 
 export class OmrError extends Error {
-  kind: "no_staff" | "decode" | "too_large";
+  kind: "no_staff" | "decode" | "too_large" | "stalled";
   /** MIME or extension label for a file the browser could not decode, when known. */
   fileKind?: string;
+  /** Stage that stopped advancing, when kind is "stalled". */
+  stage?: Stage;
+  /** Epoch ms of the last progress report before a stall. */
+  lastProgressAt?: number;
+  /** True when the same selected file can be run again. */
+  readonly retryable: boolean;
   constructor(kind: OmrError["kind"], message?: string, fileKind?: string) {
     super(message ?? kind);
     this.kind = kind;
     this.fileKind = fileKind;
+    this.retryable = kind === "stalled";
   }
 }
 
@@ -92,6 +103,144 @@ function decodeFailure(file: File): OmrError {
 export const MAX_IMAGE_WIDTH = 1600;
 
 export type Stage = "load" | "scan" | "notes" | "render";
+
+/** Epoch-ms progress report for the stage currently running. */
+export type StageProgress = {
+  stage: Stage;
+  /** Words the page already uses for this stage. */
+  label: string;
+  /** Last time this stage reported forward progress (Date.now()). */
+  at: number;
+};
+
+export type StageHandler = (stage: Stage, progress?: StageProgress) => void;
+
+/**
+ * How long a stage may go without forward progress before it fails.
+ * A slow page that keeps reporting still finishes; a hung step does not.
+ */
+export const STAGE_STALL_MS = 20_000;
+
+let latestProgress: StageProgress | null = null;
+let activeHandler: StageHandler | null = null;
+let activeStallMs = STAGE_STALL_MS;
+
+/** Last progress report from the current or most recent run, if any. */
+export function lastOmrProgress(): StageProgress | null {
+  return latestProgress ? { ...latestProgress } : null;
+}
+
+export function isRetryableOmrError(error: unknown): error is OmrError {
+  return error instanceof OmrError && error.retryable === true;
+}
+
+function stallBound(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : STAGE_STALL_MS;
+}
+
+function stageLabel(stage: Stage): string {
+  switch (stage) {
+    case "load":
+      return "Loading the page";
+    case "scan":
+      return "Finding the staff lines";
+    case "notes":
+      return "Reading the notation";
+    case "render":
+      return "Building the MIDI and MusicXML";
+  }
+}
+
+function stalledError(stage: Stage, at: number): OmrError {
+  const error = new OmrError("stalled", `${stageLabel(stage)} stopped advancing. Try again.`);
+  error.stage = stage;
+  error.lastProgressAt = at;
+  return error;
+}
+
+type ProgressClock = {
+  report: (stage: Stage) => StageProgress;
+  beat: (stage: Stage) => StageProgress;
+  last: () => StageProgress;
+};
+
+function createProgress(onStage: StageHandler, stallMs: number): ProgressClock {
+  activeHandler = onStage;
+  activeStallMs = stallMs;
+  let last: StageProgress = { stage: "load", label: stageLabel("load"), at: Date.now() };
+  let lastEmitted = 0;
+  const publish = (stage: Stage, force: boolean): StageProgress => {
+    const at = Date.now();
+    const progress: StageProgress = { stage, label: stageLabel(stage), at };
+    last = progress;
+    latestProgress = progress;
+    if (force || at - lastEmitted >= 250) {
+      lastEmitted = at;
+      onStage(stage, progress);
+    }
+    return progress;
+  };
+  return {
+    report: (stage) => publish(stage, true),
+    beat: (stage) => {
+      if (Date.now() - last.at > stallMs) throw stalledError(stage, last.at);
+      return publish(stage, stage !== last.stage);
+    },
+    last: () => last,
+  };
+}
+
+/** Reject when an awaited step does not settle within stallMs of its start. */
+async function raceStall<T>(clock: ProgressClock, stallMs: number, work: Promise<T>): Promise<T> {
+  const stage = clock.last().stage;
+  clock.report(stage);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const value = await new Promise<T>((resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(stalledError(stage, clock.last().at));
+      }, Math.max(0, stallMs));
+      Promise.resolve(work).then(
+        (result) => {
+          if (timer !== undefined) clearTimeout(timer);
+          resolve(result);
+        },
+        (error: unknown) => {
+          if (timer !== undefined) clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
+    clock.report(stage);
+    return value;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/**
+ * While a recognition just reported progress, the MIDI and MusicXML writers
+ * keep that render stage moving. A later call, after the bound has passed,
+ * is left alone so an export cannot fail a finished read.
+ */
+function renderProgressTicker(): (() => void) | undefined {
+  const onStage = activeHandler;
+  if (!onStage || !latestProgress) return undefined;
+  if (Date.now() - latestProgress.at > activeStallMs) return undefined;
+  let lastAt = Date.now();
+  const emit = () => {
+    const progress: StageProgress = { stage: "render", label: stageLabel("render"), at: lastAt };
+    latestProgress = progress;
+    onStage("render", progress);
+  };
+  emit();
+  return () => {
+    const at = Date.now();
+    if (at - lastAt > activeStallMs) throw stalledError("render", lastAt);
+    lastAt = at;
+    emit();
+  };
+}
 
 function drawToCanvas(source: ImageBitmap | HTMLCanvasElement, maxWidth: number): HTMLCanvasElement {
   const scale = Math.min(1, maxWidth / source.width);
@@ -247,11 +396,13 @@ function isMemoryFailure(error: unknown): boolean {
 
 /** Decode any image file, or the first page of a PDF, at working resolution.
  *  { maxWidth } overrides MAX_IMAGE_WIDTH — the tool's automatic second attempt
- *  decodes smaller after a failure that looks like memory pressure. */
-export async function decodeSource(file: File, onStage: (s: Stage) => void, options?: { maxWidth?: number }): Promise<HTMLCanvasElement> {
+ *  decodes smaller after a failure that looks like memory pressure.
+ *  { stallMs } overrides how long one load step may go without progress. */
+export async function decodeSource(file: File, onStage: StageHandler, options?: { maxWidth?: number; stallMs?: number }): Promise<HTMLCanvasElement> {
   const maxWidth = options?.maxWidth ?? MAX_IMAGE_WIDTH;
+  const stallMs = stallBound(options?.stallMs);
   try {
-    return await decodeSourceWork(file, onStage, maxWidth);
+    return await decodeSourceWork(file, onStage, maxWidth, stallMs);
   } catch (error) {
     if (error instanceof OmrError) throw error;
     if (isMemoryFailure(error)) throw new OmrError("too_large");
@@ -259,23 +410,25 @@ export async function decodeSource(file: File, onStage: (s: Stage) => void, opti
   }
 }
 
-async function decodeSourceWork(file: File, onStage: (s: Stage) => void, maxWidth: number): Promise<HTMLCanvasElement> {
-  onStage("load");
+async function decodeSourceWork(file: File, onStage: StageHandler, maxWidth: number, stallMs: number): Promise<HTMLCanvasElement> {
+  const clock = createProgress(onStage, stallMs);
+  clock.report("load");
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
     try {
-      const pdfjs = await import("pdfjs-dist");
+      const pdfjs = await raceStall(clock, stallMs, import("pdfjs-dist"));
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
-      const data = new Uint8Array(await file.arrayBuffer());
-      const doc = await pdfjs.getDocument({ data }).promise;
-      const page = await doc.getPage(1);
+      const data = new Uint8Array(await raceStall(clock, stallMs, file.arrayBuffer()));
+      const doc = await raceStall(clock, stallMs, pdfjs.getDocument({ data }).promise);
+      const page = await raceStall(clock, stallMs, doc.getPage(1));
       const base = page.getViewport({ scale: 1 });
       const scale = Math.min(3, maxWidth / base.width);
       const viewport = page.getViewport({ scale });
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
-      await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport } as never).promise;
-      await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
+      await raceStall(clock, stallMs, page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport } as never).promise);
+      await raceStall(clock, stallMs, Promise.resolve((doc as unknown as { destroy?: () => Promise<void> }).destroy?.()));
+      clock.report("load");
       return canvas;
     } catch (error) {
       if (error instanceof OmrError) throw error;
@@ -283,29 +436,32 @@ async function decodeSourceWork(file: File, onStage: (s: Stage) => void, maxWidt
     }
   }
   let bitmap: ImageBitmap | null = null;
-  if (isHeic(file)) bitmap = await bitmapFromHeic(file);
-  else if (isTiff(file)) bitmap = await bitmapFromTiff(file);
-  else if (isKnownRaster(file) || !(file.type || file.name)) bitmap = await bitmapFromFile(file);
-  else bitmap = await bitmapFromFile(file);
+  if (isHeic(file)) bitmap = await raceStall(clock, stallMs, bitmapFromHeic(file));
+  else if (isTiff(file)) bitmap = await raceStall(clock, stallMs, bitmapFromTiff(file));
+  else if (isKnownRaster(file) || !(file.type || file.name)) bitmap = await raceStall(clock, stallMs, bitmapFromFile(file));
+  else bitmap = await raceStall(clock, stallMs, bitmapFromFile(file));
   if (!bitmap) throw decodeFailure(file);
+  clock.report("load");
   return canvasFromBitmap(bitmap, maxWidth);
 }
 
-function grayscale(canvas: HTMLCanvasElement): { w: number; h: number; gray: Uint8Array } {
+function grayscale(canvas: HTMLCanvasElement, tick?: () => void): { w: number; h: number; gray: Uint8Array } {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   const { width: w, height: h } = canvas;
   const data = ctx.getImageData(0, 0, w, h).data;
   const gray = new Uint8Array(w * h);
   for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
     gray[i] = (data[p] * 299 + data[p + 1] * 587 + data[p + 2] * 114) / 1000;
+    if (tick && (i & 0xffff) === 0) tick();
   }
   return { w, h, gray };
 }
 
 /** Adaptive binarize: ink = 1. Uses an integral image for the local mean. */
-function binarize(w: number, h: number, gray: Uint8Array): Uint8Array {
+function binarize(w: number, h: number, gray: Uint8Array, tick?: () => void): Uint8Array {
   const integral = new Float64Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) {
+    if (tick) tick();
     let rowSum = 0;
     for (let x = 0; x < w; x++) {
       rowSum += gray[y * w + x];
@@ -315,6 +471,7 @@ function binarize(w: number, h: number, gray: Uint8Array): Uint8Array {
   const bw = new Uint8Array(w * h);
   const r = 20;
   for (let y = 0; y < h; y++) {
+    if (tick) tick();
     const y0 = Math.max(0, y - r);
     const y1 = Math.min(h - 1, y + r);
     for (let x = 0; x < w; x++) {
@@ -333,10 +490,11 @@ function binarize(w: number, h: number, gray: Uint8Array): Uint8Array {
 type LineBand = { start: number; end: number };
 
 /** Find staff systems: sequences of five long horizontal ink bands with even spacing. */
-function findStaves(bw: Uint8Array, w: number, h: number): { staves: OmrStaff[]; lineBands: LineBand[] } {
+function findStaves(bw: Uint8Array, w: number, h: number, tick?: () => void): { staves: OmrStaff[]; lineBands: LineBand[] } {
   const bands: LineBand[] = [];
   let runStart = -1;
   for (let y = 0; y <= h; y++) {
+    if (tick) tick();
     let longRun = 0;
     if (y < h) {
       let run = 0;
@@ -535,7 +693,7 @@ function headSearchX0(bw: Uint8Array, w: number, h: number, staff: OmrStaff): nu
  * stay in the picture, so a head sitting on a line still scores; the clef and
  * barlines do not match a filled oval closely enough to pass the cutoff.
  */
-function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[]): { blobs: NoteBlob[]; staffOf: number[] } {
+function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[], tick?: () => void): { blobs: NoteBlob[]; staffOf: number[] } {
   const blobs: NoteBlob[] = [];
   const staffOf: number[] = [];
   const CUTOFF = 0.62;
@@ -551,6 +709,7 @@ function findNoteheads(bw: Uint8Array, w: number, h: number, staves: OmrStaff[])
     const step = Math.max(1, Math.round(staff.spacing * 0.22));
     const hits: Array<{ x: number; y: number; score: number }> = [];
     for (let y = y0; y <= y1; y += step) {
+      if (tick) tick();
       for (let x = x0; x <= x1; x += step) {
         let hit = 0;
         let miss = 0;
@@ -594,10 +753,11 @@ const KEY_NAMES = ["C major", "G major", "D major", "A major", "E major", "B maj
 
 /** The full recognition pass over a decoded canvas. An allocation failure
  *  inside the pass (a huge page, memory pressure) reads to the visitor as a
- *  file too large, never as a crash; OmrErrors pass through typed. */
-export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): OmrResult {
+ *  file too large, never as a crash; OmrErrors pass through typed. A stage
+ *  that stops advancing throws a retryable stalled OmrError. */
+export function recognize(canvas: HTMLCanvasElement, onStage: StageHandler, options?: { stallMs?: number }): OmrResult {
   try {
-    return recognizeWork(canvas, onStage);
+    return recognizeWork(canvas, onStage, stallBound(options?.stallMs));
   } catch (error) {
     if (error instanceof OmrError) throw error;
     if (isMemoryFailure(error)) throw new OmrError("too_large");
@@ -605,22 +765,26 @@ export function recognize(canvas: HTMLCanvasElement, onStage: (s: Stage) => void
   }
 }
 
-function recognizeWork(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): OmrResult {
-  onStage("scan");
-  const { w, h, gray } = grayscale(canvas);
-  const bw = binarize(w, h, gray);
-  const { staves } = findStaves(bw, w, h);
+function recognizeWork(canvas: HTMLCanvasElement, onStage: StageHandler, stallMs: number): OmrResult {
+  const clock = createProgress(onStage, stallMs);
+  clock.report("scan");
+  const beatScan = () => clock.beat("scan");
+  const { w, h, gray } = grayscale(canvas, beatScan);
+  const bw = binarize(w, h, gray, beatScan);
+  const { staves } = findStaves(bw, w, h, beatScan);
   // No staff at all is an error the page already names. A staff with no heads
   // is still a result (empty staff, downloads, retry), never a silent failure.
   if (staves.length === 0) {
     throw new OmrError("no_staff");
   }
-  onStage("notes");
+  clock.report("notes");
+  const beatNotes = () => clock.beat("notes");
   // Match heads on the binary image before any line or stem removal: those
   // passes join a note sitting on a staff line into one page-wide blob.
-  const { blobs, staffOf } = findNoteheads(bw, w, h, staves);
+  const { blobs, staffOf } = findNoteheads(bw, w, h, staves, beatNotes);
 
   const notes: OmrNote[] = blobs.map((b, i) => {
+    if ((i & 255) === 0) beatNotes();
     const staff = staves[staffOf[i]];
     const cy = (b.y0 + b.y1) / 2;
     const cx = (b.x0 + b.x1) / 2;
@@ -670,7 +834,7 @@ function recognizeWork(canvas: HTMLCanvasElement, onStage: (s: Stage) => void): 
   draw.headYs = draw.systems[0].headYs;
   draw.wholeFlags = draw.systems[0].wholeFlags;
 
-  onStage("render");
+  clock.beat("render");
   return {
     notes,
     staves,
@@ -725,6 +889,8 @@ function handsFor(staves: OmrStaff[]): number[] | null {
  * it is single-track every byte is identical to the plain format 0 writer.
  */
 export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
+  const beatRender = renderProgressTicker();
+  let rendered = 0;
   const PPQ = 480;
   const mpqn = Math.round(60_000_000 / tempo);
   const hands = handsFor(result.staves);
@@ -743,6 +909,8 @@ export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
     let t = 0;
     let last = 0;
     for (const note of result.notes) {
+      rendered += 1;
+      if (beatRender && (rendered & 127) === 0) beatRender();
       const start = t;
       const dur = Math.max(1, Math.round(note.duration * PPQ * 0.9));
       const end = start + dur;
@@ -769,6 +937,7 @@ export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
       const trackHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
       return [...trackHeader, ...bytes];
     });
+    beatRender?.();
     return new Uint8Array([...header, ...chunks.flat()]);
   }
   const bytes = track("Sheet Music to MIDI", 0, true);
@@ -778,6 +947,7 @@ export function writeMidi(result: OmrResult, tempo = 100): Uint8Array {
   ];
   const len = bytes.length;
   const trackHeader = [0x4d, 0x54, 0x72, 0x6b, (len >> 24) & 0xff, (len >> 16) & 0xff, (len >> 8) & 0xff, len & 0xff];
+  beatRender?.();
   return new Uint8Array([...header, ...trackHeader, ...bytes]);
 }
 
@@ -795,6 +965,8 @@ function midiToXml(midi: number): { step: string; octave: number; alter: number 
 
 /** A score-partwise MusicXML document with the recognized notes. */
 export function writeMusicXml(result: OmrResult, tempo = 100): string {
+  const beatRender = renderProgressTicker();
+  let rendered = 0;
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const out: string[] = [];
   out.push('<?xml version="1.0" encoding="UTF-8"?>');
@@ -811,6 +983,8 @@ export function writeMusicXml(result: OmrResult, tempo = 100): string {
   out.push('<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>');
   const types: Record<number, string> = { 4: "whole", 2: "half", 1: "quarter" };
   for (const note of result.notes) {
+    rendered += 1;
+    if (beatRender && (rendered & 127) === 0) beatRender();
     if (note.duration > remaining) {
       out.push("</measure>");
       measure++;
@@ -835,6 +1009,7 @@ export function writeMusicXml(result: OmrResult, tempo = 100): string {
   out.push("</part>");
   out.push("</score-partwise>");
   void esc;
+  beatRender?.();
   return out.join("\n");
 }
 
