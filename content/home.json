@@ -83,6 +83,33 @@
       "body": "Most converters keep their free tier nearly unusable: [Soundslice](https://www.soundslice.com/sheet-music-scanner/) allows two trial scans a month, one page each, and [Songscription](https://songscription.ai/pricing) gives its free tier one page a day with no downloads at all (both checked 29 December 2026). This tool's recognition runs on your own device, so the free tier stays free, complete with both downloads."
     },
     {
+      "id": "convert-free",
+      "title": "How to convert sheet music to MIDI for free",
+      "body": "You can convert sheet music to MIDI free on this page, in three steps, with no sign-up and nothing uploaded. If you are looking for a sheet music to MIDI converter free of subscriptions, the steps below are all there is — the recognition runs on your own device and hands back a real .mid file.",
+      "items": [
+        {
+          "title": "1. Add a page of music",
+          "body": "Drop a PDF or a photo of printed sheet music into the converter at the top of this page. The page is rendered on your device, so there is no upload step."
+        },
+        {
+          "title": "2. Let the tool read the notes",
+          "body": "Optical music recognition finds the staves and reads the pitch and rhythm of every note in your browser. The key, time signature and note count appear above the playback so you can check the reading against the paper."
+        },
+        {
+          "title": "3. Export the MIDI file",
+          "body": "Press Download MIDI to save the recognized notes as a .mid file for your DAW or player. The matching MusicXML file comes from the same reading in the same pass."
+        },
+        {
+          "title": "What free includes",
+          "body": "The free tier is the full on-device converter: recognition, the playback check and both downloads, with no sign-up and nothing uploaded. The monthly page allowances on this site belong to the paid cloud plans, which exist for scores your device struggles with."
+        },
+        {
+          "title": "A worked example",
+          "body": "Press Load a demo page in the converter: the sample score (notes.musicxml) is read in your browser and comes back as 43 notes in C major, 4/4 — download it and you have exactly what a converted page yields, a notes.mid you can open anywhere."
+        }
+      ]
+    },
+    {
       "id": "limitations",
       "title": "What it can and cannot read",
       "body": "Optical music recognition is good at clear printed notation and worse at everything else. Knowing the edges saves you a bad download.",
@@ -127,6 +154,10 @@
     {
       "question": "Is there a limit on free conversions?",
       "answer": "No. The on-device tool runs free with no sign-up, and the page allowances on this site belong to the paid cloud plans."
+    },
+    {
+      "question": "How do I convert sheet music to MIDI for free?",
+      "answer": "Drop a PDF or a photo of printed music into the converter at the top of this page and press Convert. To convert sheet music to MIDI, the tool reads the notation on your own device — no sign-up, no upload — and the MIDI and MusicXML downloads come with the free result. The monthly page allowances belong to the paid cloud plans."
     }
   ],
   "schema": {
@@ -208,6 +239,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "No. The on-device tool runs free with no sign-up, and the page allowances on this site belong to the paid cloud plans."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I convert sheet music to MIDI for free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop a PDF or a photo of printed music into the converter at the top of this page and press Convert. To convert sheet music to MIDI, the tool reads the notation on your own device — no sign-up, no upload — and the MIDI and MusicXML downloads come with the free result."
             }
           }
         ]
