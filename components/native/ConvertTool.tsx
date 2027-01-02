@@ -5,7 +5,7 @@
 // meters the free pages a month.
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage } from "@/lib/omr";
+import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage, type StageProgress } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
 import { reportCheckoutStarted, reportCtaClick, reportPaywallShown } from "@/lib/events";
 import { formatMessage } from "@/lib/ui-strings";
@@ -29,7 +29,18 @@ const BATCH_MAX = 10;
 // decode width succeeds.
 const RETRY_IMAGE_WIDTH = 1100;
 
+function stageWords(stage: Stage | undefined, t: UiStrings): string {
+  if (stage === "load") return t.toolStageLoad;
+  if (stage === "scan") return t.toolStageScan;
+  if (stage === "notes") return t.toolStageNotes;
+  if (stage === "render") return t.toolStageRender;
+  return t.toolStageLoad;
+}
+
 function messageFor(error: unknown, file: File, t: UiStrings): string {
+  if (error instanceof OmrError && (error.kind === "stalled" || error.retryable)) {
+    return formatMessage(t.toolErrorStalled, { stage: stageWords(error.stage, t) });
+  }
   if (error instanceof OmrError && error.kind === "no_staff") return t.toolErrorNoStaff;
   if (error instanceof OmrError && error.kind === "too_large") {
     return formatMessage(t.toolErrorTooLarge, { limit: `${MAX_FILE_MB} MB` });
@@ -159,6 +170,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // automatic low-memory redecode stops: the spinner must not keep cycling on
   // a file the engine cannot read.
   const [failStreak, setFailStreak] = useState(0);
+  const [stallError, setStallError] = useState(false);
   const [limitHit, setLimitHit] = useState(false);
   // Which upgrade prompt is on screen: the pages/month, batch or library limit.
   const [prompt, setPrompt] = useState<"pages" | "batch" | "library" | null>(null);
@@ -194,6 +206,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const [passAudio, setPassAudio] = useState<{ url: string; name: string } | null>(null);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // Synchronous copy of the visible selection. Convert reads this before the
+  // empty-file check so a chosen file is never cleared or ignored.
+  const selectedRef = useRef<FileState | null>(null);
+  const busyRef = useRef(false);
+  const runRef = useRef(0);
   // The visible file picker inside the drop zone: a Play press with nothing
   // recorded lands the visitor's eye here.
   const chooseRef = useRef<HTMLButtonElement | null>(null);
@@ -263,6 +280,20 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
+  // If the picker already has a file but state has not caught up, adopt it.
+  // Never do that while a conversion is running — that would swap the file.
+  useEffect(() => {
+    if (phase === "working" || busyRef.current) return;
+    if (fileState?.file && fileState.file.size > 0) return;
+    const held = selectedRef.current?.file && selectedRef.current.file.size > 0 ? selectedRef.current : null;
+    const inputFile = inputRef.current?.files?.[0];
+    const next = held ?? (inputFile && inputFile.size > 0 ? { file: inputFile, name: inputFile.name } : null);
+    if (!next) return;
+    selectedRef.current = next;
+    setFileState(next);
+    setBatch((current) => (current.length ? current : [next]));
+  }, [fileState, phase]);
+
   const offer = { ...OFFER, button: t.toolUpgradeCta, terms: t.toolUpgradeTerms };
 
   // The export moment: one light in-page hint under the result, never a dialog. The patrol
@@ -290,10 +321,14 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setPlayLoading(false);
   }, []);
 
-  const onStage = useCallback((s: Stage) => setStage(s), []);
+  const onStage = useCallback((s: Stage, progress?: StageProgress) => {
+    setStage(progress?.stage ?? s);
+  }, []);
 
   const reset = useCallback(() => {
+    if (busyRef.current) return;
     stopAudio();
+    selectedRef.current = null;
     setFileState(null);
     setResult(null);
     setMidiUrl(null);
@@ -308,6 +343,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setLibraryState("idle");
     setDecodeFailed(false);
     setFailStreak(0);
+    setStallError(false);
     setPressNote(null);
     setPhase("idle");
     setStage(null);
@@ -319,7 +355,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const pro = Boolean(quota && quota.tier !== "free");
 
   const pickFile = (file: File | null | undefined) => {
-    if (!file) return;
+    if (busyRef.current || phase === "working") return;
+    if (!file || file.size <= 0) return;
+    const next = { file, name: file.name };
+    selectedRef.current = next;
     stopAudio();
     setResult(null);
     setError(null);
@@ -332,15 +371,17 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setLibraryState("idle");
     setDecodeFailed(false);
     setFailStreak(0);
+    setStallError(false);
     setPhase("idle");
     setPosition(0);
     setPassAudio(null);
-    setFileState({ file, name: file.name });
-    setBatch([{ file, name: file.name }]);
+    setFileState(next);
+    setBatch([next]);
   };
 
   // Several files at once: the free plan takes 1 per batch, a paid plan up to 10.
   const pickFiles = (list: FileList | File[] | null | null | undefined) => {
+    if (busyRef.current || phase === "working") return;
     const files = Array.from(list ?? []).filter((f) => f && f.size > 0);
     if (files.length <= 1) { pickFile(files[0]); return; }
     if (!pro) {
@@ -437,6 +478,24 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       return;
     }
     if (!result) {
+      const inputFile = inputRef.current?.files?.[0];
+      const held = (selectedRef.current?.file && selectedRef.current.file.size > 0 ? selectedRef.current : null)
+        ?? (fileState?.file && fileState.file.size > 0 ? fileState : null)
+        ?? (inputFile && inputFile.size > 0 ? { file: inputFile, name: inputFile.name } : null);
+      // A file already chosen is not an empty selection. Never ask for one.
+      if (held) {
+        if (phase !== "working") {
+          selectedRef.current = held;
+          setFileState((current) => (current?.file && current.file.size > 0 ? current : held));
+          setPressNote(null);
+          setPhase("working");
+          setStage("load");
+          setPrompt(null);
+          setOfferShown(false);
+          void convert(held);
+        }
+        return;
+      }
       // Never a silent no-op: a press with nothing recorded either reopens
       // the pages upgrade the meter just refused, or points at the picker.
       if (limitHit) {
@@ -579,7 +638,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // One page in, MIDI + MusicXML out. An unreadable file or a page with no
   // readable staff is an error state, never a result. Resolves null when the
   // page could not be converted.
-  const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
+  const convertOne = async (target: FileState, run: number = runRef.current): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
       // A failure that is not an unreadable file or a page without staff
@@ -588,17 +647,18 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       let res: OmrResult;
       try {
         const canvas = await decodeSource(target.file, onStage);
-        setStage("notes");
+        if (runRef.current !== run) return null;
         res = recognize(canvas, onStage);
       } catch (e) {
-        // A retry cannot fix an unreadable file or a page with no staff.
-        if (e instanceof OmrError && (e.kind === "decode" || e.kind === "no_staff")) throw e;
-        // The automatic smaller-decode second attempt runs once per file and
-        // never after two failures: from there the guidance panel leads and the
-        // spinner must not keep cycling on a page the engine cannot read.
+        if (runRef.current !== run) return null;
+        // A retry cannot fix an unreadable file, a page with no staff, or a
+        // stage that stopped advancing. Surface a stall at once instead of
+        // starting another silent pass. Memory pressure still gets one
+        // smaller decode before the guidance panel takes over.
+        if (e instanceof OmrError && (e.kind === "decode" || e.kind === "no_staff" || e.kind === "stalled" || e.retryable)) throw e;
         if (failStreak >= 2) throw e;
         const canvas = await decodeSource(target.file, onStage, { maxWidth: RETRY_IMAGE_WIDTH });
-        setStage("notes");
+        if (runRef.current !== run) return null;
         res = recognize(canvas, onStage);
       }
       // A page with no notes is still a result: the visitor sees the staff, the
@@ -644,23 +704,38 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       const xmlBlob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=UTF-8" });
       const mUrl = URL.createObjectURL(midiBlob);
       const xUrl = URL.createObjectURL(xmlBlob);
+      if (runRef.current !== run) {
+        URL.revokeObjectURL(mUrl);
+        URL.revokeObjectURL(xUrl);
+        return null;
+      }
       urlsRef.current.push(mUrl, xUrl);
       setMidiUrl(mUrl);
       setXmlUrl(xUrl);
       setResult(res);
+      const kept = { file: target.file, name: target.name };
+      selectedRef.current = kept;
+      setFileState((current) => (current?.file && current.file.size > 0 ? current : kept));
       // A conversion that landed resets the streak: the next failure starts a
       // fresh run of attempts before the guidance panel takes over.
       setFailStreak(0);
+      setStallError(false);
       setPhase("done");
       setPosition(0);
       return { res, mUrl, xUrl };
     } catch (e) {
+      if (runRef.current !== run) return null;
       const failedDecode = e instanceof OmrError && e.kind === "decode";
-      // Count the failure: two in a row switch the error loop to the guidance
-      // panel instead of another spin of the same message.
-      setFailStreak((s) => s + 1);
+      const isStall = e instanceof OmrError && (e.kind === "stalled" || e.retryable === true);
+      // Count recognition failures, not stalls. Two no-staff failures still
+      // open the guidance panel. A stall keeps this file and offers retry.
+      if (!isStall) setFailStreak((s) => s + 1);
+      setStallError(isStall);
       setError(messageFor(e, target.file, t));
       setDecodeFailed(failedDecode);
+      const kept = { file: target.file, name: target.name };
+      selectedRef.current = kept;
+      setFileState(kept);
       // An unreadable file or a page with no readable staff is not a result.
       // Stay in the error state so the visitor sees why and can retry.
       setResult(null);
@@ -677,8 +752,22 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const convert = async (source?: FileState | null) => {
     // Never return because a previous render still had working true. A second
     // press reconverts the same file and refreshes the result.
-    const queue = source ? [source] : batch.length ? batch : fileState ? [fileState] : [];
+    // Read the file already chosen before the empty check. Do not clear the
+    // input, the ref, or the visible selection on the way there.
+    const readHeld = (value: FileState | null | undefined): FileState | null =>
+      value?.file && value.file.size > 0 ? value : null;
+    const inputFile = inputRef.current?.files?.[0];
+    const fromInput = inputFile && inputFile.size > 0 ? { file: inputFile, name: inputFile.name } : null;
+    const chosen = readHeld(source) ?? readHeld(selectedRef.current) ?? readHeld(fileState) ?? fromInput;
+    const queue = (readHeld(source) ? [readHeld(source)!] : batch.length ? batch : chosen ? [chosen] : [])
+      .filter((item) => item?.file && item.file.size > 0);
     if (!queue.length) return;
+    const kept = chosen ?? queue[0];
+    selectedRef.current = kept;
+    setFileState((current) => (current?.file && current.file.size > 0 ? current : kept));
+    const run = ++runRef.current;
+    busyRef.current = true;
+    try {
     // The play tool answers an audio file honestly: it is not printed music,
     // so there are no notes to recognize — the file itself plays below.
     if (capability === "smt-play" && queue.length === 1 && isAudioFile(queue[0])) {
@@ -689,6 +778,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       setMidiUrl(null);
       setXmlUrl(null);
       setError(null);
+      setStallError(false);
       setPrompt(null);
       setLibraryState("idle");
       setPhase("done");
@@ -696,7 +786,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       return;
     }
     setPhase("working");
+    setStage("load");
     setError(null);
+    setStallError(false);
     setLimitHit(false);
     setPrompt(null);
     setOfferShown(false);
@@ -705,10 +797,13 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setExtras([]);
     const done: { name: string; res: OmrResult; mUrl: string; xUrl: string }[] = [];
     for (const target of queue) {
-      const one = await convertOne(target);
+      if (runRef.current !== run) return;
+      const one = await convertOne(target, run);
+      if (runRef.current !== run) return;
       if (!one) break;
       done.push({ name: target.name, ...one });
     }
+    if (runRef.current !== run) return;
     if (done.length) {
       const [first, ...rest] = done;
       setMidiUrl(first.mUrl);
@@ -721,6 +816,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     }
     // A failed decode already set the typed error and cleared the result.
     // Do not replace that with a blank recognized page or the generic string.
+    } finally {
+      if (runRef.current === run) busyRef.current = false;
+    }
   };
 
   // The library is a Pro entitlement: a free visitor who taps Save gets the prompt.
@@ -762,15 +860,18 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     let alive = true;
     fetch("/examples/sample-page.png")
       .then((r) => r.blob())
-      .then((b) => { if (alive) sampleRef.current = new File([b], "sample-page.png", { type: "image/png" }); })
+      .then((b) => { if (alive && !busyRef.current) sampleRef.current = new File([b], "sample-page.png", { type: "image/png" }); })
       .catch(() => {});
     return () => { alive = false; };
   }, []);
 
   const startSample = (file: File) => {
+    if (busyRef.current) return;
     sampleRef.current = file;
+    const next = { file, name: file.name };
+    selectedRef.current = next;
     // Set the file and the working phase in this click, before recognize.
-    setFileState({ file, name: file.name });
+    setFileState(next);
     setBatch([]);
     setBatchNote(null);
     setPhase("working");
@@ -781,6 +882,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   };
 
   const loadSample = () => {
+    if (busyRef.current || phase === "working") return;
     const cached = sampleRef.current;
     if (cached && cached.size > 0) {
       startSample(cached);
@@ -797,23 +899,50 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
         return r.blob();
       })
       .then((b) => {
+        if (busyRef.current) return;
         if (!b || b.size < 32) throw new Error("sample");
         startSample(new File([b], "sample-page.png", { type: "image/png" }));
       })
       .catch(() => {
+        if (busyRef.current) return;
         setPhase("error");
         setError(t.toolErrorGeneric);
       });
   };
 
-  const ready = Boolean(fileState);
+  const retrySame = () => {
+    const inputFile = inputRef.current?.files?.[0];
+    const selected = (selectedRef.current?.file && selectedRef.current.file.size > 0 ? selectedRef.current : null)
+      ?? (fileState?.file && fileState.file.size > 0 ? fileState : null)
+      ?? (inputFile && inputFile.size > 0 ? { file: inputFile, name: inputFile.name } : null);
+    if (selected) {
+      selectedRef.current = selected;
+      setFileState((current) => (current?.file && current.file.size > 0 ? current : selected));
+    }
+    setPressNote(null);
+    setError(null);
+    setStallError(false);
+    setPhase("working");
+    setStage("load");
+    setPrompt(null);
+    setOfferShown(false);
+    void convert(batch.length > 1 ? undefined : selected);
+  };
+
+  if (fileState?.file && fileState.file.size > 0) selectedRef.current = fileState;
+  const inputPick = inputRef.current?.files?.[0];
+  const shownFile = (fileState?.file && fileState.file.size > 0 ? fileState : null)
+    ?? (selectedRef.current?.file && selectedRef.current.file.size > 0 ? selectedRef.current : null)
+    ?? (inputPick && inputPick.size > 0 ? { file: inputPick, name: inputPick.name } : null);
+  const ready = Boolean(shownFile);
   const startIdle = capability === "smt-play" ? t.toolPlayStartIdle : t.toolStartIdle;
   const startReady = capability === "smt-play" ? t.toolPlayStartReady : t.toolStartReady;
   const working = phase === "working";
   // From the second failure the error loop becomes a calm guidance panel:
   // the same typed error stays, but the advice replaces the bare alert so a
-  // visitor is never left retrying a page the engine cannot read.
-  const showGuidance = failStreak >= 2 && Boolean(error);
+  // visitor is never left retrying a page the engine cannot read. A stall is
+  // not that case — the file is still the right input.
+  const showGuidance = failStreak >= 2 && Boolean(error) && !stallError;
   const stageLabel = stage ? { load: t.toolStageLoad, scan: t.toolStageScan, notes: t.toolStageNotes, render: t.toolStageRender }[stage] : null;
   // ONE timeline: the playhead, the seek slider and the time label are all
   // functions of the same `position` seconds and the same musicalLength — the
@@ -852,10 +981,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability={capability} data-operation={capability === "smt-play" ? "play" : "convert"}>
       <div className="tool-input">
         <label
-          className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}${fileState ? " drop-zone-has-file" : ""}`}
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}${shownFile ? " drop-zone-has-file" : ""}`}
+          onClick={(e) => { if (working || busyRef.current) { e.preventDefault(); e.stopPropagation(); } }}
+          onDragOver={(e) => { e.preventDefault(); if (working || busyRef.current) return; setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
+          onDrop={(e) => { e.preventDefault(); setDragOver(false); if (working || busyRef.current) return; pickFiles(e.dataTransfer.files); }}
         >
           <input
             ref={inputRef}
@@ -866,17 +996,22 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             multiple
             data-tool-input="f"
             accept={capability === "smt-play" ? "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp,audio/*,.mp3,.wav,.m4a,.ogg,.flac" : "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp"}
-            onChange={(e) => pickFiles(e.target.files)}
+            onChange={(e) => {
+              if (working || busyRef.current) return;
+              const first = e.target.files?.[0];
+              if (first && first.size > 0) selectedRef.current = { file: first, name: first.name };
+              pickFiles(e.target.files);
+            }}
           />
           <span className="tool-choose-title">{t.toolChooseLabel}</span>
           <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
             <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
+          <span className="drop-word">{shownFile ? `${t.toolFileName}: ${shownFile.name}` : t.toolFormats}</span>
           {/* This button sits inside the label that already forwards clicks
               to the input: without stopping the event here, the label fires a
               second picker that cancels the first, and the click looks dead. */}
-          <button ref={chooseRef} type="button" className="btn-ghost" onClick={(e) => { e.preventDefault(); e.stopPropagation(); inputRef.current?.click(); }}>
+          <button ref={chooseRef} type="button" className="btn-ghost" disabled={working} onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (working || busyRef.current) return; inputRef.current?.click(); }}>
             {t.toolChooseButton}
           </button>
         </label>
@@ -887,18 +1022,32 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             type="button"
             className={`btn-primary${ready && !working ? "" : " btn-not-ready"}`}
             aria-disabled={!ready || working}
+            aria-busy={working || undefined}
             onClick={() => {
-              if (!fileState) { inputRef.current?.click(); return; }
+              const inputFile = inputRef.current?.files?.[0];
+              const selected = (selectedRef.current?.file && selectedRef.current.file.size > 0 ? selectedRef.current : null)
+                ?? (fileState?.file && fileState.file.size > 0 ? fileState : null)
+                ?? (inputFile && inputFile.size > 0 ? { file: inputFile, name: inputFile.name } : null);
+              if (!selected) {
+                inputRef.current?.click();
+                return;
+              }
               // A second press reconverts the same file. It never opens a
               // subscription page, checkout, dialog or paywall popup, and it
               // never returns early because a previous render had working true.
+              // The file already chosen stays; this click does not clear it.
+              selectedRef.current = selected;
+              if (!fileState?.file) setBatch((current) => (current.length ? current : [selected]));
+              setFileState((current) => (current?.file && current.file.size > 0 ? current : selected));
+              setPressNote(null);
               setPhase("working");
+              setStage("load");
               setPrompt(null);
               setOfferShown(false);
-              void convert(fileState);
+              void convert(selected);
             }}
           >
-            {working ? t.toolStartWorking : ready ? startReady : startIdle}
+            {working ? (stageLabel ?? t.toolStageLoad) : shownFile ? startReady : startIdle}
           </button>
           {phase !== "working" ? (
             <p className="tool-quota">
@@ -911,15 +1060,15 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
         {/* The tool's public demo sits apart from the customer's own actions:
             one sample control with its verifiable output beside it. */}
         <div className="tool-demo" data-product-demo="public-sample">
-          <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample data-demo-sample>
+          <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample data-demo-sample disabled={working}>
             {t.toolSample}
           </button>
           <p className="tool-demo-result" data-demo-result>{t.toolSampleOutput}</p>
         </div>
         {working ? (
-          <div className="tool-progress" role="progressbar" aria-valuenow={stage === "render" ? 90 : stage === "notes" ? 60 : stage === "scan" ? 30 : 10} aria-valuemin={0} aria-valuemax={100}>
+          <div className="tool-progress" role="progressbar" aria-valuenow={stage === "render" ? 90 : stage === "notes" ? 60 : stage === "scan" ? 30 : 10} aria-valuemin={0} aria-valuemax={100} aria-valuetext={stageLabel ?? t.toolStageLoad}>
             <div className={`tool-progress-fill stage-${stage ?? "load"}`} />
-            <p className="tool-stage" role="status">{stageLabel}</p>
+            <p className="tool-stage" role="status">{stageLabel ?? t.toolStageLoad}</p>
           </div>
         ) : null}
         {error && prompt !== "pages" ? (
@@ -934,22 +1083,22 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
                 <li>{t.toolGuidanceTip4}</li>
               </ul>
               <div className="tool-error-row">
-                <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
+                <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample disabled={working}>{t.toolSample}</button>
                 {decodeFailed ? (
                   <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
                 ) : (
-                  <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+                  <button type="button" className="link-quiet" onClick={retrySame}>{t.toolRetry}</button>
                 )}
               </div>
             </div>
           ) : (
             <div className="tool-error-row" role="alert" data-tool-error>
               <p className="tool-error">{error}</p>
-              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
+              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample disabled={working}>{t.toolSample}</button>
               {decodeFailed ? (
                 <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
               ) : (
-                <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+                <button type="button" className="link-quiet" onClick={retrySame}>{t.toolRetry}</button>
               )}
             </div>
           )
@@ -981,7 +1130,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       {result || phase === "error" || phase === "working" || phase === "done" ? (
         <div className="tool-result" data-tool-output data-state={phase === "done" ? "success" : phase === "error" ? "error" : "working"}>
           <h3 className="tool-result-heading">{passAudio ? t.toolAudioPassTitle : t.toolResultHeading}</h3>
-          {result ? staffSvg(result, playhead) : passAudio ? null : <p className="tool-playback-hint">{stageLabel ?? t.toolStartWorking}</p>}
+          {result ? staffSvg(result, playhead) : passAudio ? null : <p className="tool-playback-hint">{stageLabel ?? (working ? t.toolStageLoad : t.toolStartWorking)}</p>}
           {result ? (
             <p className="tool-stats">
               <strong>{formatMessage(t.toolNotesCount, { n: result.noteCount })}</strong>
@@ -998,7 +1147,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             </div>
           ) : null}
           {passAudio ? null : <p className="tool-playback-hint">{t.toolPlaybackHint}</p>}
-          {pressNote ? <p className="tool-playback-hint" role="status">{pressNote}</p> : null}
+          {pressNote && !(shownFile && (pressNote === t.toolStartIdle || pressNote === t.toolPlayStartIdle)) ? <p className="tool-playback-hint" role="status">{pressNote}</p> : null}
           {passAudio ? null : (
           <div className="tool-playback">
             <button
@@ -1127,7 +1276,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             >
               {libraryState === "saving" ? t.toolStartWorking : t.toolSaveLibrary}
             </button>
-            <button type="button" className="link-quiet" onClick={reset}>{t.toolReset}</button>
+            <button type="button" className="link-quiet" onClick={reset} disabled={working}>{t.toolReset}</button>
           </div>
           ) : null}
           {libraryState === "saved" ? <p className="tool-quota" role="status">{t.toolLibrarySaved}</p> : null}
@@ -1140,11 +1289,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
           {(error && !showGuidance) || (result && !result.noteCount) ? (
             <div className="tool-error-row" role="alert">
               <p className="tool-error">{error ?? t.toolErrorNoStaff}</p>
-              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample>{t.toolSample}</button>
+              <button type="button" className="btn-ghost" onClick={loadSample} data-shipsite-sample disabled={working}>{t.toolSample}</button>
               {decodeFailed ? (
                 <button type="button" className="link-quiet" onClick={() => inputRef.current?.click()}>{t.toolChooseButton}</button>
               ) : (
-                <button type="button" className="link-quiet" onClick={() => void convert()}>{t.toolRetry}</button>
+                <button type="button" className="link-quiet" onClick={retrySame}>{t.toolRetry}</button>
               )}
             </div>
           ) : null}

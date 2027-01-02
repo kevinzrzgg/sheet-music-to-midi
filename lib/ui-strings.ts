@@ -84,6 +84,7 @@ const primary = {
   toolGuidanceTip3: "Convert one page at a time — a whole book or a tilted spread will not read.",
   toolGuidanceTip4: "Try the sample score first to confirm the converter, then retry with a cleaner scan.",
   toolErrorGeneric: "Something went wrong reading that file. Try the sample page or another scan.",
+  toolErrorStalled: "{stage} stopped advancing. Your file is still selected — press Try again.",
   toolErrorDecode: "This {type} file could not be read. Export that page as a JPEG or PNG under {limit} and choose it again, or load the sample page.",
   toolErrorTooLarge: "That file is over {limit}. Pick a smaller one.",
   toolErrorQuota: "You have used all {n} free pages this month.",
