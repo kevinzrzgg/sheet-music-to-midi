@@ -4,7 +4,7 @@
 // Everything runs on the visitor's device (lib/omr.ts); the Worker only
 // meters the free pages a month.
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { decodeSource, fileKindLabel, OmrError, recognize, writeMidi, writeMusicXml, type OmrResult, type Stage } from "@/lib/omr";
 import { OfferCard } from "@/components/Paywall";
 import { reportCheckoutStarted, reportCtaClick, reportPaywallShown } from "@/lib/events";
@@ -181,6 +181,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // The row whose engine initialization is in flight, readable inside async
   // continuations without waiting for a render.
   const noteLoadRef = useRef<number | null>(null);
+  // Start of a tap on note-table text. A short lift previews even when the
+  // browser never synthesizes a click on a table cell.
+  const noteTapRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const [position, setPosition] = useState(0); // seconds
   // A Play or Download press with nothing to give yet answers with this short
   // status line, never with a silent no-op.
@@ -533,6 +536,34 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     audioRef.current = { ctx, stop, length: 0.5 };
     window.setTimeout(() => { if (audioRef.current?.ctx === ctx) stopAudio(); }, 520);
   };
+
+  // Every cell of a note row is the same preview control. Mobile taps on the
+  // cell text often never become a click (text selection, or a scroll parent),
+  // so a short pointer-up with almost no movement calls previewNote too.
+  const onNotePointerDown = (event: ReactPointerEvent<HTMLTableCellElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    noteTapRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+  const onNotePointerCancel = () => {
+    noteTapRef.current = null;
+  };
+  const noteCellProps = (midi: number, index: number) => ({
+    className: "note-check-cell",
+    onPointerDown: onNotePointerDown,
+    onPointerCancel: onNotePointerCancel,
+    onPointerUp: (event: ReactPointerEvent<HTMLTableCellElement>) => {
+      const start = noteTapRef.current;
+      noteTapRef.current = null;
+      if (!start || start.pointerId !== event.pointerId) return;
+      if (Math.abs(event.clientX - start.x) > 18 || Math.abs(event.clientY - start.y) > 18) return;
+      event.stopPropagation();
+      void previewNote(midi, index);
+    },
+    onClick: (event: ReactMouseEvent<HTMLTableCellElement>) => {
+      event.stopPropagation();
+      void previewNote(midi, index);
+    },
+  });
 
   const seekTo = (fraction: number) => {
     const res = result;
@@ -1002,6 +1033,11 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             <div className="note-check" role="region" aria-label={t.toolCheckHeading}>
               <h4 className="note-check-title">{t.toolCheckHeading}</h4>
               <p className="tool-playback-hint">{t.toolCheckHint}</p>
+              <p className="note-check-sr" role="status">
+                {noteState && result.notes[noteState.index]
+                  ? `${noteState.phase === "loading" ? t.toolAudioLoading : t.toolStop} ${pitchName(result.notes[noteState.index].midi)}`
+                  : ""}
+              </p>
               <div className="ss-scroll">
                 <table className="note-check-table">
                   <thead>
@@ -1020,20 +1056,43 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       const rowPlaying = noteState?.index === i && noteState.phase === "playing";
                         const start = note.beat + 1;
                         return (
-                      <tr key={`${note.midi}-${note.x}-${i}`} onClick={() => void previewNote(note.midi, i)} style={{ cursor: "pointer" }}>
-                        <td>{i + 1}</td>
-                        <td>{pitchName(note.midi)}</td>
-                        <td>{start.toFixed(1)}</td>
-                        <td>{note.duration.toFixed(1)}</td>
-                        <td>
+                      <tr
+                        key={`${note.midi}-${note.x}-${i}`}
+                        data-loading={rowLoading || undefined}
+                        data-playing={rowPlaying || undefined}
+                        aria-current={rowPlaying ? "true" : undefined}
+                        aria-busy={rowLoading || undefined}
+                        aria-label={rowLoading || rowPlaying ? `${rowLoading ? t.toolAudioLoading : t.toolStop} ${pitchName(note.midi)}` : undefined}
+                        onClick={(event) => { event.stopPropagation(); void previewNote(note.midi, i); }}
+                      >
+                        <td {...noteCellProps(note.midi, i)}>
+                          <span className="note-check-main">
+                            {rowLoading ? <span className="tool-audio-spinner" aria-hidden="true" /> : null}
+                            <span>{i + 1}</span>
+                          </span>
+                        </td>
+                        <td {...noteCellProps(note.midi, i)}>
+                          <span className="note-check-main">
+                            <span>{pitchName(note.midi)}</span>
+                            {rowLoading || rowPlaying ? <span className="note-check-now">{rowLoading ? t.toolAudioLoading : t.toolStop}</span> : null}
+                          </span>
+                        </td>
+                        <td {...noteCellProps(note.midi, i)}>
+                          <span className="note-check-main">{start.toFixed(1)}</span>
+                        </td>
+                        <td {...noteCellProps(note.midi, i)}>
+                          <span className="note-check-main">{note.duration.toFixed(1)}</span>
+                        </td>
+                        <td {...noteCellProps(note.midi, i)}>
                           <button
                             type="button"
                             className="note-check-play"
                             data-loading={rowLoading || undefined}
                             data-playing={rowPlaying || undefined}
                             aria-busy={rowLoading || undefined}
+                            aria-pressed={rowPlaying}
                             aria-label={`${rowLoading ? t.toolAudioLoading : rowPlaying ? t.toolStop : t.toolPlay} ${pitchName(note.midi)}`}
-                            onClick={(e) => { e.stopPropagation(); void previewNote(note.midi, i); }}
+                            onClick={(event) => { event.stopPropagation(); void previewNote(note.midi, i); }}
                           >
                             {rowLoading ? <span className="tool-audio-spinner" aria-hidden="true" /> : rowPlaying ? t.toolStop : t.toolPlay}
                           </button>
