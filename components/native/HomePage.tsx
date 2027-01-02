@@ -29,6 +29,53 @@ function SectionBody({ section }: { section: HomeSection }) {
       </ol>
     );
   }
+  /* The direct-answer section ("How to convert sheet music to MIDI for free"):
+     its numbered items are the three ordered steps, and the two unnumbered
+     notes — what the free tier includes, then the worked example — follow as
+     cards. The list supplies the step numbers, so the copied "1. " prefixes
+     come off the headings. */
+  if (section.id === "convert-free") {
+    const items = section.items ?? [];
+    const numbered = (title: string | undefined) =>
+      Number.isFinite(Number.parseInt(title ?? "", 10));
+    const steps = items.filter((item) => numbered(item.title));
+    const notes = items.filter((item) => !numbered(item.title));
+    return (
+      <>
+        {steps.length ? (
+          <ol className="ss-steps-grid">
+            {steps.map((s, index) => {
+              const title = s.title ?? "";
+              const dot = title.indexOf(". ");
+              return (
+                <li key={title}>
+                  <span className="ss-step-index" aria-hidden="true">{index + 1}</span>
+                  <div className="ss-step-copy">
+                    <h3>{dot > 0 ? title.slice(dot + 2) : title}</h3>
+                    <p>
+                      <Md text={s.body} />
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+        {notes.length ? (
+          <Cards>
+            {notes.map((item) => (
+              <article key={item.title}>
+                <h3>{item.title}</h3>
+                <p>
+                  <Md text={item.body} />
+                </p>
+              </article>
+            ))}
+          </Cards>
+        ) : null}
+      </>
+    );
+  }
   if (section.table?.columns?.length) {
     const table = section.table;
     return (
@@ -130,7 +177,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
         ) : null}
 
         <p className="page-updated">
-          Last updated <time dateTime="2026-12-22">22 December 2026</time>
+          Last updated <time dateTime="2027-01-02">2 January 2027</time>
         </p>
       </main>
       <SiteFooter config={config} />
