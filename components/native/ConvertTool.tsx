@@ -51,6 +51,22 @@ const OFFER = {
   href: "/api/pay/checkout?plan=pro",
 } as const;
 
+const SHORT_PREVIEW_NOTES = 8;
+
+/** Opening bars of a recognized page, capped, for a hear-or-download before the paywall. */
+function previewNotes(res: OmrResult): OmrResult["notes"] {
+  if (!res.notes.length) return [];
+  const early = res.notes.filter((note) => note.beat < 4);
+  return (early.length ? early : res.notes).slice(0, SHORT_PREVIEW_NOTES);
+}
+
+function excerptMidi(res: OmrResult): { bytes: ReturnType<typeof writeMidi>; count: number } | null {
+  const notes = previewNotes(res);
+  if (!notes.length) return null;
+  const excerpt: OmrResult = { ...res, notes, noteCount: notes.length };
+  return { bytes: writeMidi(excerpt, 100), count: notes.length };
+}
+
 /** Total musical length of a recognized result in seconds (beats at 100 BPM). */
 function musicalLength(res: OmrResult): number {
   // The latest end over all notes, not the last in array order: notes are
@@ -170,6 +186,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   const [result, setResult] = useState<OmrResult | null>(null);
   const [midiUrl, setMidiUrl] = useState<string | null>(null);
   const [xmlUrl, setXmlUrl] = useState<string | null>(null);
+  const [shortMidiUrl, setShortMidiUrl] = useState<string | null>(null);
+  const [shortNoteCount, setShortNoteCount] = useState(0);
   const [playing, setPlaying] = useState(false);
   // The notes table's per-row Play: which row is initializing its audio engine
   // ("loading") or sounding ("playing"), so the first click answers visibly
@@ -197,6 +215,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // The visible file picker inside the drop zone: a Play press with nothing
   // recorded lands the visitor's eye here.
   const chooseRef = useRef<HTMLButtonElement | null>(null);
+  const shortPreviewRef = useRef<HTMLDivElement | null>(null);
+  const shortHearTimer = useRef<number | null>(null);
   // The tool's own pages-limit card: the scroll must land on the offer the
   // refusal just raised, never on the last upgrade link on the page (a footer
   // or export-card link sits screens away and would scroll the card out of
@@ -242,6 +262,12 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     const timer = window.setTimeout(() => setOfferShown(true), OFFER_REVEAL_MS);
     return () => window.clearTimeout(timer);
   }, [prompt, limitHit, phase, result]);
+  // Bring the short hear-or-download into view as soon as the page is ready,
+  // before the pages card appears. Do not scroll the paywall itself.
+  useEffect(() => {
+    if (phase !== "done" || !result) return;
+    shortPreviewRef.current?.scrollIntoView({ block: "nearest" });
+  }, [phase, result]);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<{ ctx: AudioContext; stop: () => void; length: number } | null>(null);
   // One generation per playback run. A press that lands while an earlier
@@ -260,7 +286,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
         // never for a paid tier.
       })
       .catch(() => setQuota(null));
-    return () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    return () => {
+      if (shortHearTimer.current !== null) window.clearTimeout(shortHearTimer.current);
+      urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    };
   }, []);
 
   const offer = { ...OFFER, button: t.toolUpgradeCta, terms: t.toolUpgradeTerms };
@@ -275,6 +304,10 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   }, [result, phase, prompt, offer.id]);
 
   const stopAudio = useCallback(() => {
+    if (shortHearTimer.current !== null) {
+      window.clearTimeout(shortHearTimer.current);
+      shortHearTimer.current = null;
+    }
     // Cancel any play() still waiting on an AudioContext.resume(): its
     // generation is stale and it must close its context without scheduling.
     playGen.current += 1;
@@ -298,6 +331,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setResult(null);
     setMidiUrl(null);
     setXmlUrl(null);
+    setShortMidiUrl(null);
+    setShortNoteCount(0);
     setError(null);
     setLimitHit(false);
     setPrompt(null);
@@ -322,6 +357,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     if (!file) return;
     stopAudio();
     setResult(null);
+    setShortMidiUrl(null);
+    setShortNoteCount(0);
     setError(null);
     setLimitHit(false);
     setPrompt(null);
@@ -453,6 +490,23 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     void play(position);
   };
 
+  // Hear only the opening of the page. The full Play control below still
+  // plays the whole result; this one stops when the short excerpt ends.
+  const hearShort = () => {
+    if (!result) return;
+    setPressNote(null);
+    const notes = previewNotes(result);
+    const endBeat = notes.length ? Math.max(...notes.map((note) => note.beat + note.duration)) : 2;
+    const ms = Math.min(8000, Math.max(1200, Math.round(endBeat * 600)));
+    stopAudio();
+    void play(0);
+    const gen = playGen.current;
+    shortHearTimer.current = window.setTimeout(() => {
+      shortHearTimer.current = null;
+      if (playGen.current === gen) stopAudio();
+    }, ms);
+  };
+
   // A download with no result behind it must not be a dead "#" click: it
   // opens the pages upgrade explanation instead. With a real URL the download
   // proceeds as today — an obtained result stays fully downloadable.
@@ -579,7 +633,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   // One page in, MIDI + MusicXML out. An unreadable file or a page with no
   // readable staff is an error state, never a result. Resolves null when the
   // page could not be converted.
-  const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string } | null> => {
+  const convertOne = async (target: FileState): Promise<{ res: OmrResult; mUrl: string; xUrl: string; shortUrl: string | null; shortCount: number } | null> => {
     try {
       // Read the page first: an unreadable file never costs a free page.
       // A failure that is not an unreadable file or a page without staff
@@ -645,15 +699,30 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       const mUrl = URL.createObjectURL(midiBlob);
       const xUrl = URL.createObjectURL(xmlBlob);
       urlsRef.current.push(mUrl, xUrl);
+      let shortUrl: string | null = null;
+      let shortCount = 0;
+      try {
+        const excerpt = excerptMidi(res);
+        if (excerpt) {
+          shortUrl = URL.createObjectURL(new Blob([excerpt.bytes as unknown as BlobPart], { type: "audio/midi" }));
+          shortCount = excerpt.count;
+          urlsRef.current.push(shortUrl);
+        }
+      } catch {
+        shortUrl = null;
+        shortCount = 0;
+      }
       setMidiUrl(mUrl);
       setXmlUrl(xUrl);
+      setShortMidiUrl(shortUrl);
+      setShortNoteCount(shortCount);
       setResult(res);
       // A conversion that landed resets the streak: the next failure starts a
       // fresh run of attempts before the guidance panel takes over.
       setFailStreak(0);
       setPhase("done");
       setPosition(0);
-      return { res, mUrl, xUrl };
+      return { res, mUrl, xUrl, shortUrl, shortCount };
     } catch (e) {
       const failedDecode = e instanceof OmrError && e.kind === "decode";
       // Count the failure: two in a row switch the error loop to the guidance
@@ -666,6 +735,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       setResult(null);
       setMidiUrl(null);
       setXmlUrl(null);
+      setShortMidiUrl(null);
+      setShortNoteCount(0);
       setPhase("error");
       setPosition(0);
       return null;
@@ -688,6 +759,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       setResult(null);
       setMidiUrl(null);
       setXmlUrl(null);
+      setShortMidiUrl(null);
+      setShortNoteCount(0);
       setError(null);
       setPrompt(null);
       setLibraryState("idle");
@@ -703,7 +776,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     setLibraryState("idle");
     stopAudio();
     setExtras([]);
-    const done: { name: string; res: OmrResult; mUrl: string; xUrl: string }[] = [];
+    const done: { name: string; res: OmrResult; mUrl: string; xUrl: string; shortUrl: string | null; shortCount: number }[] = [];
     for (const target of queue) {
       const one = await convertOne(target);
       if (!one) break;
@@ -713,6 +786,8 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       const [first, ...rest] = done;
       setMidiUrl(first.mUrl);
       setXmlUrl(first.xUrl);
+      setShortMidiUrl(first.shortUrl);
+      setShortNoteCount(first.shortCount);
       setResult(first.res);
       setPhase("done");
       setExtras(rest);
@@ -807,6 +882,7 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
   };
 
   const ready = Boolean(fileState);
+  const readable = Boolean(fileState && fileState.file.size > 0);
   const startIdle = capability === "smt-play" ? t.toolPlayStartIdle : t.toolStartIdle;
   const startReady = capability === "smt-play" ? t.toolPlayStartReady : t.toolStartReady;
   const working = phase === "working";
@@ -852,31 +928,47 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
     <div className="tool-card ss-tool" id="convert" data-tool={phase} data-state={phase === "done" ? "success" : phase} data-capability={capability} data-operation={capability === "smt-play" ? "play" : "convert"}>
       <div className="tool-input">
         <label
+          htmlFor="smt-file"
           className={`tool-choose-label drop-zone${dragOver ? " drop-zone-over" : ""}${fileState ? " drop-zone-has-file" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
+          onDragLeave={(e) => {
+            const next = e.relatedTarget;
+            if (next instanceof Node && e.currentTarget.contains(next)) return;
+            setDragOver(false);
+          }}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
+          onClick={(e) => {
+            const input = inputRef.current;
+            if (!input || e.target === input || (e.target instanceof Node && input.contains(e.target))) return;
+            if (e.target instanceof Element && e.target.closest("button")) return;
+            e.preventDefault();
+            input.click();
+          }}
         >
           <input
             ref={inputRef}
             id="smt-file"
-            className="visually-hidden-input"
+            className="drop-zone-file"
             aria-label={t.toolChooseLabel}
             type="file"
             multiple
             data-tool-input="f"
             accept={capability === "smt-play" ? "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp,audio/*,.mp3,.wav,.m4a,.ogg,.flac" : "image/*,application/pdf,.heic,.heif,.tif,.tiff,.bmp"}
             onChange={(e) => pickFiles(e.target.files)}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setDragOver(false); pickFiles(e.dataTransfer.files); }}
           />
-          <span className="tool-choose-title">{t.toolChooseLabel}</span>
-          <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
-            <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
-          {/* This button sits inside the label that already forwards clicks
-              to the input: without stopping the event here, the label fires a
-              second picker that cancels the first, and the click looks dead. */}
-          <button ref={chooseRef} type="button" className="btn-ghost" onClick={(e) => { e.preventDefault(); e.stopPropagation(); inputRef.current?.click(); }}>
+          <span className="drop-zone-face">
+            <span className="tool-choose-title">{t.toolChooseLabel}</span>
+            <svg className="drop-icon" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
+              <path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="drop-word">{fileState ? `${t.toolFileName}: ${fileState.name}` : t.toolFormats}</span>
+          </span>
+          {/* The zone and its text are the file input. This button sits above
+              that input, so it must open the picker itself and not let the
+              label open a second dialog that cancels the first. */}
+          <button ref={chooseRef} type="button" className="btn-ghost drop-zone-choose" onClick={(e) => { e.preventDefault(); e.stopPropagation(); inputRef.current?.click(); }}>
             {t.toolChooseButton}
           </button>
         </label>
@@ -885,8 +977,9 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
             ref={primaryRef}
             data-tool-primary
             type="button"
-            className={`btn-primary${ready && !working ? "" : " btn-not-ready"}`}
-            aria-disabled={!ready || working}
+            className={`btn-primary${readable ? "" : " btn-not-ready"}`}
+            aria-disabled={!readable}
+            aria-busy={working || undefined}
             onClick={() => {
               if (!fileState) { inputRef.current?.click(); return; }
               // A second press reconverts the same file. It never opens a
@@ -981,6 +1074,23 @@ export default function ConvertTool({ strings: t, primaryDownload = "midi", capa
       {result || phase === "error" || phase === "working" || phase === "done" ? (
         <div className="tool-result" data-tool-output data-state={phase === "done" ? "success" : phase === "error" ? "error" : "working"}>
           <h3 className="tool-result-heading">{passAudio ? t.toolAudioPassTitle : t.toolResultHeading}</h3>
+          {result && phase === "done" ? (
+            <div className="tool-short-result" data-short-preview ref={shortPreviewRef}>
+              <p className="tool-playback-hint">{t.toolPlaybackHint}</p>
+              <div className="tool-short-actions">
+                <button type="button" className="btn-play" data-short-hear onClick={hearShort}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+                  {t.toolPlay}
+                </button>
+                {shortMidiUrl ? (
+                  <a className="btn-ghost" href={shortMidiUrl} download="preview.mid" data-short-download onClick={() => setPressNote(t.toolDownloadStarted)}>
+                    {t.toolDownloadMidi}
+                  </a>
+                ) : null}
+                {shortNoteCount > 0 ? <span className="small-note">{formatMessage(t.toolNotesCount, { n: shortNoteCount })}</span> : null}
+              </div>
+            </div>
+          ) : null}
           {result ? staffSvg(result, playhead) : passAudio ? null : <p className="tool-playback-hint">{stageLabel ?? t.toolStartWorking}</p>}
           {result ? (
             <p className="tool-stats">

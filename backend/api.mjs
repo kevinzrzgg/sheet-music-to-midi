@@ -216,6 +216,9 @@ export async function handleApi(request, env) {
   if (path === "/api/quota/consume" && request.method === "POST") return consumeQuotaPost(request, env, db, user);
   if (path === "/api/convert/cloud" && request.method === "POST") return cloudConvertPost(request, env, db, user);
   if (path === "/api/convert/cloud" && request.method === "GET") return cloudJobGet(request, env, db, user);
+  // Short clip before the paywall. Does not replace library, quota, or checkout.
+  if (path === "/api/convert/preview" && request.method === "POST") return convertPreviewPost(request, env, db, user);
+  if (path === "/api/convert/preview") return err("method_not_allowed", 405);
 
   // ---- sign-in (Google) ----
     if (path === "/api/auth/config") {
@@ -686,5 +689,614 @@ async function cloudJobGet(request, env, db, user) {
     mime_type: row.mime_type,
     created_at: row.created_at,
     pages_remaining: Math.max(0, plan.pages_limit - used),
+  });
+}
+
+// Unpaid visitors can hear or download a short clip of a conversion that
+// already succeeded, before the paywall. The paywall stays the main
+// post-conversion path: /api/library still returns paid_tier_required for a
+// free tier, quota counters are not written, and checkout is unchanged.
+// Never a full unpaid MIDI/MusicXML library download, and not a new tier.
+const PREVIEW_SECONDS = 8;
+const PREVIEW_FRACTION = 0.4;
+const PREVIEW_MAX_INPUT = 900 * 1024;
+const PREVIEW_MAX_OUTPUT = 48 * 1024;
+
+function stripPreviewSpace(value) {
+  let out = '';
+  const text = String(value ?? '');
+  for (const ch of text) {
+    const c = ch.charCodeAt(0);
+    if (c === 32 || c === 9 || c === 10 || c === 13) continue;
+    out += ch;
+  }
+  return out;
+}
+
+function decodePreviewBytes(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) return null;
+  const marker = text.indexOf(',');
+  const head = marker >= 0 ? text.slice(0, marker).toLowerCase() : '';
+  const payload = marker >= 0 && head.startsWith('data:') ? text.slice(marker + 1) : text;
+  const cleaned = stripPreviewSpace(payload);
+  if (!cleaned) return null;
+  try {
+    const bin = atob(cleaned);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+function bytesToB64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function previewFilename(filename, ext) {
+  const raw = String(filename || 'score');
+  const slash = Math.max(raw.lastIndexOf('/'), raw.lastIndexOf(String.fromCharCode(92)));
+  const base = slash >= 0 ? raw.slice(slash + 1) : raw;
+  let clean = '';
+  for (const ch of base) {
+    const c = ch.charCodeAt(0);
+    const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || ch === '.' || ch === '_' || ch === '-' || ch === ' ';
+    if (ok) clean += ch;
+  }
+  clean = (clean || 'score').slice(0, 80);
+  const dot = clean.lastIndexOf('.');
+  const stem = dot > 0 ? clean.slice(0, dot) : clean;
+  return (stem || 'score') + '-preview.' + ext;
+}
+
+function looksLikeMidi(bytes, filename, mime) {
+  if (bytes.length >= 4 && bytes[0] === 0x4d && bytes[1] === 0x54 && bytes[2] === 0x68 && bytes[3] === 0x64) return true;
+  const name = String(filename || '').toLowerCase();
+  const type = String(mime || '').toLowerCase();
+  return name.endsWith('.mid') || name.endsWith('.midi') || type.indexOf('midi') >= 0;
+}
+
+function looksLikeMusicXml(bytes, filename, mime) {
+  const name = String(filename || '').toLowerCase();
+  const type = String(mime || '').toLowerCase();
+  if (name.endsWith('.musicxml') || name.endsWith('.xml') || type.indexOf('xml') >= 0) return true;
+  const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 240))).toLowerCase();
+  return head.indexOf('<score-') >= 0 || head.indexOf('<measure') >= 0 || head.indexOf('<?xml') >= 0;
+}
+
+function previewTypeAllowed(bytes, filename, mime) {
+  return looksLikeMidi(bytes, filename, mime) || looksLikeMusicXml(bytes, filename, mime);
+}
+
+function capPreview(bytes) {
+  if (!bytes || bytes.length <= PREVIEW_MAX_OUTPUT) return bytes;
+  return bytes.subarray(0, PREVIEW_MAX_OUTPUT);
+}
+
+function forceShorter(original, clip) {
+  const cap = Math.min(PREVIEW_MAX_OUTPUT, Math.max(1, original.length > 1 ? original.length - 1 : 1));
+  if (clip && clip.length > 0 && clip.length < original.length && clip.length <= PREVIEW_MAX_OUTPUT) return clip;
+  const fraction = Math.floor(original.length * PREVIEW_FRACTION);
+  const cut = Math.max(1, Math.min(cap, original.length > 1 ? original.length - 1 : 1, fraction > 0 ? fraction : 1));
+  return original.subarray(0, cut);
+}
+
+function u16be(bytes, i) {
+  return ((bytes[i] << 8) | bytes[i + 1]) & 0xffff;
+}
+
+function u32be(bytes, i) {
+  return ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0;
+}
+
+function decodeVlq(bytes, i) {
+  let value = 0;
+  for (let n = 0; n < 4; n++) {
+    if (i >= bytes.length) return null;
+    const b = bytes[i++];
+    value = (value << 7) | (b & 0x7f);
+    if ((b & 0x80) === 0) return { value, i };
+  }
+  return null;
+}
+
+function encodeVlq(value) {
+  let v = Math.max(0, Math.floor(Number(value) || 0));
+  const bytes = [v & 0x7f];
+  v = Math.floor(v / 128);
+  while (v > 0) {
+    bytes.unshift((v & 0x7f) | 0x80);
+    v = Math.floor(v / 128);
+  }
+  return bytes;
+}
+
+function parseMidiEvent(bytes, i, runningStatus) {
+  if (i >= bytes.length) return null;
+  const lead = bytes[i];
+  if (lead === 0xff) {
+    if (i + 1 >= bytes.length) return null;
+    const metaType = bytes[i + 1];
+    const len = decodeVlq(bytes, i + 2);
+    if (!len) return null;
+    const end = len.i + len.value;
+    if (end > bytes.length) return null;
+    return { status: 0xff, metaType, data: bytes.subarray(len.i, end), next: end, running: 0 };
+  }
+  if (lead === 0xf0 || lead === 0xf7) {
+    const len = decodeVlq(bytes, i + 1);
+    if (!len) return null;
+    const end = len.i + len.value;
+    if (end > bytes.length) return null;
+    return { status: lead, metaType: 0, data: bytes.subarray(len.i, end), next: end, running: 0 };
+  }
+  let status = lead;
+  let dataAt = i + 1;
+  let running = lead;
+  if (lead < 0x80) {
+    if (!runningStatus || runningStatus < 0x80) return null;
+    status = runningStatus;
+    dataAt = i;
+    running = runningStatus;
+  }
+  if (status < 0x80 || status >= 0xf0) return null;
+  const nData = (status & 0xf0) === 0xc0 || (status & 0xf0) === 0xd0 ? 1 : 2;
+  if (dataAt + nData > bytes.length) return null;
+  return { status, metaType: 0, data: bytes.subarray(dataAt, dataAt + nData), next: dataAt + nData, running };
+}
+
+function parseTrackEvents(track) {
+  const events = [];
+  let i = 0;
+  let abs = 0;
+  let running = 0;
+  while (i < track.length && events.length < 200000) {
+    const delta = decodeVlq(track, i);
+    if (!delta) break;
+    const ev = parseMidiEvent(track, delta.i, running);
+    if (!ev || ev.next <= i) break;
+    abs += delta.value;
+    running = ev.status === 0xff || ev.status === 0xf0 || ev.status === 0xf7 ? 0 : ev.running;
+    events.push({ abs, ev });
+    i = ev.next;
+    if (ev.status === 0xff && ev.metaType === 0x2f) break;
+  }
+  return events;
+}
+
+function splitMidiTracks(bytes) {
+  if (!bytes || bytes.length < 22) return null;
+  if (bytes[0] !== 0x4d || bytes[1] !== 0x54 || bytes[2] !== 0x68 || bytes[3] !== 0x64) return null;
+  const headerLen = u32be(bytes, 4);
+  if (headerLen < 6 || 8 + headerLen > bytes.length) return null;
+  const format = u16be(bytes, 8);
+  const division = u16be(bytes, 12);
+  let i = 8 + headerLen;
+  const tracks = [];
+  while (i + 8 <= bytes.length && tracks.length < 64) {
+    if (bytes[i] !== 0x4d || bytes[i + 1] !== 0x54 || bytes[i + 2] !== 0x72 || bytes[i + 3] !== 0x6b) break;
+    const len = u32be(bytes, i + 4);
+    const start = i + 8;
+    const end = start + len;
+    if (end > bytes.length) break;
+    tracks.push(bytes.subarray(start, end));
+    i = end;
+  }
+  if (!tracks.length) return null;
+  return { format, division, tracks };
+}
+
+function isNoteOnEvent(ev) {
+  return Boolean(ev && (ev.status & 0xf0) === 0x90 && ev.data && ev.data.length >= 2 && ev.data[1] > 0);
+}
+
+function takeMatchingOff(ev, pending) {
+  if (!ev || !ev.data || ev.data.length < 1) return false;
+  const kind = ev.status & 0xf0;
+  const off = kind === 0x80 || (kind === 0x90 && ev.data.length > 1 && ev.data[1] === 0);
+  if (!off) return false;
+  const ch = ev.status & 0x0f;
+  const note = ev.data[0];
+  const at = pending.findIndex((p) => p.ch === ch && p.note === note);
+  if (at < 0) return false;
+  pending.splice(at, 1);
+  return true;
+}
+
+function firstTempoUs(parsedTracks) {
+  for (const events of parsedTracks) {
+    for (const item of events) {
+      const ev = item.ev;
+      if (ev.status === 0xff && ev.metaType === 0x51 && ev.data && ev.data.length >= 3) {
+        return ((ev.data[0] << 16) | (ev.data[1] << 8) | ev.data[2]) >>> 0;
+      }
+    }
+  }
+  return 500000;
+}
+
+function tickLimitFor(division, seconds, tempoUs, maxTick) {
+  const smpte = (division & 0x8000) !== 0;
+  let tpq = smpte ? (division & 0xff) || 1 : division;
+  if (!tpq) tpq = 480;
+  const tempo = tempoUs > 0 ? tempoUs : 500000;
+  const byTime = Math.max(1, Math.floor((seconds * 1000000 / tempo) * tpq));
+  if (!(maxTick > 0)) return byTime;
+  const byFraction = Math.max(1, Math.floor(maxTick * PREVIEW_FRACTION));
+  return Math.max(1, Math.min(byTime, byFraction));
+}
+
+function selectPreviewEvents(events, tickLimit, state) {
+  const keep = [];
+  for (const item of events) {
+    const ev = item.ev;
+    if (ev.status === 0xff && ev.metaType === 0x2f) break;
+    const abs = item.abs;
+    if (ev.status === 0xff && abs <= tickLimit && (ev.metaType === 0x51 || ev.metaType === 0x58 || ev.metaType === 0x59 || ev.metaType === 0x03)) {
+      keep.push(item);
+      continue;
+    }
+    if (takeMatchingOff(ev, state.pending)) {
+      keep.push({ abs: Math.min(abs, tickLimit), ev });
+      continue;
+    }
+    if (abs > tickLimit) continue;
+    if (isNoteOnEvent(ev)) {
+      if (state.notes >= state.budget) continue;
+      state.notes += 1;
+      state.pending.push({ ch: ev.status & 0x0f, note: ev.data[0] });
+      keep.push(item);
+      continue;
+    }
+    const kind = ev.status & 0xf0;
+    if (kind >= 0x80 && kind <= 0xe0) keep.push(item);
+  }
+  return keep;
+}
+
+function appendMidiEvent(out, delta, ev) {
+  for (const b of encodeVlq(delta)) out.push(b);
+  if (ev.status === 0xff) {
+    out.push(0xff, ev.metaType & 0xff);
+    for (const b of encodeVlq(ev.data ? ev.data.length : 0)) out.push(b);
+    if (ev.data) for (const b of ev.data) out.push(b);
+    return;
+  }
+  if (ev.status === 0xf0 || ev.status === 0xf7) {
+    out.push(ev.status);
+    for (const b of encodeVlq(ev.data ? ev.data.length : 0)) out.push(b);
+    if (ev.data) for (const b of ev.data) out.push(b);
+    return;
+  }
+  out.push(ev.status & 0xff);
+  if (ev.data) for (const b of ev.data) out.push(b);
+}
+
+function writeTrack(kept) {
+  const ordered = kept.slice().sort((a, b) => a.abs - b.abs || (a.ev.status === 0xff ? 0 : 1) - (b.ev.status === 0xff ? 0 : 1));
+  const out = [];
+  let last = 0;
+  for (const item of ordered) {
+    const abs = Math.max(last, item.abs | 0);
+    appendMidiEvent(out, abs - last, item.ev);
+    last = abs;
+  }
+  appendMidiEvent(out, 0, { status: 0xff, metaType: 0x2f, data: new Uint8Array() });
+  return Uint8Array.from(out);
+}
+
+function writeMidi(format, division, payloads) {
+  const header = new Uint8Array(14);
+  header[0] = 0x4d; header[1] = 0x54; header[2] = 0x68; header[3] = 0x64;
+  header[7] = 6;
+  header[8] = (format >> 8) & 0xff;
+  header[9] = format & 0xff;
+  header[10] = (payloads.length >> 8) & 0xff;
+  header[11] = payloads.length & 0xff;
+  header[12] = (division >> 8) & 0xff;
+  header[13] = division & 0xff;
+  let total = 14;
+  for (const p of payloads) total += 8 + p.length;
+  const out = new Uint8Array(total);
+  out.set(header, 0);
+  let o = 14;
+  for (const p of payloads) {
+    out[o] = 0x4d; out[o + 1] = 0x54; out[o + 2] = 0x72; out[o + 3] = 0x6b;
+    const len = p.length >>> 0;
+    out[o + 4] = (len >>> 24) & 0xff;
+    out[o + 5] = (len >>> 16) & 0xff;
+    out[o + 6] = (len >>> 8) & 0xff;
+    out[o + 7] = len & 0xff;
+    out.set(p, o + 8);
+    o += 8 + p.length;
+  }
+  return out;
+}
+
+function clipMidiBytes(bytes) {
+  try {
+    const parsed = splitMidiTracks(bytes);
+    if (!parsed) return null;
+    const parsedTracks = parsed.tracks.map((track) => parseTrackEvents(track));
+    let maxTick = 0;
+    let totalNotes = 0;
+    for (const events of parsedTracks) {
+      for (const item of events) {
+        if (item.abs > maxTick) maxTick = item.abs;
+        if (isNoteOnEvent(item.ev)) totalNotes += 1;
+      }
+    }
+    const tickLimit = tickLimitFor(parsed.division, PREVIEW_SECONDS, firstTempoUs(parsedTracks), maxTick);
+    const noteBudget = totalNotes > 1
+      ? Math.max(1, Math.min(32, totalNotes - 1, Math.floor(totalNotes * PREVIEW_FRACTION)))
+      : Math.min(1, totalNotes);
+    const state = { notes: 0, budget: noteBudget, pending: [] };
+    const selected = parsedTracks.map((events) => selectPreviewEvents(events, tickLimit, state));
+    if (state.notes === 0 && totalNotes > 0) {
+      for (let t = 0; t < parsedTracks.length; t++) {
+        const events = parsedTracks[t];
+        const firstIdx = events.findIndex((item) => isNoteOnEvent(item.ev));
+        if (firstIdx < 0) continue;
+        const first = events[firstIdx];
+        const ch = first.ev.status & 0x0f;
+        const note = first.ev.data[0];
+        const extra = [{ abs: 0, ev: first.ev }];
+        for (let j = firstIdx + 1; j < events.length; j++) {
+          const ev = events[j].ev;
+          const kind = ev.status & 0xf0;
+          const off = (kind === 0x80 || (kind === 0x90 && ev.data && ev.data[1] === 0)) && (ev.status & 0x0f) === ch && ev.data && ev.data[0] === note;
+          if (off) {
+            extra.push({ abs: Math.min(tickLimit, Math.max(1, events[j].abs - first.abs)), ev });
+            break;
+          }
+        }
+        selected[t] = selected[t].concat(extra);
+        break;
+      }
+    }
+    return writeMidi(parsed.format, parsed.division, selected.map((events) => writeTrack(events)));
+  } catch {
+    return null;
+  }
+}
+
+function isXmlNameBoundary(ch) {
+  if (!ch) return false;
+  const c = ch.charCodeAt(0);
+  return c === 62 || c === 32 || c === 47 || c === 9 || c === 10 || c === 13;
+}
+
+function findXmlTag(lower, name, from) {
+  const token = '<' + name;
+  let i = from || 0;
+  while (i < lower.length) {
+    const s = lower.indexOf(token, i);
+    if (s < 0) return -1;
+    if (isXmlNameBoundary(lower.charAt(s + token.length))) return s;
+    i = s + token.length;
+  }
+  return -1;
+}
+
+function xmlTagText(noteXml, tag) {
+  const lower = noteXml.toLowerCase();
+  const open = '<' + tag + '>';
+  const close = '</' + tag + '>';
+  const s = lower.indexOf(open);
+  if (s < 0) return '';
+  const e = lower.indexOf(close, s + open.length);
+  if (e < 0) return '';
+  return noteXml.slice(s + open.length, e).trim();
+}
+
+function clipMusicXmlBytes(bytes) {
+  let text = '';
+  try { text = new TextDecoder().decode(bytes); } catch { return null; }
+  const lower = text.toLowerCase();
+  const closes = [];
+  let from = 0;
+  while (from < lower.length && closes.length < 400) {
+    const start = findXmlTag(lower, 'measure', from);
+    if (start < 0) break;
+    const end = lower.indexOf('</measure>', start);
+    if (end < 0) break;
+    closes.push(end + 10);
+    from = end + 10;
+  }
+  if (closes.length >= 2) {
+    const keep = Math.max(1, Math.min(closes.length - 1, Math.floor(closes.length * PREVIEW_FRACTION)));
+    const nl = String.fromCharCode(10);
+    const out = text.slice(0, closes[keep - 1]) + nl + '</part>' + nl + '</score-partwise>' + nl;
+    const encoded = new TextEncoder().encode(out);
+    if (encoded.length > 0 && encoded.length < bytes.length) return capPreview(encoded);
+  }
+  const notes = [];
+  from = 0;
+  while (from < lower.length && notes.length < 4000) {
+    const start = findXmlTag(lower, 'note', from);
+    if (start < 0) break;
+    const end = lower.indexOf('</note>', start);
+    if (end < 0) break;
+    notes.push({ start, end: end + 7 });
+    from = end + 7;
+  }
+  if (notes.length >= 2) {
+    const keep = Math.max(1, Math.min(notes.length - 1, Math.floor(notes.length * PREVIEW_FRACTION)));
+    const cut = notes[keep - 1].end;
+    const tail = text.slice(notes[notes.length - 1].end);
+    const encoded = new TextEncoder().encode(text.slice(0, cut) + tail);
+    if (encoded.length > 0 && encoded.length < bytes.length) return capPreview(encoded);
+  }
+  return null;
+}
+
+function midiFromPitches(pitches) {
+  const events = [{ abs: 0, ev: { status: 0xff, metaType: 0x51, data: Uint8Array.of(0x07, 0xa1, 0x20) } }];
+  let tick = 0;
+  const keep = pitches.slice(0, Math.max(1, Math.min(8, pitches.length)));
+  for (const pitch of keep) {
+    const note = Math.max(0, Math.min(127, pitch | 0));
+    events.push({ abs: tick, ev: { status: 0x90, data: Uint8Array.of(note, 80) } });
+    events.push({ abs: tick + 400, ev: { status: 0x80, data: Uint8Array.of(note, 64) } });
+    tick += 480;
+  }
+  return writeMidi(0, 480, [writeTrack(events)]);
+}
+
+function midiFromMusicXml(bytes) {
+  let text = '';
+  try { text = new TextDecoder().decode(bytes); } catch { return null; }
+  const lower = text.toLowerCase();
+  const pitches = [];
+  let seen = 0;
+  let from = 0;
+  while (from < lower.length && seen < 64) {
+    const start = findXmlTag(lower, 'note', from);
+    if (start < 0) break;
+    const end = lower.indexOf('</note>', start);
+    if (end < 0) break;
+    seen += 1;
+    const noteXml = text.slice(start, end + 7);
+    from = end + 7;
+    if (noteXml.toLowerCase().indexOf('<rest') >= 0) continue;
+    const step = xmlTagText(noteXml, 'step').toUpperCase();
+    const octave = Number(xmlTagText(noteXml, 'octave'));
+    const alterText = xmlTagText(noteXml, 'alter');
+    const alter = alterText ? Number(alterText) : 0;
+    const semi = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[step];
+    if (semi == null || !Number.isFinite(octave)) continue;
+    const midi = (octave + 1) * 12 + semi + (Number.isFinite(alter) ? alter : 0);
+    if (midi >= 0 && midi <= 127) pitches.push(midi | 0);
+  }
+  if (!pitches.length) return null;
+  const budget = pitches.length > 1 ? Math.max(1, Math.min(8, pitches.length - 1, Math.floor(pitches.length * PREVIEW_FRACTION))) : 1;
+  return midiFromPitches(pitches.slice(0, budget));
+}
+
+function buildShortPreview(bytes, filename, mime) {
+  const midi = looksLikeMidi(bytes, filename, mime);
+  const xml = !midi && looksLikeMusicXml(bytes, filename, mime);
+  let playback = null;
+  let playable = false;
+  let playbackKind = 'partial-bytes';
+  let download = null;
+  let downloadMime = 'application/octet-stream';
+  let downloadExt = 'bin';
+  if (midi) {
+    playback = clipMidiBytes(bytes);
+    playable = Boolean(playback && playback.length >= 14 && playback[0] === 0x4d && playback.length < bytes.length);
+    playbackKind = playable ? 'midi-clip' : 'partial-bytes';
+    download = playable ? playback : null;
+    downloadMime = 'audio/midi';
+    downloadExt = 'mid';
+  } else if (xml) {
+    download = clipMusicXmlBytes(bytes);
+    playback = midiFromMusicXml(bytes);
+    playable = Boolean(playback && playback.length >= 14 && playback[0] === 0x4d);
+    playbackKind = playable ? 'midi-clip' : 'musicxml-excerpt';
+    downloadMime = String(mime || '').toLowerCase().indexOf('xml') >= 0 ? mime : 'application/vnd.recordare.musicxml+xml';
+    downloadExt = 'musicxml';
+  }
+  download = forceShorter(bytes, download);
+  if (midi && (!playback || playback.length >= bytes.length)) {
+    playable = false;
+    playbackKind = 'partial-bytes';
+    playback = null;
+  }
+  return {
+    download,
+    downloadMime,
+    filename: previewFilename(filename, downloadExt),
+    playback,
+    playbackMime: 'audio/midi',
+    playbackName: previewFilename(filename, 'mid'),
+    playable,
+    playbackKind,
+  };
+}
+
+export function shortConversionPreview(bytes, filename, mime) {
+  return buildShortPreview(bytes, filename || 'score.mid', mime || '');
+}
+
+async function previewPaywallRequired(db, request, user) {
+  // Full result stays behind the existing paywall for anonymous and free
+  // visitors. A paid tier does not owe that wall; this route still clips.
+  if (!db || !user) return true;
+  try {
+    const ent = await entitlement(db, request, user);
+    const tier = ent?.tier ?? 'free';
+    return !(tier !== 'free' && PLANS[tier]);
+  } catch {
+    return true;
+  }
+}
+
+async function convertPreviewPost(request, env, db, user) {
+  if (!rateLimit('convert-preview', 30, 60_000)) return err('rate_limited', 429);
+  let body = {};
+  try { body = await request.json(); } catch { body = {}; }
+  if (body?.ok === false || body?.outcome === 'error') {
+    return err('no_result', 422, { detail: 'a successful conversion result is required' });
+  }
+  const result = body?.result && typeof body.result === 'object' ? body.result : null;
+  const encoded = body?.midi_b64 ?? body?.content_b64 ?? body?.contentBase64 ?? body?.musicxml_b64 ?? result?.midi_b64 ?? result?.content_b64 ?? '';
+  if (!String(encoded).trim()) return err('no_result', 422, { detail: 'conversion result bytes are required' });
+  const bytes = decodePreviewBytes(encoded);
+  if (!bytes || bytes.length === 0) return err('bad_encoding', 400);
+  if (bytes.length > PREVIEW_MAX_INPUT) return err('file_too_large', 413);
+  const filename = String(body?.filename ?? body?.file_name ?? result?.filename ?? result?.file_name ?? 'score.mid').trim().slice(0, 200) || 'score.mid';
+  const mime = String(body?.mime_type ?? body?.mime ?? result?.mime_type ?? result?.mime ?? '').slice(0, 120);
+  if (!previewTypeAllowed(bytes, filename, mime)) return err('bad_file_type', 415);
+  const built = buildShortPreview(bytes, filename, mime);
+  if (!built.download || built.download.length === 0 || (bytes.length > 1 && built.download.length >= bytes.length)) {
+    return err('no_result', 422);
+  }
+  const paywallRequired = await previewPaywallRequired(db, request, user);
+  const downloadB64 = bytesToB64(built.download);
+  const playbackBytes = built.playable && built.playback ? built.playback : built.download;
+  const playbackB64 = bytesToB64(playbackBytes);
+  return json({
+    ok: true,
+    preview: true,
+    partial: true,
+    truncated: true,
+    hear: built.playable,
+    full_download: false,
+    library_save: false,
+    paywall_required: paywallRequired,
+    next: paywallRequired ? 'paywall' : 'library',
+    paywall: { required: paywallRequired, gate: 'paid_full_result' },
+    preview_seconds: PREVIEW_SECONDS,
+    playback: {
+      kind: built.playable ? built.playbackKind : 'partial-bytes',
+      playable: built.playable,
+      seconds: PREVIEW_SECONDS,
+      mime_type: built.playable ? built.playbackMime : built.downloadMime,
+      filename: built.playable ? built.playbackName : built.filename,
+      content_b64: playbackB64,
+      bytes: playbackBytes.length,
+    },
+    download: {
+      partial: true,
+      full: false,
+      filename: built.filename,
+      mime_type: built.downloadMime,
+      bytes: built.download.length,
+      content_b64: downloadB64,
+    },
+    content_b64: downloadB64,
+    filename: built.filename,
+    mime_type: built.downloadMime,
+    bytes: built.download.length,
+    source_bytes: bytes.length,
+  }, 200, {
+    'x-shipsite-preview': 'partial',
+    'x-full-download': '0',
+    'x-paywall-required': paywallRequired ? '1' : '0',
   });
 }
