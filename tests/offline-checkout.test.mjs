@@ -20,6 +20,7 @@ const PRICE_VARS = {
   "pro-annual": "WAFFO_PRICE_PRO_ANNUAL",
   studio: "WAFFO_PRICE_STUDIO",
   "studio-annual": "WAFFO_PRICE_STUDIO_ANNUAL",
+  "credit-pack": "WAFFO_PRICE_CREDIT_PACK",
 };
 
 function fixtureEnv(overrides = {}) {
@@ -29,6 +30,9 @@ function fixtureEnv(overrides = {}) {
     WAFFO_STORE_ID: STORE_ID,
     PAYMENT_TEST_MERCHANT_ID: "mch_offline_fixture",
     PAYMENT_TEST_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIfixture\n-----END PRIVATE KEY-----\n",
+    // Pro monthly refuses to open without this code (fail closed, never a $9
+    // first invoice). Tests that cover a missing code override it.
+    WAFFO_INTRO_PROMO: "PROFIRST3",
   };
   for (const varName of Object.values(PRICE_VARS)) env[varName] = `wp_${varName.toLowerCase()}`;
   return { ...env, ...overrides };
@@ -37,16 +41,23 @@ function fixtureEnv(overrides = {}) {
 const captured = [];
 function installMockProvider() {
   captured.length = 0;
+  const session = () => ({
+    checkoutUrl: "https://pay.example.test/checkout/offline_fixture",
+    sessionId: `cs_offline_${captured.length}`,
+    expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+  });
   setWaffoClientForTests({
     checkout: {
       authenticated: {
         create: async (params) => {
-          captured.push(params);
-          return {
-            checkoutUrl: "https://pay.example.test/checkout/offline_fixture",
-            sessionId: `cs_offline_${captured.length}`,
-            expiresAt: new Date(Date.now() + 3600_000).toISOString(),
-          };
+          captured.push({ ...params, method: "subscription" });
+          return session();
+        },
+      },
+      onetime: {
+        create: async (params) => {
+          captured.push({ ...params, method: "onetime" });
+          return session();
         },
       },
     },
@@ -94,6 +105,12 @@ test("checkout maps every contract plan to its own price id, store and currency"
     assert.equal(call.productId, env[PRICE_VARS[entry.planId]], `${entry.planId} charges its own price id`);
     assert.equal(call.storeId, STORE_ID, `${entry.planId} session is store-scoped`);
     assert.equal(call.currency, "USD");
+    assert.equal(call.method, plan.one_time ? "onetime" : "subscription", `${entry.planId} uses ${plan.one_time ? "one-time" : "subscription"} checkout`);
+    if (plan.id === "pro" && plan.intro_price_usd) {
+      assert.equal(call.promotionCode, env.WAFFO_INTRO_PROMO, `${entry.planId} applies the intro promo`);
+    } else {
+      assert.equal(call.promotionCode, undefined, `${entry.planId} does not send the intro promo`);
+    }
     assert.equal(call.metadata.shipsite_tier_id, entry.planId);
     assert.match(call.orderMerchantExternalId, /^smt_/);
     // wrong-interval guard: a monthly plan never charges the annual price id
@@ -286,4 +303,174 @@ test("restore never grants from a URL: GET is refused, anonymous POST is refused
   const anonBody = await anon.json();
   assert.equal(anonBody.signedIn, false);
   assert.equal(db.tables.shipsite_plans[0].user_id, "g_guestfixture", "nothing granted anonymously");
+});
+
+// ---- Pro intro promo and one-time page pack ----
+
+test("guest Pro monthly checkout applies the intro promo and does not open at $9", async () => {
+  const env = fixtureEnv();
+  const res = await createCheckoutSession(env, ORIGIN, "pro", { identity: "g_offline_guest" });
+  assert.equal(res.ok, true);
+  assert.match(res.url, /^https:\/\//);
+  assert.equal(res.discount, "PROFIRST3");
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].method, "subscription");
+  assert.equal(captured[0].promotionCode, "PROFIRST3");
+  assert.equal(captured[0].productId, env.WAFFO_PRICE_PRO);
+  assert.equal(captured[0].buyerIdentity, "g_offline_guest");
+  assert.equal(PLANS.pro.price_usd, 9);
+  assert.equal(PLANS.pro.intro_price_usd, 3);
+});
+
+test("signed-in Pro monthly checkout uses the same intro promo", async () => {
+  const env = fixtureEnv();
+  const res = await createCheckoutSession(env, ORIGIN, "pro", {
+    identity: "u_acc_fixture",
+    email: "buyer@example.test",
+    userId: "u_acc_fixture",
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.discount, "PROFIRST3");
+  assert.equal(captured.at(-1).method, "subscription");
+  assert.equal(captured.at(-1).promotionCode, "PROFIRST3");
+  assert.equal(captured.at(-1).buyerEmail, "buyer@example.test");
+  assert.equal(captured.at(-1).lockBuyerEmail, true);
+});
+
+test("missing intro promo fails closed for Pro monthly and does not call the provider", async () => {
+  const res = await createCheckoutSession(fixtureEnv({ WAFFO_INTRO_PROMO: undefined }), ORIGIN, "pro", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "promotion_failed");
+  assert.equal(res.detail, "promo_missing");
+  assert.equal(captured.length, 0);
+});
+
+test("blank intro promo fails closed for Pro monthly", async () => {
+  const res = await createCheckoutSession(fixtureEnv({ WAFFO_INTRO_PROMO: "  " }), ORIGIN, "pro", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "promotion_failed");
+  assert.equal(res.detail, "promo_missing");
+  assert.equal(captured.length, 0);
+});
+
+test("rejected intro promo fails closed and is not retried at full price", async () => {
+  setWaffoClientForTests({
+    checkout: {
+      authenticated: {
+        create: async (params) => {
+          captured.push({ ...params, method: "subscription" });
+          throw new Error("promotion_rejected");
+        },
+      },
+      onetime: {
+        create: async (params) => {
+          captured.push({ ...params, method: "onetime" });
+          return { checkoutUrl: "https://pay.example.test/should-not-use", sessionId: "cs_once" };
+        },
+      },
+    },
+  });
+  const res = await createCheckoutSession(fixtureEnv({ WAFFO_INTRO_PROMO: "DEADCODE" }), ORIGIN, "pro", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "promotion_failed");
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].method, "subscription");
+  assert.equal(captured[0].promotionCode, "DEADCODE");
+});
+
+test("annual Pro and Studio do not send the intro promo", async () => {
+  const env = fixtureEnv();
+  for (const planId of ["pro-annual", "studio", "studio-annual"]) {
+    const res = await createCheckoutSession(env, ORIGIN, planId, { identity: "g_offline_guest" });
+    assert.equal(res.ok, true, planId);
+    const call = captured.at(-1);
+    assert.equal(call.method, "subscription", planId);
+    assert.equal(call.promotionCode, undefined, planId);
+    assert.equal(call.productId, env[PRICE_VARS[planId]], planId);
+  }
+  assert.equal(PLANS.studio.price_usd, 19);
+  assert.equal(PLANS.studio.intro_price_usd, undefined);
+  assert.equal(PLANS["pro-annual"].intro_price_usd, undefined);
+});
+
+test("guest credit-pack opens a one-time $6 checkout, not a subscription session", async () => {
+  const env = fixtureEnv();
+  const res = await createCheckoutSession(env, ORIGIN, "credit-pack", { identity: "g_offline_guest" });
+  assert.equal(res.ok, true);
+  assert.match(res.url, /^https:\/\//);
+  assert.equal(res.discount, null);
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].method, "onetime");
+  assert.equal(captured[0].productId, env.WAFFO_PRICE_CREDIT_PACK);
+  assert.equal(captured[0].storeId, STORE_ID);
+  assert.equal(captured[0].currency, "USD");
+  assert.equal(captured[0].buyerIdentity, "g_offline_guest");
+  assert.equal(captured[0].promotionCode, undefined);
+  assert.equal(captured[0].metadata.shipsite_tier_id, "credit-pack");
+  assert.equal(PLANS["credit-pack"].price_usd, 6);
+  assert.equal(PLANS["credit-pack"].one_time, true);
+  assert.equal(PLANS["credit-pack"].pages_limit, 25);
+  assert.equal(PLANS["credit-pack"].intro_price_usd, undefined);
+});
+
+test("signed-in credit-pack uses the same one-time checkout", async () => {
+  const env = fixtureEnv();
+  const res = await createCheckoutSession(env, ORIGIN, "credit-pack", {
+    identity: "u_acc_fixture",
+    email: "buyer@example.test",
+    userId: "u_acc_fixture",
+  });
+  assert.equal(res.ok, true);
+  assert.equal(captured.at(-1).method, "onetime");
+  assert.equal(captured.at(-1).productId, env.WAFFO_PRICE_CREDIT_PACK);
+  assert.equal(captured.at(-1).promotionCode, undefined);
+  assert.equal(captured.at(-1).buyerEmail, "buyer@example.test");
+});
+
+test("credit-pack does not fall back to subscription checkout when one-time create fails", async () => {
+  setWaffoClientForTests({
+    checkout: {
+      authenticated: {
+        create: async (params) => {
+          captured.push({ ...params, method: "subscription" });
+          return { checkoutUrl: "https://pay.example.test/should-not-use", sessionId: "cs_sub" };
+        },
+      },
+      onetime: {
+        create: async () => {
+          throw new Error("onetime_rejected");
+        },
+      },
+    },
+  });
+  const res = await createCheckoutSession(fixtureEnv(), ORIGIN, "credit-pack", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "unavailable");
+  assert.notEqual(res.reason, "promotion_failed");
+  assert.equal(captured.length, 0);
+});
+
+test("credit-pack does not use subscription checkout when one-time create is absent", async () => {
+  setWaffoClientForTests({
+    checkout: {
+      authenticated: {
+        create: async (params) => {
+          captured.push({ ...params, method: "subscription" });
+          return { checkoutUrl: "https://pay.example.test/should-not-use", sessionId: "cs_sub" };
+        },
+      },
+    },
+  });
+  const res = await createCheckoutSession(fixtureEnv(), ORIGIN, "credit-pack", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "unavailable");
+  assert.equal(res.detail, "onetime_checkout_unavailable");
+  assert.equal(captured.length, 0);
+});
+
+test("credit-pack with a missing price does not open a session", async () => {
+  const res = await createCheckoutSession(fixtureEnv({ WAFFO_PRICE_CREDIT_PACK: undefined }), ORIGIN, "credit-pack", { identity: "g_offline_guest" });
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, "price_missing");
+  assert.equal(captured.length, 0);
 });
